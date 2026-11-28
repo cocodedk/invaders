@@ -25,7 +25,7 @@
 // a hit. A pillar and a gate, the big ones, sound as an armored alien, the rest as a grunt. The rest of its events have sounds of their own
 // (sfx-road.js): a lantern chime at a `checkpoint`, a glow at an `ability` (at the ship, the event has no x), a pop at a `seedBurst`, a crack
 // at a struck bullet (`chip`) and at a broken one (`cut`, which the road's style cracks), a swell at a `respawn`, a pencil scratch at a `lineStop`, a twig's snap after a thorn's break, a flood and a chord at a
-// `holdBreak`; Leg 3's `lasso` (a climbing chime, a bell for each thing caught), `shardBounce` (a glassy ping) and `flockScatter` (a soft flutter of wings), sfx-flats.js; and a kite shot down (a `kill` in this world: the ground's breaks are `groundKill`s) flutters, a paper rustle over the kill's stab.
+// `holdBreak`; Leg 3's `lasso` (a climbing chime, a bell for each thing caught), `shardBounce` (a glassy ping) and `flockScatter` (a soft flutter of wings), sfx-flats.js; Leg 4's `runBurst` (a falling brush stroke), `brushCut` (a string's snap) and `gustIn` (a soft breath), sfx-highlands.js; and a kite shot down (a `kill` in this world: the ground's breaks are `groundKill`s) flutters, a paper rustle over the kill's stab.
 import { THORN } from '../core/course-kinds.js';
 import { CHAIN } from '../core/boss-phase.js';
 import { MID_X, WIDTH } from '../core/kinds.js';
@@ -35,9 +35,6 @@ import { WANDER_WORLD } from './wander-kit.js';
 export const SILENT = {
   failed: 'the failed screen plays the stinger',
   cleared: 'the results screen plays the stinger after the slow motion',
-  runBurst: 'pending: Leg 4 gives the run its brush-stroke sound (a later task)',
-  brushCut: 'pending: Leg 4 gives the cut its string-snap sound (a later task)',
-  gustIn: 'pending: Leg 4 gives the gust its breath (a later task)',
 };
 
 const at = (e) => ({ x: e.x });
@@ -136,6 +133,9 @@ export function eventSounds(events, world, play) {
       case 'lasso': play('lasso', { x: e.x, count: e.shots + e.craft + e.ground + e.pickups }); break; // a bell for each thing the loop caught
       case 'shardBounce': play('shardBounce', at(e)); break;
       case 'flockScatter': play('flockScatter', at(e)); break;
+      case 'runBurst': play('runBurst', at(e)); break; // Leg 4: a wet run's brush stroke
+      case 'brushCut': play('brushCut', at(e)); break; // a kite's string snaps
+      case 'gustIn': play('gustIn'); break; // a gust lane's breath (no x: it blows across the page)
       default: break; // SILENT
     }
   }

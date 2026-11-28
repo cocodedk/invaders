@@ -2,7 +2,7 @@
 // big blasts, the world twists, Sunset Armada's two rules, Ember Carnival's burst, Lantern Deep's pearls and
 // trident, Glass Cathedral's mirror twin, Ash to Air's breath and the Craving, Anvil Sky's arc guns and backfire (over
 // Sunset Armada's patches for the same events), Rubber Regatta's squeaking kills and batting (its kill over the fight's), Golden Isle's chime where an arrow turns,
-// Wanderlight's lantern chimes, pops, cracks and flood and the Mirror Flats' lasso chime, shard ping and flock flutter (its cut over the world twists' where the style is the road's), the stingers and menus, and the trailer's film sounds.
+// Wanderlight's lantern chimes, pops, cracks and flood and the Mirror Flats' lasso chime, shard ping and flock flutter and the Kite Highlands' brush stroke, string snap and gust's breath (its cut over the world twists' where the style is the road's), the stingers and menus, and the trailer's film sounds.
 import { FIGHT } from './sfx-fight.js';
 import { POWER } from './sfx-power.js';
 import { BOSS } from './sfx-boss.js';
@@ -17,9 +17,10 @@ import { BATH } from './sfx-bath.js';
 import { ISLE } from './sfx-isle.js';
 import { ROAD, ROAD_GAP } from './sfx-road.js';
 import { FLATS, FLATS_GAP } from './sfx-flats.js';
+import { HIGHLANDS, HIGHLANDS_GAP } from './sfx-highlands.js';
 import { UI } from './sfx-ui.js';
 import { FILM } from './sfx-film.js';
 
-export const SFX = { ...FIGHT, ...POWER, ...BOSS, ...WORLD, ...ARMADA, ...CARNIVAL, ...DEEP, ...GLASS, ...BREATH, ...STORM, ...BATH, ...ISLE, ...ROAD, ...FLATS, ...UI, ...FILM };
+export const SFX = { ...FIGHT, ...POWER, ...BOSS, ...WORLD, ...ARMADA, ...CARNIVAL, ...DEEP, ...GLASS, ...BREATH, ...STORM, ...BATH, ...ISLE, ...ROAD, ...FLATS, ...HIGHLANDS, ...UI, ...FILM };
 
-export const ROAD_GAPS = { ...ROAD_GAP, ...FLATS_GAP }; // world 22's thinning gaps, taken into audio.js's GAP
+export const ROAD_GAPS = { ...ROAD_GAP, ...FLATS_GAP, ...HIGHLANDS_GAP }; // world 22's thinning gaps, taken into audio.js's GAP
