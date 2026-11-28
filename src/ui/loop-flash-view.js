@@ -3,6 +3,18 @@
 export const LOOP_FLASH_COLOUR = '#c8901f'; // dark gold, reads on parchment (the lantern's deep gold)
 export const LOOP_FLASH_WIDTH = 9; // px
 
+// A solid ring of ink (fx.rings kind 'inkring', fx/react-harbour.js: the call's gold rings, the ripple of a loop slipping off a dragon): source-over, fading, thinning as it swells.
+export function drawInkRing(ctx, r) {
+  const f = r.life / r.max;
+  ctx.globalAlpha = f;
+  ctx.strokeStyle = r.color;
+  ctx.lineWidth = Math.max(1, r.width * f);
+  ctx.beginPath();
+  ctx.arc(r.x, r.y, Math.max(1, r.r), 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+}
+
 export function drawLoopFlash(ctx, fx) {
   for (const l of fx.loops) {
     const n = Math.floor(l.poly.length / 2);

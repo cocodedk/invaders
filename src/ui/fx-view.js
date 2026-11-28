@@ -9,7 +9,7 @@ import { drawMend, drawScatter } from './mending-fx-view.js';
 import { drawLeaf, drawTwinkle } from './breath-fx-view.js';
 import { drawArc } from './arc-fx-view.js';
 import { drawSuds } from './bath-fx-view.js';
-import { drawLoopFlash } from './loop-flash-view.js';
+import { drawLoopFlash, drawInkRing } from './loop-flash-view.js';
 import { drawKite } from './kite-fx-view.js';
 import { HUD_BOTTOM } from '../core/kinds.js';
 import { flashK } from '../fx/fx.js';
@@ -85,6 +85,7 @@ function hot(ctx, p) {
 
 function rings(ctx, fx) {
   for (const r of fx.rings) {
+    if (r.kind === 'inkring') { drawInkRing(ctx, r); continue; } // solid gold and graphite rings (Leg 5): loop-flash-view.js
     if (r.kind === 'bloom') { // a firework burst (world 14): its own baked flower, burst-view.js
       drawBloom(ctx, r);
       continue;

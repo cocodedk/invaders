@@ -2,7 +2,7 @@
 // y down; the frame is 1920x1080):
 //   particles [see particles.js]
 //   rings     shockwaves   { x, y, r, r0, maxR, width, color, kind, life, max }
-//             r eases from r0 to maxR; r0 > maxR is an inward ring. kind 'ring'|'lens'|'charge'|'shield'|'bloom'|'bubble'|'mend'|'scatter'|'arc'
+//             r eases from r0 to maxR; r0 > maxR is an inward ring. kind 'ring'|'lens'|'inkring' (a solid gold or graphite ring, world 22 Leg 5: ui/loop-flash-view.js)|'charge'|'shield'|'bloom'|'bubble'|'mend'|'scatter'|'arc'
 //             ('bloom' is a firework burst, world 14; 'bubble' a bullet the maelstrom swallows, world 15: it also
 //             carries wx, wy, a0, d0, turns, size and seed, and bubble-view.js draws it from its age; 'mend' and
 //             'scatter' are world 16's glass flying together when a wreck stands up and apart when it is shot
