@@ -1,5 +1,5 @@
 import { WIDTH as W, MID_X } from './kinds.js';
-import { hpFor, THORN, SHARD } from './course-kinds.js';
+import { hpFor, THORN, SHARD, CRANE } from './course-kinds.js';
 
 // The shorthand of world 22's level data (levels-8.js, levels-8-wood.js), one entry a call. `course(seed, data)` is a level spec like `lv` in
 // levels-2.js, and `data` is { speed, length, starts, walls, spawns }: the scroll's speed in px/s and length in px, the abilities the leg
@@ -44,6 +44,8 @@ export const hedge = (at, h, w, ...runs) => runs.flatMap(([from, to]) => {
 export const shard = (at, x) => ({ kind: SHARD, at, x });
 // A row of standing stones (or shards) across the band at row `at`, one every `step` px from x `from` to x `to`.
 const across = (make) => (at, from, to, step) => Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => make(at, from + i * step));
+// A bell crane (Leg 5): it stands on a quay at `x`, side -1 the left quay (its arm reaches right) or 1 the right one (course-crane.js).
+export const crane = (at, x, side) => ({ kind: CRANE, at, x, side });
 export const stoneRow = across(stone);
 export const shardRow = across(shard);
 export const lantern = (at, grants = null) => ({ kind: 'checkpoint', at, x: MID_X, grants });

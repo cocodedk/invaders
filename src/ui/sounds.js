@@ -35,6 +35,7 @@ import { WANDER_WORLD } from './wander-kit.js';
 export const SILENT = {
   failed: 'the failed screen plays the stinger',
   cleared: 'the results screen plays the stinger after the slow motion',
+  craneClang: 'Leg 5: a crane\'s bell clangs at the end of its swing; its sound is Task 12',
   coilLock: 'Leg 5: a dragon locks its coil; the view draws the pencil circle, no sound until Task 12',
   dragonBreath: 'Leg 5: a dragon breathes; its sound (a paper hiss) is Task 12',
   dragonCall: 'Leg 5: a loop calls a dragon; its sound (a bell, Task 12) is Task 12',

@@ -1,8 +1,9 @@
 import { EPS } from './kinds.js';
-import { segDist2, segBoxDist2 } from './math.js';
+import { segDist2, segBoxDist2, segSegDist2 } from './math.js';
 import { MUZZLE } from './ship.js';
 import { BEAM_W, BEAM_DPS } from './weapons.js';
-import { inView, BOXES } from './course-kinds.js';
+import { inView, BOXES, CRANE } from './course-kinds.js';
+import { ARM_W, armOf } from './course-crane.js';
 import { bounceShard } from './course-shard.js';
 import { GROUND_R, GROUND_SCORE, hurtGround } from './course-ground.js';
 
@@ -25,7 +26,11 @@ const hurtable = (g) => Object.hasOwn(GROUND_SCORE, g.kind) && g.hp > 0 && inVie
 const reachOf = (g) => (BOXES.includes(g.kind) ? { x: g.w / 2, y: g.h / 2 } : { x: GROUND_R, y: GROUND_R }); // how far it reaches from its centre
 
 // Did the shot `s`, which flew from (px, py) to where it is this tick, touch the object `g`?
-function touches(s, px, py, g) {
+function touches(s, px, py, g, course) {
+  if (g.kind === CRANE) { // the pivot disc or the arm's segment (Leg 5, course-crane.js)
+    const a = armOf(course, g);
+    return segDist2(px, py, s.x, s.y, g.x, g.y) <= (GROUND_R + s.r) ** 2 || segSegDist2(px, py, s.x, s.y, a.x1, a.y1, a.x2, a.y2) <= (ARM_W / 2 + s.r) ** 2;
+  }
   if (BOXES.includes(g.kind)) return segBoxDist2(px, py, s.x, s.y, g.x, g.y, g.w, g.h) <= s.r ** 2;
   return segDist2(px, py, s.x, s.y, g.x, g.y) <= (GROUND_R + s.r) ** 2;
 }
@@ -38,7 +43,7 @@ function shotsVsGround(world, dt) {
     const px = s.x - s.vx * dt;
     const py = s.y - s.vy * dt;
     const far = (g) => (g.x - px) ** 2 + (g.y - py) ** 2;
-    const reached = standing.filter((g) => g.hp > 0 && !s.pierced?.includes(g.id) && touches(s, px, py, g)).sort((a, b) => far(a) - far(b));
+    const reached = standing.filter((g) => g.hp > 0 && !s.pierced?.includes(g.id) && touches(s, px, py, g, world.course)).sort((a, b) => far(a) - far(b));
     if (!s.trident) {
       if (reached.length === 0) continue;
       s.life = 0;

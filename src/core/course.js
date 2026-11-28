@@ -6,6 +6,7 @@ import { spawnHold, stepHold, washAway } from './course-hold.js';
 import { stepSeeds } from './course-seed.js';
 import { startCheck, reachCheckpoints, stepRespawn } from './course-check.js';
 import { terrainHits } from './course-terrain.js';
+import { wipeInk, stepCranes } from './course-crane.js';
 import { stepGusts } from './course-gust.js';
 import { SPAWN_Y, GROUND_MARGIN } from './course-kinds.js';
 
@@ -65,6 +66,8 @@ export function stepCourse(world, dt, slow = dt, input = {}) {
   }
   for (const g of course.ground) g.y = SPAWN_Y + course.dist - g.at;
   reachCheckpoints(world);
+  wipeInk(world); // a bell crane's arm rubs out the ink it sweeps (Leg 5)
+  stepCranes(world); // and rings at each end of its swing
   terrainHits(world);
   stepSeeds(world, dt, input);
   const broke = stepHold(world, slow);

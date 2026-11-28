@@ -13,7 +13,7 @@ import { TICK, react } from './fx-kit.js';
 import { sampleEvent } from '../event-sample.js';
 
 // Events the core emits that fx deliberately leaves to the screens (the sounds and the screens tell the rest).
-const SILENT = ['failed', 'shardBounce', 'flockScatter', 'gustIn', 'coilLock', 'dragonBreath', 'dragonFold', 'dragonCall']; // the shard's return is a bullet, the view and the sounds tell it; Leg 5's dragon events wait for their fx (Task 10)
+const SILENT = ['failed', 'shardBounce', 'flockScatter', 'gustIn', 'coilLock', 'dragonBreath', 'dragonFold', 'dragonCall', 'craneClang']; // the shard's return is a bullet, the view and the sounds tell it; Leg 5's dragon events wait for their fx (Task 10)
 
 test('every event type the core emits has a reaction, or is listed as silent here', () => {
   const dir = fileURLToPath(new URL('../../src/core/', import.meta.url));

@@ -2,6 +2,7 @@ import { WIDTH } from './kinds.js';
 import { SHIP_R, hitShip, fromOf } from './ship.js';
 import { segBoxDist2, lerp } from './math.js';
 import { SPAWN_Y, BOXES } from './course-kinds.js';
+import { armRam } from './course-crane.js';
 
 // The terrain of a course (world 22): the walls that narrow and widen the flyable band, and the boxes that stand in
 // it (BOXES: the pillars and the thorn pieces of a hedge). Both ram: a ship that touches one loses a life through hitShip ('wall', and the
@@ -61,6 +62,6 @@ export function terrainHits(world) {
     hitShip(world, 'wall');
     return;
   }
-  const box = rammedBox(world);
-  if (box) hitShip(world, box.kind);
+  const hit = rammedBox(world) ?? armRam(world); // a bell crane's arm (Leg 5) rams as a box does
+  if (hit) hitShip(world, hit.kind);
 }
