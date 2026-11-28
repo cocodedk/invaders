@@ -20,6 +20,7 @@ import { WRECK_TIME } from '../../core/twists-2.js';
 import { isSwooping } from '../../core/aliens.js';
 import { art, roleSprites, extraSprites } from './bake.js';
 import { craftRole } from './w22-flock.js';
+import { drawTrainStrings } from '../course-sprites-highlands.js';
 import { cracked, crackLights } from './cracks.js';
 import { drawShells } from '../shell-view.js';
 import { drawMending } from '../mending-view.js';
@@ -133,6 +134,7 @@ export function drawAliens(ctx, world, look, t) {
   const A = art(look);
   halos(ctx, world.aliens, look, A, t);
   for (const w of world.wrecks) wreck(ctx, w, look, t);
+  drawTrainStrings(ctx, world.aliens); // world 22, Leg 4: under the kites it joins
   for (const a of world.aliens) {
     const set = roleSprites(look, craftRole(a));
     const f = frameOf(A, a, t);

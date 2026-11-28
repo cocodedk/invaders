@@ -18,6 +18,7 @@ import { SEED_REACH, SEED_FALL } from '../core/course-seed.js';
 import { drawObjects } from './course-objects.js';
 import { drawCourseLine } from './course-line-view.js';
 import { createLand, drawLand } from './course-land.js';
+import { drawGusts } from './course-gust-view.js';
 import { PAL } from './wander-kit.js';
 import { LAND_WOOD } from '../core/levels-8-kit.js';
 
@@ -120,6 +121,7 @@ export function drawCourse(ctx, cv, world, t) {
   for (const side of SIDES) rockFill(ctx, rows, side, fill);
   drawLand(ctx, cv.land, world);
   for (const side of SIDES) rockEdge(ctx, rows, side);
+  drawGusts(ctx, world, t);
   drawObjects(ctx, world, t);
   drawCourseLine(ctx, course);
   seeds(ctx, course);

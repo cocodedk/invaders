@@ -6,6 +6,7 @@ import { path, circle, ellipse } from './kit.js';
 import { tidy } from './w16-kit.js';
 import { PAL } from '../wander-kit.js';
 import { smudgeRole } from './w22-smudge.js';
+import { trainRole } from '../course-sprites-highlands.js';
 
 export const MOTE_ROLES = ['mote'];
 export const MOTE_SIZE = 64; // px, a sprite canvas's edge
@@ -47,5 +48,5 @@ mote.size = MOTE_SIZE;
 
 export const motePainters = { mote };
 
-// The role a craft is drawn as: a flock's mote is the mote, any other craft as w22-smudge.js says.
-export const craftRole = (a) => (a.path === 'flock' ? 'mote' : smudgeRole(a));
+// The role a craft is drawn as: a flock's mote is the mote, a train's kite its box kite (course-sprites-highlands.js), any other craft as w22-smudge.js says.
+export const craftRole = (a) => (a.path === 'flock' ? 'mote' : (trainRole(a) ?? smudgeRole(a)));
