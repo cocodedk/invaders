@@ -1,0 +1,25 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { fingerprint } from './fingerprint-kit.js';
+import { flyCourse } from './course-clear-kit.js';
+import { levelById } from '../../src/core/levels.js';
+import { stateHash } from '../../src/core/state-hash.js';
+
+// World 22's Leg 5 (the Harbour of Bells: your voice, the Margin Dragons, bell cranes, the elder hold) adds to the course core behind its own
+// level's data, the 'voice' ability, the 'dragon' path, the 'crane' kind and a hold's elder: none of it may touch Leg 4 (`w22-4`). These are
+// Leg 4 as it played on commit 21cde7c, the last before any of that core changed, pinned two ways, as in leg-3-unchanged.test.js:
+//   - the autopilot's fingerprint for up to 60 s (its pilot is mortal), and
+//   - the clear kit's flight: when it clears, its tick, its score and the state hash.
+// They are data measured from play and have no script: to re-take them, run fingerprint('w22-4') and flyCourse(levelById('w22-4')) and write
+// down what comes out. Re-take them only on purpose: if a change to the course core moves them, it leaked into Leg 4.
+const LEG_4_FINGERPRINT = {fold: -1791178187, end: '3600:61550:4574a6e537ce5c89', pickup: 7, power: 9, kill: 58, shipHit: 0, fire: 465};
+const LEG_4_CLEAR = {state: 'cleared', tick: 7627, score: 152470, hash: '7627:152470:a2e33d3a31ef88e7'};
+
+test('w22-4 plays out exactly as it did before Leg 5, flown by the autopilot', () => {
+  assert.deepEqual(fingerprint('w22-4'), LEG_4_FINGERPRINT);
+});
+
+test('w22-4 clears exactly as it did before Leg 5, flown by the clear kit: the same tick, score and state', () => {
+  const { world } = flyCourse(levelById('w22-4'));
+  assert.deepEqual({ state: world.state, tick: world.tick, score: world.score, hash: stateHash(world) }, LEG_4_CLEAR);
+});
