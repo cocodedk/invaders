@@ -37,8 +37,6 @@ export const SILENT = {
   cleared: 'the results screen plays the stinger after the slow motion',
   craneClang: 'Leg 5: a crane\'s bell clangs at the end of its swing; its sound is Task 12',
   coilLock: 'Leg 5: a dragon locks its coil; the view draws the pencil circle, no sound until Task 12',
-  dragonBreath: 'Leg 5: a dragon breathes; its sound (a paper hiss) is Task 12',
-  dragonCall: 'Leg 5: a loop calls a dragon; its sound (a bell, Task 12) is Task 12',
   dragonFold: 'Leg 5: a dragon folds; its sound (paper crumpling) is Task 12',
 };
 
@@ -141,6 +139,8 @@ export function eventSounds(events, world, play) {
       case 'runBurst': play('runBurst', at(e)); break; // Leg 4: a wet run's brush stroke
       case 'brushCut': play('brushCut', at(e)); break; // a kite's string snaps
       case 'gustIn': play('gustIn'); break; // a gust lane's breath (no x: it blows across the page)
+      case 'dragonCall': play('dragonCall', at(e)); break; // Leg 5: a bell chime at the dragon's head
+      case 'dragonBreath': play('dragonBreath', at(e)); break; // a paper hiss
       default: break; // SILENT
     }
   }

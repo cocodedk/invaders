@@ -18,9 +18,10 @@ import { ISLE } from './sfx-isle.js';
 import { ROAD, ROAD_GAP } from './sfx-road.js';
 import { FLATS, FLATS_GAP } from './sfx-flats.js';
 import { HIGHLANDS, HIGHLANDS_GAP } from './sfx-highlands.js';
+import { HARBOUR, HARBOUR_GAP } from './sfx-harbour.js';
 import { UI } from './sfx-ui.js';
 import { FILM } from './sfx-film.js';
 
-export const SFX = { ...FIGHT, ...POWER, ...BOSS, ...WORLD, ...ARMADA, ...CARNIVAL, ...DEEP, ...GLASS, ...BREATH, ...STORM, ...BATH, ...ISLE, ...ROAD, ...FLATS, ...HIGHLANDS, ...UI, ...FILM };
+export const SFX = { ...FIGHT, ...POWER, ...BOSS, ...WORLD, ...ARMADA, ...CARNIVAL, ...DEEP, ...GLASS, ...BREATH, ...STORM, ...BATH, ...ISLE, ...ROAD, ...FLATS, ...HIGHLANDS, ...HARBOUR, ...UI, ...FILM };
 
-export const ROAD_GAPS = { ...ROAD_GAP, ...FLATS_GAP, ...HIGHLANDS_GAP }; // world 22's thinning gaps, taken into audio.js's GAP
+export const ROAD_GAPS = { ...ROAD_GAP, ...FLATS_GAP, ...HIGHLANDS_GAP, ...HARBOUR_GAP }; // world 22's thinning gaps, taken into audio.js's GAP
