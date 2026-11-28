@@ -5,6 +5,7 @@ import { GROUND_HP, GROUND_R, GROUND_SCORE, hurtGround } from './course-ground.j
 import { BOXES, SPAWN_Y, inView } from './course-kinds.js';
 import { segDist2 } from './math.js';
 import { emit } from './util.js';
+import { canKindle, kindle } from './course-kindle.js';
 
 // Your brush (world 22, Leg 4 on): with the ability 'brush', a loop that closes with a tail of ink left behind it (course-lasso.js) sends its
 // colour back down that tail. startRun wets the segment just before the loop, the newest of the tail; stepRun then moves the colour, each tick,
@@ -45,6 +46,10 @@ export function washAt(world, m) {
   const { course } = world;
   for (const g of course.ground) {
     if (!Object.hasOwn(GROUND_SCORE, g.kind) || !(g.hp > 0) || g.washed !== undefined || !inView(g) || !reaches(g, m)) continue;
+    if (canKindle(course, g)) {
+      kindle(world, g); // with 'light' a heap kindles (course-kindle.js)
+      continue;
+    }
     hurtGround(world, g, RUN_DMG);
     if (g.hp > 0) g.washed = WET_SECS;
     course.marks.push({ x: g.x, at: SPAWN_Y + course.dist - g.y, r: RUN_MARK_R });

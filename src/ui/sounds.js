@@ -42,6 +42,7 @@ export const SILENT = {
   singe: 'Leg 6: a phoenix sets the line alight; its crackle is Task 15 (sfx-kilns.js)',
   emberOut: 'Leg 6: the coal goes out; its hiss is Task 15 (sfx-kilns.js)',
   emberPen: 'Leg 6: the coal reaches the pen; its sound is Task 15 (sfx-kilns.js)',
+  kindle: 'Leg 6: a heap is kindled; its chime is Task 15 (sfx-kilns.js)',
   phoenixFold: 'Leg 6: a phoenix folds; its whoosh is Task 15 (sfx-kilns.js)',
 };
 

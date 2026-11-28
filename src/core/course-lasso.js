@@ -5,6 +5,7 @@ import { BOXES, LINE_STEP } from './course-kinds.js';
 import { emit } from './util.js';
 import { startRun } from './course-run.js';
 import { callDragon } from './course-voice.js';
+import { canKindle, kindle } from './course-kindle.js';
 
 // The lasso (world 22, Leg 3 on): once the ship holds the ability 'lasso', the line it draws (course-line.js) closes on itself. When the newest
 // segment touches or crosses an older one, within LOOP_SNAP px (the oldest it can, with the segments between them one unbroken chain: a stretch lineStops bit out breaks it)
@@ -76,7 +77,7 @@ export function closeLoop(world) {
   for (const a of craft) hurtAlien(world, a, a.hp);
   const before = pickups.length; // what a crate lets go in this catch lies past it, and is caught too
   const ground = course.ground.filter((g) => Object.hasOwn(GROUND_SCORE, g.kind) && g.hp > 0 && holds(poly, g));
-  for (const g of ground) hurtGround(world, g, g.hp);
+  for (const g of ground) (canKindle(course, g) ? kindle(world, g) : hurtGround(world, g, g.hp)); // with 'light' a heap kindles (course-kindle.js)
   let n = 0;
   pickups.forEach((p, i) => {
     if (i < before && !inside(poly, p.x, p.y)) return;
