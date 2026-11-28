@@ -64,12 +64,13 @@ together, the tool of whoever drew this land.
   (pick 2: 2 x `LINE_STEP` x 60 is about 1,900 px/s), toward the oldest end, only while the chain is unbroken (each segment starts exactly
   where the one before it ended, the lasso's chain test). It stops at a bite, at the oldest segment, or at a segment already wet. A run
   never goes forward, never wets a segment twice, and needs no rng.
-- **The burst:** the tick a segment turns wet, every ground object that shots can hurt (lanterns never) within `RUN_R` px of the
+- **The wash:** while a segment is wet, every ground object that shots can hurt (lanterns never) within `RUN_R` px of the
   segment (its edge: `GROUND_R` for round things, the box for pillars and thorns) takes `RUN_DMG` hits, with the usual score, kills and
-  crate drops. A shard breaks with no throw-back (no shot hit it). Targets for tuning: a stone the rope lies across breaks; a cairn gate the
-  rope runs along loses about a third of its hp. Every `RUN_MARK_EVERY`-th wet segment also leaves a colour mark on the land under it
+  crate drops, at most once per `WET_SECS` (a `washed` countdown on the object): the land is dragged under the wet brush, so a rope paints
+  the band that scrolls under it while it is wet. A shard breaks with no throw-back (no shot hit it). Targets for tuning: a stone the rope
+  lies across breaks; a cairn gate the rope runs along loses about a third of its hp. Each wash leaves a colour mark under the object
   (`{ x, at, r: RUN_MARK_R }`, the land's own coordinate, as a seed's mark) and says `'runBurst'` { x, y }.
-- **Wet ink cuts:** a segment stays wet for `WET_SECS` s (pick 2) after it turns wet. While wet, any live air craft whose disc touches it
+- **Wet ink cuts:** a segment stays wet for `WET_SECS` s ((TRAIN_N - 1) x TRAIN_GAP + WET_SLACK, so one wet rope can take a whole train) after it turns wet. While wet, any live air craft whose disc touches it
   is cut: killed outright (`hurtAlien(world, a, a.hp)`, score, combo, the usual drop rules), saying `'brushCut'` { x, y } beside its
   `'kill'`. Wet ink still stops enemy shots, as all ink does. Once dry it is ordinary ink until its life runs out.
 - The lasso's recharge, ink and life are unchanged. A respawn clears the line, so a run never spans a death. A dead ship's ink keeps
@@ -146,7 +147,7 @@ together, the tool of whoever drew this land.
 ## Left to the builder
 
 - Exact numbers (all named, exported constants, first guesses to be tuned on the owner's flight): `RUN_HOPS`, `RUN_R`, `RUN_DMG`,
-  `RUN_MARK_EVERY`, `RUN_MARK_R`, `WET_SECS`, `TRAIN_N`, `TRAIN_GAP`, `TRAIN_HP`, the train's sine, `GUST_V_MAX`.
+  `RUN_MARK_R`, `WET_SECS`, `WET_SLACK`, `TRAIN_N`, `TRAIN_GAP`, `TRAIN_HP`, the train's sine, `GUST_V_MAX`.
 - Where the run steps in the tick (after drawLine, so a loop's run starts the tick it closes), and the file split.
 - The plain moor floor (the Mirror Flats' or the valley's with Leg 4's paints is enough until the owner's flight).
 
