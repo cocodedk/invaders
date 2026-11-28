@@ -4,7 +4,8 @@ import { JOURNEY } from '../../src/core/levels-8.js';
 import { LEVELS, WORLDS, levelById, reelName } from '../../src/core/levels.js';
 import { difficulty } from '../../src/core/difficulty.js';
 import { INTRO, HEIGHT } from '../../src/core/kinds.js';
-import { hpFor, END_RUN, RESPAWN_SAFE } from '../../src/core/course-kinds.js';
+import { hpFor, END_RUN, RESPAWN_SAFE, SPAWN_Y } from '../../src/core/course-kinds.js';
+import { RESPAWN_Y } from '../../src/core/course-check.js';
 import { stopAt, GATE_DY_MAX } from '../../src/core/course-hold.js';
 import { GATE_ROPE_SHARE, CAIRN_STEP, CAIRN_GATES, cairnRow } from '../../src/core/levels-8-highlands.js';
 import { GUST_V_MAX } from '../../src/core/course-gust.js';
@@ -118,13 +119,14 @@ test('the first train and the first after the brush come alone: a spawn within L
   assert.deepEqual(alone(withSpawns([...base, near(9000 + LONE_GAP)].sort((a, b) => a.at - b.at))), []);
 });
 
-test('a gust lane over a hold\'s stop, within RESPAWN_SAFE s of a lantern, or faster than GUST_V_MAX is caught by the gust rule', () => {
+test('a gust lane over a hold\'s stop, in a lantern\'s quiet stretch, or faster than GUST_V_MAX is caught by the gust rule', () => {
   const lamp = { kind: 'checkpoint', at: 5000, x: 960, grants: null };
-  const near = FAIR_COURSE.speed * RESPAWN_SAFE;
+  const near = RESPAWN_Y - SPAWN_Y + FAIR_COURSE.speed * RESPAWN_SAFE; // the quiet stretch (at, at + near]
   const mk = (lanes) => withSpawns([lamp, HOLD(20000)], { gusts: lanes });
   assert.deepEqual(gusts(mk([[5000 + near, 800, 100], [8000, 800, -GUST_V_MAX]])), []);
   assert.equal(gusts(mk([[5000 + near - 1, 800, 100]])).length, 1);
-  assert.equal(gusts(mk([[5000 - near - 800 + 1, 800, 100]])).length, 1);
+  assert.equal(gusts(mk([[5000 - 800 + 1, 800, 100]])).length, 1);
+  assert.deepEqual(gusts(mk([[5000 - 800, 800, 100]])), [], 'a lane that ends at the lantern is clear of its stretch');
   assert.equal(gusts(mk([[8000, 800, GUST_V_MAX + 1]])).length, 1);
   assert.equal(gusts(mk([[stopAt({ at: 20000 }) - 500, 800, 100]])).length, 1);
   assert.deepEqual(gusts(withSpawns([lamp])), [], 'a course without gusts has nothing to check');

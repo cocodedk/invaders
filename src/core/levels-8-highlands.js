@@ -30,7 +30,7 @@ const WALLS = [
 // Lanes of wind [at, h, v]: the first two alone in the open to show the fire curving; stretch 3 puts them over the Trains and Flocks.
 const GUSTS = [
   [3500, 700, 120], [4400, 600, -120],
-  [16300, 900, 140], [17400, 900, -140], [19200, 1000, 160], [21700, 900, -160], [22600, 900, 140], [25000, 800, -120],
+  [17100, 300, 140], [17400, 900, -140], [19200, 1000, 160], [21700, 900, -160], [22600, 900, 140], [25000, 800, -120],
 ];
 
 const STRETCH_3 = [
