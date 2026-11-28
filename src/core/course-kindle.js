@@ -1,5 +1,6 @@
 import { emit } from './util.js';
 import { awardPoints } from './scoring.js';
+import { lightFire } from './course-firebird.js';
 
 // Your light (world 22, Leg 6): with the ability 'light', colour that reaches an ash heap (a loop round it, course-lasso.js; wet ink or a called
 // dragon's wash over it, course-run.js washAt) kindles it instead of breaking it. The heap goes (hp 0, so course.js drops it; no ground score),
@@ -8,11 +9,6 @@ import { awardPoints } from './scoring.js';
 
 export const KINDLE_SCORE = 400; // points for kindling a heap, before the combo
 export const LIGHT = 'light'; // the ability
-
-// A firebird takes the kindle at (x, y): the stub Task 5 (course-firebird.js) fills. Returns whether one did.
-export function lightFire() {
-  return false;
-}
 
 export const canKindle = (course, g) => g.kind === 'ash' && g.hp > 0 && course.abilities.includes(LIGHT);
 

@@ -12,6 +12,7 @@ import { drawLine, lineStops } from './course-line.js';
 import { stepRun } from './course-run.js';
 import { stepEmber } from './course-ember.js';
 import { stepAlly } from './course-voice.js';
+import { stepFire } from './course-firebird.js';
 import { gunVsGround } from './course-shots.js';
 import { stepBullet } from './patterns.js';
 import { tickCombo, awardClear, stars } from './scoring.js';
@@ -102,6 +103,7 @@ export function stepPlay(world, dt, input) {
     drawLine(world, dt);
     stepRun(world, dt); // after the line: a loop's run starts the tick it closes
     stepEmber(world, dt); // after the run, so a segment it has just wetted is wet to the coal (Leg 6)
+    stepFire(world, dt); // Leg 6's firebird beside it (course-firebird.js)
     stepAlly(world, dt); // after the ship has moved and the loop has called it, before collide (course-voice.js)
     cutBullets(world, dt, slow);
   }
