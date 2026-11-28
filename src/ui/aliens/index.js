@@ -22,6 +22,7 @@ import { art, roleSprites, extraSprites } from './bake.js';
 import { craftRole } from './w22-flock.js';
 import { drawTrainStrings } from '../course-sprites-highlands.js';
 import { drawDragons } from '../course-dragon-view.js';
+import { drawPhoenixes } from '../course-phoenix-view.js';
 import { drawAlly } from '../course-ally-view.js';
 import { drawReturn } from '../course-return-view.js';
 import { cracked, crackLights } from './cracks.js';
@@ -133,13 +134,15 @@ function shellSpot(world, A, a, t) {
   return spot;
 }
 
+const drawnAlive = (a) => a.path === 'dragon' || a.path === 'phoenix';
+
 export function drawAliens(ctx, world, look, t) {
   const A = art(look);
   halos(ctx, world.aliens, look, A, t);
   for (const w of world.wrecks) wreck(ctx, w, look, t);
   drawTrainStrings(ctx, world.aliens); // world 22, Leg 4: under the kites it joins
   for (const a of world.aliens) {
-    if (a.path === 'dragon') continue; // world 22, Leg 5: drawn alive by course-dragon-view.js
+    if (drawnAlive(a)) continue; // world 22, Legs 5 and 6: drawn alive by course-dragon-view.js and course-phoenix-view.js
     const set = roleSprites(look, craftRole(a));
     const f = frameOf(A, a, t);
     const k = crackStage(a);
@@ -147,11 +150,12 @@ export function drawAliens(ctx, world, look, t) {
     blit(ctx, img, set, a.x, a.y + bobOf(A, a, t), 1, lean(world, a));
   }
   drawDragons(ctx, world.aliens, t);
+  drawPhoenixes(ctx, world.aliens, t);
   drawAlly(ctx, world.course?.ally ?? null, t); // a called dragon (Leg 5), in colour
   drawReturn(ctx, world, t); // the called ones back, circling overhead once the last hold has broken
   ctx.globalCompositeOperation = 'lighter';
   for (const a of world.aliens) {
-    if (a.path === 'dragon') continue;
+    if (drawnAlive(a)) continue;
     const set = roleSprites(look, craftRole(a));
     blit(ctx, set.lights[frameOf(A, a, t)], set, a.x, a.y + bobOf(A, a, t), 1, lean(world, a));
   }
@@ -166,7 +170,7 @@ export function drawAlienLights(ctx, world, look, t, k) {
   const colors = look.palette.alien;
   ctx.globalCompositeOperation = 'lighter';
   for (const a of world.aliens) {
-    if (a.path === 'dragon') continue;
+    if (drawnAlive(a)) continue;
     const y = a.y + bobOf(A, a, t);
     ctx.globalAlpha = 0.45 * k;
     ctx.drawImage(glow(colors[a.role]), a.x - 46, y - 46, 92, 92);
