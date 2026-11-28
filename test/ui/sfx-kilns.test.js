@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { KILNS, KINDLE, FOLD, KILNS_GAP } from '../../src/ui/sfx-kilns.js';
+import { KILNS, KINDLE, FOLD, HISS_OUT, POP, KILNS_GAP } from '../../src/ui/sfx-kilns.js';
 import { SFX, ROAD_GAPS } from '../../src/ui/sfx.js';
 import { eventSounds, SILENT } from '../../src/ui/sounds.js';
 import { kitFor } from '../../src/ui/sound-data.js';
@@ -39,6 +39,32 @@ test('the kindle is a rising chime (tones, each higher than the last); the fold 
 
 test('kindle and phoenixFold sound at their x and neither is silent any more', () => {
   for (const type of NAMES) {
+    assert.ok(!Object.hasOwn(SILENT, type), `${type} is not silent`);
+    const out = [];
+    eventSounds([{ type, x: 640, y: 300 }], { boss: null }, (name, o) => out.push({ name, ...o }));
+    assert.deepEqual(out, [{ name: type, x: 640 }]);
+  }
+});
+
+test('the ember\'s hiss and the stack\'s pop are in the table, end, and have a gap', () => {
+  for (const name of ['emberOut', 'stackPuff']) {
+    assert.equal(SFX[name], KILNS[name], name);
+    const { a, nodes, secs } = build(SFX[name]);
+    assert.ok(Number.isFinite(secs) && secs > 0, name);
+    for (const s of sources(nodes)) assert.ok(s.started && s.stopAt !== null && s.stopAt <= a.t + secs + 0.1, `${name}: a source runs past its end`);
+    assert.ok(KILNS_GAP[name] > 0 && Object.hasOwn(ROAD_GAPS, name), name);
+  }
+  assert.ok(HISS_OUT.peak < 0.2 && POP.peak < 0.2);
+});
+
+test('the hiss is noise only; the pop has a tone that drops', () => {
+  assert.ok(sources(build(KILNS.emberOut).nodes).every((n) => n.kind === 'BufferSource'), 'no tone');
+  assert.ok(build(KILNS.stackPuff).nodes.some((n) => n.kind === 'Oscillator'), 'a tone');
+  assert.ok(POP.f1 < POP.f0, 'the pop drops');
+});
+
+test('emberOut and stackPuff sound at their x and neither is silent any more', () => {
+  for (const type of ['emberOut', 'stackPuff']) {
     assert.ok(!Object.hasOwn(SILENT, type), `${type} is not silent`);
     const out = [];
     eventSounds([{ type, x: 640, y: 300 }], { boss: null }, (name, o) => out.push({ name, ...o }));

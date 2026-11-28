@@ -20,7 +20,7 @@ const COURSE_EVENTS = [...new Set(readdirSync(coreDir).filter((f) => f.startsWit
   [...readFileSync(coreDir + f, 'utf8').matchAll(/emit\(world, '(\w+)'/g)].map((m) => m[1])))];
 
 // Leg 5's coilLock stays silent: the view draws the pencil circle, and the sounds have none.
-const PENDING = ['coilLock', 'phoenixLock', 'ashStir', 'phoenixRise', 'singe', 'emberOut', 'emberPen', 'stackPuff']; // Leg 6's: the lock the view draws, the rest Task 15 leaves silent; kindle and phoenixFold sound (sfx-kilns.js)
+const PENDING = ['coilLock', 'phoenixLock', 'ashStir', 'phoenixRise', 'singe', 'emberPen']; // Leg 6's: the lock the view draws, the rest Task 15 leaves silent; kindle, phoenixFold, emberOut and stackPuff sound (sfx-kilns.js)
 
 test('no event world 22 emits is silent: each makes a sound that exists, and only the two screens that play their own stingers (and the dragon events still waiting) stay silent', () => {
   assert.ok(COURSE_EVENTS.length >= 10, COURSE_EVENTS.join());
