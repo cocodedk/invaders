@@ -24,7 +24,8 @@ export const END_RUN = 600; // px of scroll a leg that ends on its hold runs on 
 // tick its cooldown is within EPS of 0). Leg 1 (levels-8.js) and the defaults of course-ground.js read hpFor, so a change is one line.
 export const CRANE = 'crane'; // the kind of a bell crane (Leg 5, course-crane.js): a swinging arm on a quay
 export const ASH = 'ash'; // the kind of a phoenix's ash heap (Leg 6, course-ash.js): round, never rams, rises again unless put out
-export const BREAK_SECS = { stone: 0.5, turret: 1, pillar: 2, gate: 3, thorn: 0.4, shard: 1, [CRANE]: 2, [ASH]: 1 };
+export const STACK = 'stack'; // the kind of a kiln stack (Leg 6, course-stack.js): a brick chimney, a box whose spark plume catches the ink
+export const BREAK_SECS = { stone: 0.5, turret: 1, pillar: 2, gate: 3, thorn: 0.4, shard: 1, [CRANE]: 2, [ASH]: 1, [STACK]: 2 };
 export const SHOT_SECS = Math.ceil((COOLDOWN - EPS) / TICK) * TICK;
 export const hpFor = (kind) => Math.round(BREAK_SECS[kind] / SHOT_SECS);
 
@@ -34,7 +35,7 @@ export const THORN = 'thorn'; // the kind of a piece of a thorn hedge (Leg 2)
 export const SHARD = 'shard'; // the kind of a mirror shard (Leg 3): round, never rams, throws a shot back (course-shard.js)
 export const SHARD_SPEED = 0.7; // of the scaled bullet speed: the speed a shard's return flies at
 export const SHARD_MIN_RANGE = 250; // px: a shard returns nothing when the ship is nearer than this to the hit
-export const BOXES = ['pillar', THORN];
+export const BOXES = ['pillar', THORN, STACK];
 
 // Is the thing (an air craft, a ground object) on the screen, where the player can see it?
 export const inView = (a) => a.x >= 0 && a.x <= WIDTH && a.y >= 0 && a.y <= HEIGHT;

@@ -9,6 +9,7 @@ import { terrainHits } from './course-terrain.js';
 import { wipeInk, stepCranes } from './course-crane.js';
 import { stepGusts } from './course-gust.js';
 import { stepAsh } from './course-ash.js';
+import { stepStacks } from './course-stack.js';
 import { SPAWN_Y, GROUND_MARGIN } from './course-kinds.js';
 
 // A course (world 22): a top-down scrolling level, a third kind beside wave levels and boss levels. The
@@ -70,6 +71,7 @@ export function stepCourse(world, dt, slow = dt, input = {}) {
   reachCheckpoints(world);
   wipeInk(world); // a bell crane's arm rubs out the ink it sweeps (Leg 5)
   stepCranes(world); // and rings at each end of its swing
+  stepStacks(world); // Leg 6: a kiln stack's lit plume sets the ink it holds alight
   terrainHits(world);
   stepSeeds(world, dt, input);
   const broke = stepHold(world, slow);
