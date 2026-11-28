@@ -21,7 +21,7 @@ const ROW_LEAD = 600; // px the turret row stands above the line the ship holds 
 const LATE = 6; // s the flock is on its way before the dragon comes: it has come down to the ship's end of the screen by the call
 const LAPS = 3; // laps round the flock at most
 const PASSES = 6; // passes along the row at most
-const DELAYS = [0, 0.5, 1, 1.5, 2]; // s the ship waits after the lock before it starts the loop: the dragon's breath comes into it
+const DELAYS = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5]; // s the ship waits after the lock before it starts the loop: the dragon's breath comes into it (waits of 2.5 s and 3.5 s are the ones a bitten loop fails)
 const SECS = 20; // s the dragon may take to come
 
 // The ship flown to (x, y) a tick at a time, the world's events gathered into `events`.
@@ -113,10 +113,13 @@ test('a called dragon led back and forth over a scrolling turret row washes ever
 });
 
 test('the call lands whenever the loop is started, either way round: the dragon breath does not bite the half-drawn loop', () => {
+  let stops = 0;
   for (const delay of DELAYS) {
     for (const dir of [1, -1]) {
-      const { world } = called([], { delay, dir, laps: 2 });
+      const { world, events } = called([], { delay, dir, laps: 2 });
       assert.equal(world.course.called, 1, `called after a wait of ${delay} s, direction ${dir}`);
+      stops += ofType(events, 'lineStop').length; // fireMult 0 silences the aliens' guns, not the head's breath: it is the only fire here
     }
   }
+  assert.ok(stops > 0, 'the breath met the half-drawn loop in at least one run');
 });
