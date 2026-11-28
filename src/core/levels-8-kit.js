@@ -24,6 +24,8 @@ export const smudge = (at, x) => air(at, 'u', 'hang', x, 'curtain');
 export const flock = (at, x) => air(at, 'g', 'flock', x, 'aimed');
 // The Kite Train (Leg 4): eight kites on one string, snaking down from x; the head is a gunner that fires `aimed`, the body fires nothing (course-train.js).
 export const train = (at, x) => air(at, 'u', 'train', x, 'aimed');
+// The Margin Dragon (Leg 5): a gunner that coils round the ship and breathes heavy fire; its parts follow the head (course-dragon.js).
+export const dragon = (at, x) => air(at, 'u', 'dragon', x, 'heavy');
 // A turret's hp, and a gate's, come from course-kinds.js hpFor: the seconds of steady fire BREAK_SECS names, in shots.
 export const turret = (at, x) => ({ kind: 'turret', at, x, hp: hpFor('turret') });
 export const crate = (at, x, hp, drop = null) => ({ kind: 'crate', at, x, hp, drop });

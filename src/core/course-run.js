@@ -80,7 +80,7 @@ export function stepRun(world, dt) {
   }
   for (const s of line) if (s.w < WET_SECS) wash(world, s);
   for (const a of world.aliens) {
-    if (a.hp <= 0) continue;
+    if (a.hp <= 0 || (a.path === 'dragon' && a.i === 0)) continue; // a dragon's head is never cut
     const s = line.find((l) => l.w < WET_SECS && segDist2(l.x1, l.y1, l.x2, l.y2, a.x, a.y) <= ALIEN_R ** 2);
     if (!s) continue;
     hurtAlien(world, a, a.hp);

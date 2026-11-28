@@ -1,0 +1,130 @@
+import { ALIEN_R, MID_X, EPS } from './kinds.js';
+import { SHIP_R, FREE_ZONE } from './ship.js';
+import { ROLE } from './levels-2.js';
+import { addBullets } from './aliens.js';
+import { emitPattern } from './patterns.js';
+import { dropPickup } from './powerups.js';
+import { clamp } from './math.js';
+import { emit } from './util.js';
+import { SPAWN_Y, SHOT_SECS, inView } from './course-kinds.js';
+
+// The Margin Dragons (world 22, Leg 5): DRAGON_N parts of grey paper, one air entry with the path 'dragon', built like the Kite Train
+// (course-train.js). They sit in world.aliens like any air craft ({ id, role, hp, mode: 'path', path: 'dragon', t, x0, aim, group, i, ... }):
+// group is the id of the head (the dragon's), i the part's place (0 the head). Part i flies the head's path DRAGON_GAP s behind the one before:
+// its own clock starts at -i * DRAGON_GAP, so its place is a pure function of t, x0 and aim, and no rng is drawn.
+//   the path   falls straight down from above the top edge at x0 for DRAGON_LOCK s; then the head takes the ship's place, `aim` { x, y }, clamped
+//              so the whole coil lies in FREE_ZONE (one 'coilLock' { x, y, r } says so, the view draws the coil's pencil circle from it),
+//              shared by every part; flies straight to the nearest point of the circle, once round it at COIL_R (the coil), and leaves down
+//              and out past the nearer side edge. The body is shorter than the circle by at least DRAGON_GAP_MIN, so the ring never closes.
+//   the breath only the head breathes, and only in view: BREATH_WIND s after it is in view, then every BREATH_COOL s, BREATH_N 'heavy' shots
+//              fanned BREATH_SPREAD rad apart at the ship, within MAX_BULLETS; 'dragonBreath' { x, y } and the head's 'fire' say so. head.cool
+//              is the s to the next breath (the view opens the jaw as it nears 0).
+//   the hits   a body part has DRAGON_SCALE_HP, the head DRAGON_HEAD_HP; a shot is spent on the first part it meets (collide.js). The head at 0
+//              folds every part (hp 0, no score, no kill) with one 'dragonFold' { x, y } and one drop, where the head died. A dragon that
+//              leaves with its head alive drops nothing: its parts are retired (hp 0, left).
+
+export const DRAGON_N = 14; // parts, the head included
+export const DRAGON_GAP = 0.2; // s each part flies behind the one before it
+export const DRAGON_LOCK = 1; // s after the head spawns that it takes the ship's place for the coil
+export const DRAGON_VY = 300; // px/s the dragon falls at before the lock
+export const COIL_R = 170; // px: the coil's radius
+export const COIL_V = 240; // px/s along the coil
+export const COIL_W = COIL_V / COIL_R; // rad/s
+export const COIL_SECS = (2 * Math.PI * COIL_R) / COIL_V; // s the head takes once round
+export const COIL_LOOP_MARGIN = 60; // px: a loop this much wider than the coil is the one a player draws round the head
+export const APPROACH_V = 400; // px/s the head flies from the lock's end to the coil
+export const EXIT_VX = 420; // px/s it leaves sideways at
+export const EXIT_VY = 240; // px/s and down at
+export const DRAGON_SLACK = 40; // px the ring's gap has beyond the ship and a part's disc
+export const DRAGON_GAP_MIN = 2 * (SHIP_R + ALIEN_R) + DRAGON_SLACK; // px: the least between the head and the tail's centres
+export const BREATH_WIND = 1; // s from the head being in view to its first breath
+export const BREATH_COOL = 3.5; // s between one breath and the next
+export const BREATH_N = 3; // heavy shots a breath
+export const BREATH_SPREAD = 0.3; // rad between two shots of a breath
+export const DRAGON_SCALE_HP = 3; // hp of a body part
+export const DRAGON_HEAD_SECS = 2; // s of steady fire that fold the head
+export const DRAGON_HEAD_HP = Math.round(DRAGON_HEAD_SECS / SHOT_SECS);
+
+const LOCK_POINT_Y = SPAWN_Y + DRAGON_VY * DRAGON_LOCK;
+const FIT = { x0: FREE_ZONE.x0 + COIL_R, x1: FREE_ZONE.x1 - COIL_R, y0: FREE_ZONE.y0 + COIL_R, y1: FREE_ZONE.y1 - COIL_R };
+
+// Where the coil runs for a ship at (x, y): its centre, kept inside the free zone.
+export const coilCentre = ({ x, y }) => ({ x: clamp(x, FIT.x0, FIT.x1), y: clamp(y, FIT.y0, FIT.y1) });
+
+// Where a part is at its own clock t (the 'dragon' path): `aim` is null until the lock, and a part earlier than the lock falls whatever it is.
+export function dragonPos(t, x0, aim = null) {
+  const fall = (u) => ({ x: x0, y: SPAWN_Y + DRAGON_VY * u });
+  if (aim === null || t <= DRAGON_LOCK) return fall(t);
+  const th = Math.atan2(LOCK_POINT_Y - aim.y, x0 - aim.x);
+  const on = (a) => ({ x: aim.x + COIL_R * Math.cos(a), y: aim.y + COIL_R * Math.sin(a) });
+  const [from, entry] = [fall(DRAGON_LOCK), on(th)];
+  const t1 = DRAGON_LOCK + Math.hypot(entry.x - from.x, entry.y - from.y) / APPROACH_V;
+  if (t <= t1) {
+    const k = (t - DRAGON_LOCK) / (t1 - DRAGON_LOCK);
+    return { x: from.x + (entry.x - from.x) * k, y: from.y + (entry.y - from.y) * k };
+  }
+  const t2 = t1 + COIL_SECS;
+  if (t <= t2) return on(th + (x0 < MID_X ? 1 : -1) * COIL_W * (t - t1));
+  return { x: entry.x + (aim.x < MID_X ? -1 : 1) * EXIT_VX * (t - t2), y: entry.y + EXIT_VY * (t - t2) };
+}
+
+// A dragon of the course entry `e`: the head first, each part on its own clock.
+export function spawnDragon(world, e) {
+  const group = world.nextId;
+  const role = ROLE[e.role];
+  for (let i = 0; i < DRAGON_N; i++) {
+    const hp = i === 0 ? DRAGON_HEAD_HP : DRAGON_SCALE_HP;
+    const t = -i * DRAGON_GAP;
+    world.aliens.push({
+      id: world.nextId++, role, ...dragonPos(t, e.x), hp, maxHp: hp, mode: 'path', path: 'dragon', t, x0: e.x, aim: null, pattern: e.pattern, group, i,
+      ...(i === 0 ? { cool: BREATH_WIND } : {}),
+    });
+  }
+}
+
+// The head has reached the lock: the whole group takes the coil's centre, one shared record each.
+function lock(world, head, all) {
+  const aim = coilCentre(world.ship);
+  for (const a of all) if (a.group === head.group) a.aim = { ...aim };
+  emit(world, 'coilLock', { ...aim, r: COIL_R });
+}
+
+// The head breathes: its cool counts down in view only, and at 0 BREATH_N heavy shots leave its mouth, fanned about the aim at the ship.
+function breathe(world, head, dt) {
+  if (!inView(head)) return;
+  head.cool -= dt;
+  if (head.cool > EPS) return;
+  head.cool += BREATH_COOL;
+  const [aimed] = emitPattern(head.pattern, head, world.ship, { speed: world.scale.bulletSpeed }, world.rng);
+  const shots = Array.from({ length: BREATH_N }, (_, k) => {
+    const turn = (k - (BREATH_N - 1) / 2) * BREATH_SPREAD;
+    const [c, s] = [Math.cos(turn), Math.sin(turn)];
+    return { ...aimed, vx: aimed.vx * c - aimed.vy * s, vy: aimed.vx * s + aimed.vy * c };
+  });
+  addBullets(world, shots);
+  emit(world, 'dragonBreath', { x: head.x, y: head.y });
+  emit(world, 'fire', { side: 'enemy', id: head.id, role: head.role, x: head.x, y: head.y, pattern: head.pattern });
+}
+
+// The head has died (not left): every part folds with it, once, and the dragon drops one pickup where the head was.
+function fold(world, head, all) {
+  for (const a of all) if (a.group === head.group) a.hp = 0;
+  emit(world, 'dragonFold', { x: head.x, y: head.y });
+  dropPickup(world, head);
+}
+
+// One tick of every dragon, `dt` being the enemy time: a head that has just died folds its dragon, then the parts fly on, the head locks the coil
+// and breathes. `gone` says whether a part has left the screen for good (course-air.js): it is retired with hp 0 and left set.
+export function stepDragons(world, dt, gone) {
+  const all = world.aliens.filter((a) => a.path === 'dragon');
+  if (all.length === 0) return;
+  for (const head of all) if (head.i === 0 && head.hp <= 0 && !head.left) fold(world, head, all);
+  for (const a of all) {
+    if (a.hp <= 0) continue;
+    a.t += dt;
+    if (a.i === 0 && a.aim === null && a.t >= DRAGON_LOCK) lock(world, a, all);
+    Object.assign(a, dragonPos(a.t, a.x0, a.aim));
+    if (gone(a)) Object.assign(a, { hp: 0, left: true });
+    else if (a.i === 0) breathe(world, a, dt);
+  }
+}
