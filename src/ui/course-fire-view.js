@@ -82,7 +82,7 @@ export const firebirdSprites = () => ({
 });
 
 // A bird at (x, y) facing heading, its wings lifted to wing step `lift`, in the sprite set: the tail, the wings either side across the heading, the body on top.
-function bird(ctx, x, y, heading, scale, crest, lift, set) {
+export function bird(ctx, x, y, heading, scale, crest, lift, set) {
   const at = -PHOENIX_SIZE / 2;
   ctx.save();
   ctx.translate(x, y);

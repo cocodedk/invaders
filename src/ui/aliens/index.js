@@ -26,6 +26,7 @@ import { drawPhoenixes } from '../course-phoenix-view.js';
 import { drawAlly } from '../course-ally-view.js';
 import { drawFire } from '../course-fire-view.js';
 import { drawReturn } from '../course-return-view.js';
+import { drawReturnFire } from '../course-return-fire-view.js';
 import { cracked, crackLights } from './cracks.js';
 import { drawShells } from '../shell-view.js';
 import { drawMending } from '../mending-view.js';
@@ -155,6 +156,7 @@ export function drawAliens(ctx, world, look, t) {
   drawAlly(ctx, world.course?.ally ?? null, t); // a called dragon (Leg 5), in colour
   drawFire(ctx, world.course?.fire ?? null, t); // the firebird (Leg 6), in a ring of flame
   drawReturn(ctx, world, t); // the called ones back, circling overhead once the last hold has broken
+  drawReturnFire(ctx, world, t); // and the firebirds kindled (Leg 6), in colour
   ctx.globalCompositeOperation = 'lighter';
   for (const a of world.aliens) {
     if (drawnAlive(a)) continue;
