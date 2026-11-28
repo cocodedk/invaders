@@ -119,3 +119,14 @@ test('a stroke laid before the tick does stop a bullet through stepWorld', () =>
   assert.equal(b.life, 0);
   assert.equal(ofType(drain(world), 'lineStop').length, 1);
 });
+
+test('the dragon breath stops on the ink and bites none out of it', () => {
+  const world = lineWorld();
+  hline(world, X0, SEGS);
+  const b = bullet(world, 'heavy', { breath: true });
+  lineStops(world, TICK);
+  assert.equal(b.life, 0, 'it stops');
+  assert.equal(world.course.line.length, SEGS, 'the ink is whole');
+  const plain = crossed('heavy');
+  assert.ok(plain.world.course.line.length < SEGS, 'a plain heavy shot still bites');
+});

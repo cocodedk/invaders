@@ -74,7 +74,7 @@ segmented body) and feel alive, in the spirit of the living-boss rule (vault not
 - **Hits:** body parts have `DRAGON_SCALE_HP`, the head `DRAGON_HEAD_HP` (about 2 s of steady fire). The body is armour: a shot is spent on the
   first part it touches, so the player finds an angle on the head. The head at 0 folds the whole dragon (every part dies). A body part shot
   away leaves a gap in the body. One drop per dragon, from the last part to die (the Train's rule); a dragon that leaves unhurt is gone.
-- **The old answers:** the line stops its breath (heavy shots bite deep); **a loop never catches a dragon part** (the view shows the loop
+- **The old answers:** the line stops its breath (a dragon's breath bites none out of the ink, so a half-drawn loop survives it); **a loop never catches a dragon part** (the view shows the loop
   snapping off with a ripple); wet ink cuts body parts but never a head; seeds only reach the ground.
 - Never in a hold's flights, except the elder (below). Data rule: no dragon alive when a hold starts.
 - The view: a horned head drawn bigger than its disc, whiskers and spine fins that lag the motion, claws on two segments, a fan tail; the jaw

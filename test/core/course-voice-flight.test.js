@@ -21,6 +21,7 @@ const ROW_LEAD = 600; // px the turret row stands above the line the ship holds 
 const LATE = 6; // s the flock is on its way before the dragon comes: it has come down to the ship's end of the screen by the call
 const LAPS = 3; // laps round the flock at most
 const PASSES = 6; // passes along the row at most
+const DELAYS = [0, 0.5, 1, 1.5, 2]; // s the ship waits after the lock before it starts the loop: the dragon's breath comes into it
 const SECS = 20; // s the dragon may take to come
 
 // The ship flown to (x, y) a tick at a time, the world's events gathered into `events`.
@@ -35,7 +36,7 @@ function fly(world, x, y, events) {
 }
 
 // A world with `spawns` and a dragon at the end, flown until a loop round its coil has called it.
-function called(spawns) {
+function called(spawns, { delay = 0, dir = 1, laps = 1 } = {}) {
   const world = launched([...spawns, dragon(SPEED * LATE, DRAGON_X)], { speed: SPEED, starts: ['seed', 'line', 'lasso', 'brush', 'voice'], fireMult: 0 });
   world.ship.invuln = Infinity;
   world.ship.cooldown = Infinity;
@@ -47,10 +48,14 @@ function called(spawns) {
   const lock = ofType(events, 'coilLock')[0];
   assert.ok(lock, 'the head locks the coil');
   const score = world.score;
-  fly(world, lock.x + LOOP_R, lock.y, events); // out to the loop's edge, then once round and a little past
+  for (let i = 0; i < delay / TICK; i++) { // the breath and the coil go on while the ship waits where it is
+    step(world, 1, at(world.ship.x, world.ship.y));
+    events.push(...world.events.splice(0));
+  }
+  fly(world, lock.x + LOOP_R, lock.y, events); // out to the loop's edge, then round (the way `dir` says) and a little past
   const turn = Math.ceil((2 * Math.PI * LOOP_R) / FLY) + 4;
-  for (let i = 1; i <= turn && !ofType(events, 'dragonCall').length; i++) {
-    const a = (i / turn) * 2.2 * Math.PI;
+  for (let i = 1; i <= laps * turn && !ofType(events, 'dragonCall').length; i++) {
+    const a = dir * (i / turn) * 2.2 * Math.PI;
     step(world, 1, at(lock.x + LOOP_R * Math.cos(a), lock.y + LOOP_R * Math.sin(a)));
     events.push(...world.events.splice(0));
   }
@@ -105,4 +110,13 @@ test('a called dragon led back and forth over a scrolling turret row washes ever
   assert.ok(row.every((g, k) => g.hp < hp[k]), 'every turret is washed');
   assert.ok(world.course.ally && world.course.ally.t < CALL_SECS, 'with time to spare');
   assert.ok(ofType(events, 'runBurst').length >= TURRETS.length);
+});
+
+test('the call lands whenever the loop is started, either way round: the dragon breath does not bite the half-drawn loop', () => {
+  for (const delay of DELAYS) {
+    for (const dir of [1, -1]) {
+      const { world } = called([], { delay, dir, laps: 2 });
+      assert.equal(world.course.called, 1, `called after a wait of ${delay} s, direction ${dir}`);
+    }
+  }
 });

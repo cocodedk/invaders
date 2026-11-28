@@ -1,10 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { HOLD_Y, HOLD_FLIGHTS_MAX } from '../../src/core/course-hold.js';
+import { HOLD_Y, HOLD_FLIGHTS_MAX, GATE_DY_MAX } from '../../src/core/course-hold.js';
+import { BELFRY_STEP, BELFRY_DROP } from '../../src/core/levels-8-harbour.js';
 import { hurtAlien } from '../../src/core/aliens.js';
 import { RUN_DMG } from '../../src/core/course-run.js';
 import { SEED_FALL } from '../../src/core/course-seed.js';
-import { DRAGON_SCALE_HP, DRAGON_HEAD_HP, ELDER_N, ELDER_HP, ELDER_R } from '../../src/core/course-dragon.js';
+import { DRAGON_SCALE_HP, DRAGON_HEAD_HP, ELDER_N, ELDER_HP, ELDER_RX, ELDER_RY } from '../../src/core/course-dragon.js';
 import { CALL_SECS } from '../../src/core/course-voice.js';
 import { TICK, step, seconds, drain, ofType } from './world-kit.js';
 import { hold, kite, gate, gates, standing, flight, until, put, HOLD_PERIOD } from './course-kit.js';
@@ -25,7 +26,7 @@ const standingElder = (o = {}, opts = {}) => {
 };
 const shot = (w, x, y) => w.shots.push({ pattern: 'shot', x, y, vx: 0, vy: -900, r: 5, life: 1, dmg: 1 });
 
-test('the elder comes when the scroll stops, ELDER_N parts, and circles the gates at ELDER_R', () => {
+test('the elder comes when the scroll stops, ELDER_N parts, and circles the gates on its ellipse', () => {
   const w = flight([elderHold()], { speed: 600 });
   assert.ok(until(w, () => w.course.held || elder(w).length));
   assert.ok(w.course.held, 'no elder before the scroll stops');
@@ -40,7 +41,7 @@ test('the elder comes when the scroll stops, ELDER_N parts, and circles the gate
   for (let i = 0; i < 6; i++) {
     seconds(w, 0.7);
     const h = head(w);
-    assert.ok(Math.abs(Math.hypot(h.x - centre.x, h.y - centre.y) - ELDER_R) < 1, 'the head is on the circle');
+    assert.ok(Math.abs(Math.hypot((h.x - centre.x) / ELDER_RX, (h.y - centre.y) / ELDER_RY) - 1) < 0.01, 'the head is on the ellipse');
   }
   assert.equal(elder(w).length, ELDER_N, 'it circles while it lives');
 });
@@ -139,4 +140,12 @@ test('a hold without an elder brings no dragon', () => {
   seconds(w, 6);
   assert.equal(w.aliens.filter((a) => a.path === 'dragon').length, 0);
   assert.ok(TICK > 0);
+});
+
+test('the elder passes under every belfry and keeps its top on the screen', () => {
+  const lowest = HOLD_Y - (2 * (GATE_DY_MAX - BELFRY_DROP) + GATE_DY_MAX) / 3; // the orbit's centre row
+  assert.ok(ELDER_RX > BELFRY_STEP, 'it reaches past the outer belfries');
+  assert.ok(lowest - ELDER_RY >= 0, 'its top is on the screen');
+  const outer = HOLD_Y - (GATE_DY_MAX - BELFRY_DROP); // the outer belfries' row
+  assert.ok(lowest + ELDER_RY * Math.sqrt(1 - (BELFRY_STEP / ELDER_RX) ** 2) > outer, 'its lower arc is under them');
 });

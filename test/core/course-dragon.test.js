@@ -124,3 +124,17 @@ test('a loop of radius COIL_R plus a margin fits the ink, and the head stays in 
   assert.ok(COIL_SECS >= (LOOP_SLACK * 2 * Math.PI * r) / SHIP_SPEED, `${COIL_SECS} s`);
 });
 
+test('the exit runs straight out of the coil: never across the ring, never nearer the centre than the circle', async () => {
+  const { dragonPos, coilTimes, COIL_R: R, EXIT_V: V } = await import('../../src/core/course-dragon.js');
+  for (const [x0, aim] of [[900, { x: 960, y: 700 }], [1300, { x: 400, y: 500 }], [200, { x: 1700, y: 860 }]]) {
+    const { t2 } = coilTimes(x0, aim);
+    let last = R;
+    for (let k = 1; k <= 40; k++) {
+      const p = dragonPos(t2 + k * 0.1, x0, aim);
+      const d = Math.hypot(p.x - aim.x, p.y - aim.y);
+      assert.ok(d > last - 1e-6 && p.y <= aim.y + 1e-6, 'it moves away from the centre and never below it');
+      last = d;
+    }
+    assert.ok(Math.abs(last - R - 40 * 0.1 * V) < 1e-6);
+  }
+});

@@ -72,6 +72,7 @@ export function lineStops(world, slow) {
     b.life = 0;
     b.near = true;
     emit(world, 'lineStop', { x: b.x, y: b.y, pattern: b.pattern });
+    if (b.breath) continue; // a dragon's breath stops on the ink and bites none out of it: a half-drawn loop must survive it
     const bite = (LINE_BITE * (BULLET_HP[b.pattern] ?? 1)) ** 2;
     prune(line, (s) => s !== hit && segDist2(s.x1, s.y1, s.x2, s.y2, b.x, b.y) > bite);
   }

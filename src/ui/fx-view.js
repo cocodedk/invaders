@@ -3,13 +3,10 @@
 // Full-frame flashes, glitch slices and tints are screen-view.js.
 import { INK, rgba, glow, soft } from './sprites.js';
 import { pageSprite } from './ambient-4.js';
-import { drawBloom } from './burst-view.js';
-import { drawBubble } from './bubble-view.js';
-import { drawMend, drawScatter } from './mending-fx-view.js';
 import { drawLeaf, drawTwinkle } from './breath-fx-view.js';
-import { drawArc } from './arc-fx-view.js';
 import { drawSuds } from './bath-fx-view.js';
-import { drawLoopFlash, drawInkRing } from './loop-flash-view.js';
+import { drawLoopFlash } from './loop-flash-view.js';
+import { drawKindRing } from './ring-kinds-view.js';
 import { drawKite } from './kite-fx-view.js';
 import { HUD_BOTTOM } from '../core/kinds.js';
 import { flashK } from '../fx/fx.js';
@@ -85,23 +82,7 @@ function hot(ctx, p) {
 
 function rings(ctx, fx) {
   for (const r of fx.rings) {
-    if (r.kind === 'inkring') { drawInkRing(ctx, r); continue; } // solid gold and graphite rings (Leg 5): loop-flash-view.js
-    if (r.kind === 'bloom') { // a firework burst (world 14): its own baked flower, burst-view.js
-      drawBloom(ctx, r);
-      continue;
-    }
-    if (r.kind === 'mend' || r.kind === 'scatter') { // glass flying together or apart (world 16): the mending's rings, mending-fx-view.js
-      (r.kind === 'mend' ? drawMend : drawScatter)(ctx, r);
-      continue;
-    }
-    if (r.kind === 'arc') { // electric arcs (world 18): jagged bolts that crackle out of a point, arc-fx-view.js
-      drawArc(ctx, r);
-      continue;
-    }
-    if (r.kind === 'bubble') { // a bullet the maelstrom swallowed (world 15): a bubble spiralling down and popping, bubble-view.js
-      drawBubble(ctx, r);
-      continue;
-    }
+    if (drawKindRing(ctx, r)) continue; // the kinds with a drawing of their own: ring-kinds-view.js
     const f = r.life / r.max;
     const inward = r.kind === 'lens' || r.kind === 'charge';
     const a = inward ? 1 - f * 0.5 : f;

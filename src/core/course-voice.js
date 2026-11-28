@@ -32,6 +32,7 @@ const REACH = ALIEN_R;
 
 // The wake the called dragon had: its parts' places, DRAGON_GAP s apart, with the ticks between them on straight lines. Oldest first.
 function wakeOf(parts) {
+  if (parts.length === 1) return [{ ...parts[0] }]; // a head whose body is all cut away: a wake of one point
   const ticks = (parts.length - 1) * GAP_TICKS + 1; // a young dragon's and an elder's differ
   return Array.from({ length: ticks }, (_, k) => {
     const back = ticks - 1 - k; // ticks behind the head

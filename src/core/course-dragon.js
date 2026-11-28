@@ -14,8 +14,9 @@ import { SPAWN_Y, SHOT_SECS, inView } from './course-kinds.js';
 // its own clock starts at -i * DRAGON_GAP, so its place is a pure function of t, x0 and aim, and no rng is drawn.
 //   the path   falls straight down from above the top edge at x0 for DRAGON_LOCK s; then the head takes the ship's place, `aim` { x, y }, clamped
 //              so the whole coil lies in FREE_ZONE (one 'coilLock' { x, y, r } says so, the view draws the coil's pencil circle from it),
-//              shared by every part; flies straight to the nearest point of the circle, once round it at COIL_R (the coil), and leaves down
-//              and out past the nearer side edge. The body is shorter than the circle by at least DRAGON_GAP_MIN, so the ring never closes.
+//              shared by every part; flies straight to the nearest point of the circle, once round it at COIL_R (the coil), and leaves straight
+//              out from the circle at its entry point (EXIT_V, away from the centre, so it never crosses the ring or runs down the gap: the entry is in the
+//              circle's upper half, so it goes up and out and is retired once past the top or a side edge). The body is shorter than the circle by at least DRAGON_GAP_MIN, so the ring never closes.
 //   the breath only the head breathes, and only in view: BREATH_WIND s after it is in view, then every BREATH_COOL s, BREATH_N 'heavy' shots
 //              fanned BREATH_SPREAD rad apart at the ship, within MAX_BULLETS; 'dragonBreath' { x, y } and the head's 'fire' say so. head.cool
 //              is the s to the next breath (the view opens the jaw as it nears 0).
@@ -33,8 +34,7 @@ export const COIL_W = COIL_V / COIL_R; // rad/s
 export const COIL_SECS = (2 * Math.PI * COIL_R) / COIL_V; // s the head takes once round
 export const COIL_LOOP_MARGIN = 60; // px: a loop this much wider than the coil is the one a player draws round the head
 export const APPROACH_V = 400; // px/s the head flies from the lock's end to the coil
-export const EXIT_VX = 420; // px/s it leaves sideways at
-export const EXIT_VY = 240; // px/s and down at
+export const EXIT_V = 480; // px/s it leaves at, straight out from the coil's circle at the point where it entered: away from the centre, never across the ring or down the gap
 export const DRAGON_SLACK = 40; // px the ring's gap has beyond the ship and a part's disc
 export const DRAGON_GAP_MIN = 2 * (SHIP_R + ALIEN_R) + DRAGON_SLACK; // px: the least between the head and the tail's centres
 export const BREATH_WIND = 1; // s from the head being in view to its first breath
@@ -45,9 +45,10 @@ export const DRAGON_SCALE_HP = 3; // hp of a body part
 export const DRAGON_HEAD_SECS = 2; // s of steady fire that fold the head
 export const DRAGON_HEAD_HP = Math.round(DRAGON_HEAD_SECS / SHOT_SECS);
 export const ELDER_N = 18; // parts of the Bell Mole's elder dragon, the head included
-export const ELDER_R = 260; // px: the radius of the circle it flies round its gates' centre
+export const ELDER_RX = 480; // px: half the width of the ellipse it flies round its gates' centre: wider than the outer belfries' BELFRY_STEP (420), so its body passes under all three
+export const ELDER_RY = 180; // px: half its height: the top stays on the screen
 export const ELDER_HP = 2 * DRAGON_HEAD_HP; // hp of its head: twice a young dragon's
-export const ELDER_W = COIL_V / ELDER_R; // rad/s it circles at
+export const ELDER_W = COIL_V / Math.sqrt((ELDER_RX ** 2 + ELDER_RY ** 2) / 2); // rad/s it circles at: about COIL_V along the ellipse
 
 const LOCK_POINT_Y = SPAWN_Y + DRAGON_VY * DRAGON_LOCK;
 const FIT = { x0: FREE_ZONE.x0 + COIL_R, x1: FREE_ZONE.x1 - COIL_R, y0: FREE_ZONE.y0 + COIL_R, y1: FREE_ZONE.y1 - COIL_R };
@@ -76,15 +77,15 @@ export function dragonPos(t, x0, aim = null) {
     return { x: from.x + (entry.x - from.x) * k, y: from.y + (entry.y - from.y) * k };
   }
   if (t <= t2) return onCoil(aim, th + (x0 < MID_X ? 1 : -1) * COIL_W * (t - t1));
-  return { x: entry.x + (aim.x < MID_X ? -1 : 1) * EXIT_VX * (t - t2), y: entry.y + EXIT_VY * (t - t2) };
+  return { x: entry.x + Math.cos(th) * EXIT_V * (t - t2), y: entry.y + Math.sin(th) * EXIT_V * (t - t2) };
 }
 
 // Where an elder's part is at its own clock t: it falls down the circle's right edge to the centre's row, then circles it for good.
 export function orbitPos(t, { x, y }) {
   const tIn = (y - SPAWN_Y) / DRAGON_VY;
-  if (t <= tIn) return { x: x + ELDER_R, y: SPAWN_Y + DRAGON_VY * t };
+  if (t <= tIn) return { x: x + ELDER_RX, y: SPAWN_Y + DRAGON_VY * t };
   const a = ELDER_W * (t - tIn);
-  return { x: x + ELDER_R * Math.cos(a), y: y + ELDER_R * Math.sin(a) };
+  return { x: x + ELDER_RX * Math.cos(a), y: y + ELDER_RY * Math.sin(a) };
 }
 
 // The Bell Mole's elder (course-hold.js, on the tick the scroll stops): ELDER_N parts on the orbit round `orbit`, each carrying it and `elder`,
@@ -95,7 +96,7 @@ export function spawnElder(world, orbit) {
     const hp = i === 0 ? ELDER_HP : DRAGON_SCALE_HP;
     const t = -i * DRAGON_GAP;
     world.aliens.push({
-      id: world.nextId++, role: ROLE.u, ...orbitPos(t, orbit), hp, maxHp: hp, mode: 'path', path: 'dragon', t, x0: orbit.x + ELDER_R, aim: null,
+      id: world.nextId++, role: ROLE.u, ...orbitPos(t, orbit), hp, maxHp: hp, mode: 'path', path: 'dragon', t, x0: orbit.x + ELDER_RX, aim: null,
       pattern: 'heavy', group, i, elder: true, orbit: { ...orbit }, ...(i === 0 ? { cool: BREATH_WIND } : {}),
     });
   }
@@ -132,7 +133,7 @@ function breathe(world, head, dt) {
   const shots = Array.from({ length: BREATH_N }, (_, k) => {
     const turn = (k - (BREATH_N - 1) / 2) * BREATH_SPREAD;
     const [c, s] = [Math.cos(turn), Math.sin(turn)];
-    return { ...aimed, vx: aimed.vx * c - aimed.vy * s, vy: aimed.vx * s + aimed.vy * c };
+    return { ...aimed, breath: true, vx: aimed.vx * c - aimed.vy * s, vy: aimed.vx * s + aimed.vy * c };
   });
   addBullets(world, shots);
   emit(world, 'dragonBreath', { x: head.x, y: head.y });
@@ -157,7 +158,7 @@ export function stepDragons(world, dt, gone) {
     a.t += dt;
     if (a.i === 0 && a.aim === null && !a.orbit && a.t >= DRAGON_LOCK) lock(world, a, all);
     Object.assign(a, a.orbit ? orbitPos(a.t, a.orbit) : dragonPos(a.t, a.x0, a.aim));
-    if (!a.orbit && gone(a)) Object.assign(a, { hp: 0, left: true });
+    if (!a.orbit && (gone(a) || (a.t > DRAGON_LOCK && a.y < SPAWN_Y))) Object.assign(a, { hp: 0, left: true });
     else if (a.i === 0) breathe(world, a, dt);
   }
 }

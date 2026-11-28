@@ -1,10 +1,12 @@
-import { HEIGHT, WIDTH, MID_X, ALIEN_R } from '../../src/core/kinds.js';
+import { HEIGHT, WIDTH } from '../../src/core/kinds.js';
 import { SPAWN_Y, BAND_MIN, CRANE } from '../../src/core/course-kinds.js';
 import { stopAt } from '../../src/core/course-hold.js';
 import { GROUND_R } from '../../src/core/course-ground.js';
 import { bandAt } from '../../src/core/course-terrain.js';
 import { CRANE_L } from '../../src/core/course-crane.js';
-import { DRAGON_LOCK, COIL_SECS, DRAGON_N, DRAGON_GAP, APPROACH_V, EXIT_VX, COIL_R } from '../../src/core/course-dragon.js';
+import { DRAGON_LOCK, COIL_SECS, DRAGON_N, DRAGON_GAP, APPROACH_V, EXIT_V, COIL_R } from '../../src/core/course-dragon.js';
+import { FREE_ZONE } from '../../src/core/ship.js';
+import { AIR_MARGIN } from '../../src/core/course-air.js';
 import { LONE_GAP } from './course-fair-flats.js';
 import { rowsOf, blocksOf, widestGap } from './course-fair-rows.js';
 
@@ -19,7 +21,7 @@ import { rowsOf, blocksOf, widestGap } from './course-fair-rows.js';
 
 // s from a dragon's head spawning until its last part has left the screen, at the longest: the fall to the lock, the longest approach, the coil, the
 // body behind the head, the exit sideways from the coil's far side.
-export const DRAGON_STAY = DRAGON_LOCK + Math.hypot(WIDTH, HEIGHT) / APPROACH_V + COIL_SECS + (DRAGON_N - 1) * DRAGON_GAP + (MID_X + COIL_R + ALIEN_R) / EXIT_VX;
+export const DRAGON_STAY = DRAGON_LOCK + Math.hypot(WIDTH, HEIGHT) / APPROACH_V + COIL_SECS + (DRAGON_N - 1) * DRAGON_GAP + (FREE_ZONE.x1 - 2 * COIL_R + AIR_MARGIN) / EXIT_V; // the exit runs straight out: the longest is flat across, from a coil at the far side
 export const DRAGON_PATH = 'dragon'; // the air path of a Margin Dragon, and the one pattern an air entry may fire that is not a wave's or a Smudge's: its breath
 export const DRAGON_PATTERN = 'heavy';
 export const CRANE_STAY = HEIGHT - SPAWN_Y + CRANE_L; // px of scroll from a crane's row coming up until its arm can no longer reach the screen

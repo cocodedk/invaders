@@ -162,3 +162,16 @@ test('two dragons, one called: ally body parts cut the other\'s body, only the a
   assert.equal(ofType(drain(w), 'dragonFold').length, 1);
   assert.equal(w.pickups.length, drops + 1);
 });
+
+test('a dragon whose body is all cut away can still be called, as a wake of one point', () => {
+  const w = lassoWorld(VOICE);
+  const [head, ...body] = dragon(w, CX, CY);
+  w.aliens = w.aliens.filter((a) => !body.includes(a)); // cut away and swept out
+  w.course.abilities.push('voice');
+  circle(w);
+  assert.equal(w.course.called, 1);
+  assert.equal(head.left, true);
+  assert.equal(w.course.ally.parts.length, 1);
+  for (let i = 0; i < 20; i++) step(w);
+  assert.ok(w.course.ally.parts.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y)));
+});
