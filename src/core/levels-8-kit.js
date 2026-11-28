@@ -12,6 +12,7 @@ export const course = (seed, data) => ({ seed, bunkers: false, course: data });
 // A leg's `land` key names the look of its ground (the view reads it, the core never does): a leg without one has the valley's floor.
 export const LAND_WOOD = 'wood';
 export const LAND_FLATS = 'flats'; // Leg 3's: the Mirror Flats, a salt flat
+export const LAND_HIGHLANDS = 'highlands'; // Leg 4's: the Kite Highlands, a heather moor
 
 // An air craft takes its role letter (g grunt, d diver, u gunner, a armored, c carrier: a carrier fires nothing and always drops a power-up),
 // its path, the x it starts at and the pattern it fires; a crate holds 'bomb', 'life' or, with none, the usual random drop; a lantern is a
@@ -39,6 +40,10 @@ export const hedge = (at, h, w, ...runs) => runs.flatMap(([from, to]) => {
 });
 // A mirror shard (Leg 3): round, with the hp GROUND_HP.shard gives it; it throws the ship's shots back (course-shard.js).
 export const shard = (at, x) => ({ kind: SHARD, at, x });
+// A row of standing stones (or shards) across the band at row `at`, one every `step` px from x `from` to x `to`.
+const across = (make) => (at, from, to, step) => Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => make(at, from + i * step));
+export const stoneRow = across(stone);
+export const shardRow = across(shard);
 export const lantern = (at, grants = null) => ({ kind: 'checkpoint', at, x: MID_X, grants });
 export const LEFT = -60; // where a crossing starts: beyond the edge it comes from
 export const RIGHT = W + 60;

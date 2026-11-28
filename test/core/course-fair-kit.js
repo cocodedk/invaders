@@ -8,6 +8,7 @@ import { bandAt } from '../../src/core/course-terrain.js';
 import { SPAWN_Y, BAND_MIN, RESPAWN_SAFE, WALL_SLOPE_MAX, END_RUN, BOXES, SHARD } from '../../src/core/course-kinds.js';
 import { curtains, hedges, openThorns, AIR_PATTERNS } from './course-fair-wood.js';
 import { flats } from './course-fair-flats.js';
+import { highlands } from './course-fair-highlands.js';
 import { rowsOf, courseRows, blocksOf, widestGap } from './course-fair-rows.js';
 
 // The data rules of a course (world 22), as one pure check. unfair(level) walks the level's `course` and returns what breaks them,
@@ -30,6 +31,7 @@ import { rowsOf, courseRows, blocksOf, widestGap } from './course-fair-rows.js';
 //   length   the course is at least as long as every hold's stop, and exactly that plus END_RUN when the last entry is a hold: the leg ends on it,
 //            runs on END_RUN px of scroll past its stop once the gates have fallen, and clears there
 //   flock, shard, ring   the Mirror Flats' rules (course-fair-flats.js)
+//   train, alone, gust   the Kite Highlands' rules (course-fair-highlands.js)
 //   period, target, gate, reach   a hold's period is above 0, it has a gate, its gates are in [0, GATE_DY_MAX] (on the screen when the scroll stops, and
 //            clear of the HUD's panels: a gate's top edge at the stop is at HUD_BOTTOM or below) and in the band
 
@@ -134,5 +136,5 @@ function holds(course) {
 
 export function unfair(level) {
   const c = level.course;
-  return [...sorted(c), ...craft(c), ...hp(c), ...pillar(c), ...walls(c), ...band(c), ...buried(c), ...quiet(level), ...ending(c), ...holds(c), ...curtains(level), ...hedges(c), ...flats(c)];
+  return [...sorted(c), ...craft(c), ...hp(c), ...pillar(c), ...walls(c), ...band(c), ...buried(c), ...quiet(level), ...ending(c), ...holds(c), ...curtains(level), ...hedges(c), ...flats(c), ...highlands(c)];
 }

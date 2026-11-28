@@ -29,8 +29,8 @@ const withSpawns = (spawns) => ({ ...FAIR_COURSE, spawns });
 const GATE = { x: 960, dy: 0, hp: 1 };
 const LOOP_D = LASSO_INK / Math.PI; // the diameter of a circle of one full line
 
-test('levels-8.js has three legs and the third is w22-3: a course named Leg 3, free flight, after Leg 2, with its own seed', () => {
-  assert.equal(JOURNEY[0].length, 3);
+test('levels-8.js has at least three legs and the third is w22-3: a course named Leg 3, free flight, after Leg 2, with its own seed', () => {
+  assert.ok(JOURNEY[0].length >= 3);
   assert.equal(leg.world, WORLD);
   assert.equal(leg.index, 3);
   assert.equal(leg.course, JOURNEY[0][2].course);

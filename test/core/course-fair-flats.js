@@ -59,7 +59,8 @@ export function ring(course) { // only a course that grants the lasso: Legs 1 an
   });
 }
 
-export function lone({ spawns }) {
+export function lone({ starts = [], spawns }) {
+  if (starts.includes('lasso')) return []; // a leg that begins with the lasso has taught the loop: its Flocks need no quiet
   const firsts = spawns.filter((e) => e.kind === 'air' && e.path === 'flock').sort((a, b) => a.at - b.at).slice(0, FIRST_FLOCKS);
   return firsts.flatMap((f) => spawns
     .filter((e) => e !== f && e.kind !== 'checkpoint' && Math.abs(e.at - f.at) < LONE_GAP)
