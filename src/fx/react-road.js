@@ -9,6 +9,8 @@
 //   respawn      the ship set down again at the checkpoint: gold puffs rise
 //   lineStop     a bullet stopped by your line (core 'lineStop'; Leg 2 on): a few soft graphite puffs that stay where they are and fade in about two seconds, and two graphite flecks
 //   lasso        a loop closes (core 'lasso', Leg 3; poly flat [x0, y0, ...], x, y its centre): its outline flashes dark gold for LOOP_FLASH_LIFE (fx.loops, ui/loop-flash-view.js), and LOOP_SPARKS gold sparkles start along its edge and fly outward, solid like the rest (no additive flash on parchment)
+//   brushCut     a kite cut by wet ink (core 'brushCut', Leg 4) turns to colour and flies free: one coloured kite (a turning sheet) rises and spins away for FREED_LIFE, its string trailing behind in graphite flecks
+//   runBurst     a wet run leaves its mark (core 'runBurst'): a small puff of the paint's colours
 //   holdBreak    the Grey Gate falls and colour floods the valley: soft blobs of every paint colour swell over the whole field and fade, and
 //                chips of colour fall out of them. The core washes the sky clean on the same tick (course-hold.js washAway), so nothing is
 //                drawn where the craft and the bullets were: the flood covers them
@@ -36,6 +38,10 @@ export const SMUDGE = { puffs: 3, chips: 2, spread: 10, size: 16, grow: 14, life
 export const LOOP_SPARKS = 48; // sparkles a closing loop bursts, spread evenly along its edge
 export const LOOP_FLASH_LIFE = 0.2; // s the closed loop's outline stays lit, fading
 export const SPARKLE = { jitter: 6, speed: [60, 200], size: [2, 4], life: [0.5, 0.9], drag: 2 }; // their scatter off the edge (px), outward speed (px/s), radius (px) and life (s)
+export const FREED_LIFE = 1.6; // s a freed kite flies, fading
+export const KITE = { size: 20, spread: 8, rise: 140, drift: 60, drag: 0.6 }; // the freed kite: radius (px), scatter (px), rise and sideways drift (px/s at most), drag
+export const STRING = { chips: 4, size: [2, 3], speed: 70 }; // its string: graphite flecks (debris, living under a second and a half) thrown at up to this px/s
+export const PUFF = { puffs: 4, spread: 12, size: 14, grow: 18 }; // a run burst's puff of colour
 export const FLOOD = { spots: 14, puffs: 5, chips: 3, spread: 240, size: [40, 70], grow: 90, life: [1.4, 2.4], chipSpeed: 420, chipSize: [4, 9] }; // a spot is a place, spread over the field, where puffs and chips come from
 
 // k soft puffs of `colors` over a radius of `spread` px around (x, y), each starting at `size` and swelling, rising at `rise` px/s (0 drifts).
@@ -108,6 +114,16 @@ function lasso(fx, ev, rng) {
   }
 }
 
+function brushCut(fx, ev, rng) {
+  addParticle(fx, {
+    x: ev.x + between(rng, -KITE.spread, KITE.spread), y: ev.y, vx: between(rng, -KITE.drift, KITE.drift), vy: -between(rng, KITE.rise / 2, KITE.rise),
+    life: FREED_LIFE, size: KITE.size, grow: -KITE.size / FREED_LIFE / 2, color: pick(rng, PAINTS), kind: 'page', drag: KITE.drag,
+  });
+  debris(fx, rng, ev.x, ev.y, STRING.chips, [GRAPHITE], STRING.speed, STRING.size);
+}
+
+const runBurst = (fx, ev, rng) => puffs(fx, rng, ev.x, ev.y, PUFF.puffs, PAINTS, PUFF);
+
 function respawn(fx, ev, rng) {
   lit(fx, rng, ev.x, ev.y, GLOW.respawn);
 }
@@ -121,4 +137,4 @@ function holdBreak(fx, ev, rng) {
   }
 }
 
-export const ROAD = { checkpoint, ability: abilityFor(STORY.ability), seedBurst, chip, cut: cutFor(WORLD.cut), lineStop, lasso, respawn, holdBreak };
+export const ROAD = { checkpoint, ability: abilityFor(STORY.ability), seedBurst, chip, cut: cutFor(WORLD.cut), lineStop, lasso, brushCut, runBurst, respawn, holdBreak };
