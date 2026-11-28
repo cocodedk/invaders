@@ -22,6 +22,7 @@ import { art, roleSprites, extraSprites } from './bake.js';
 import { craftRole } from './w22-flock.js';
 import { drawTrainStrings } from '../course-sprites-highlands.js';
 import { drawDragons } from '../course-dragon-view.js';
+import { drawAlly } from '../course-ally-view.js';
 import { cracked, crackLights } from './cracks.js';
 import { drawShells } from '../shell-view.js';
 import { drawMending } from '../mending-view.js';
@@ -145,6 +146,7 @@ export function drawAliens(ctx, world, look, t) {
     blit(ctx, img, set, a.x, a.y + bobOf(A, a, t), 1, lean(world, a));
   }
   drawDragons(ctx, world.aliens, t);
+  drawAlly(ctx, world.course?.ally ?? null, t); // a called dragon (Leg 5), in colour
   ctx.globalCompositeOperation = 'lighter';
   for (const a of world.aliens) {
     if (a.path === 'dragon') continue;

@@ -63,7 +63,7 @@ export function dragonPose(a, t) {
   return { x: a.x - dy * sway - dx * back, y: a.y + dx * sway - dy * back, heading, lag, jaw };
 }
 
-function whiskers(ctx, lag, flutter) { // two a side, from the snout, trailing back and out, curling with the lag
+export function whiskers(ctx, lag, flutter) { // two a side, from the snout, trailing back and out, curling with the lag
   ctx.strokeStyle = PAL.kiteLine;
   ctx.lineWidth = 1.6;
   ctx.lineCap = 'round';
@@ -79,7 +79,7 @@ function whiskers(ctx, lag, flutter) { // two a side, from the snout, trailing b
   ctx.stroke();
 }
 
-function fins(ctx, lag, flutter) { // a spiked fin each side of the back, pointing back and out, trailing the turn
+export function fins(ctx, lag, flutter) { // a spiked fin each side of the back, pointing back and out, trailing the turn
   ctx.lineWidth = 1.4;
   ctx.strokeStyle = PAL.kiteLine;
   ctx.fillStyle = PAL.tail;
