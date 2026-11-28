@@ -10,7 +10,9 @@ import { RESPAWN_Y } from '../core/course-check.js';
 import { PAL } from './wander-kit.js';
 import { thornSprite, thicketGateSprite } from './course-sprites-wood.js';
 import { shardSprite } from './course-sprites-flats.js';
-import { LAND_WOOD } from '../core/levels-8-kit.js';
+import { LAND_WOOD, LAND_HARBOUR } from '../core/levels-8-kit.js';
+import { CRANE_L } from '../core/course-crane.js';
+import { belfrySprite, drawCrane } from './course-sprites-harbour.js';
 import {
   OBJECT_SCALE, PILLAR_PAD, LANTERN, LANTERN_SCALE, PUPIL,
   stoneSprite, turretSprite, gateSprite, crateSprite, pillarSprite, lanternSprite, pupilSprite,
@@ -56,11 +58,13 @@ const DRAW = {
   crate: (ctx) => blit(ctx, crateSprite()),
   pillar: (ctx, { w, h }) => ctx.drawImage(pillarSprite(w, h), -PILLAR_PAD - w / 2, -PILLAR_PAD - h / 2),
   thorn: (ctx, { w, h }) => ctx.drawImage(thornSprite(w, h), -PILLAR_PAD - w / 2, -PILLAR_PAD - h / 2), // a bramble box of its w x h, laid like a pillar
-  gate: (ctx, g, t, holdId, land) => { // awake while the hold stands; the Thicket's are bramble (view only: the core never reads the land)
+  gate: (ctx, g, t, holdId, land) => { // awake while the hold stands; the Thicket's are bramble, the harbour's belfries (view only: the core never reads the land)
     const awake = g.holdId === holdId;
+    if (land === LAND_HARBOUR) return blit(ctx, belfrySprite(awake));
     blit(ctx, (land === LAND_WOOD ? thicketGateSprite : gateSprite)(awake));
     if (awake) pupil(ctx, t);
   },
+  crane: (ctx, g, t, holdId, land, course) => drawCrane(ctx, g, course, t), // Leg 5's bell crane: the arm turned to where armOf puts it
   shard: (ctx) => blit(ctx, shardSprite()), // Leg 3's mirror shard, round like a stone
   checkpoint: (ctx, g, t) => lantern(ctx, g.reached, t),
 };
@@ -70,10 +74,10 @@ export function drawObjects(ctx, world, t) {
   const holdId = course.held?.holdId;
   for (const g of course.ground) {
     const draw = DRAW[g.kind];
-    if (!draw || !inSight(g.y, (g.h ?? 0) / 2, g.kind === 'checkpoint' && g.reached)) continue;
+    if (!draw || !inSight(g.y, g.kind === 'crane' ? CRANE_L : (g.h ?? 0) / 2, g.kind === 'checkpoint' && g.reached)) continue;
     ctx.save();
     ctx.translate(g.x, g.y);
-    draw(ctx, g, t, holdId, world.level.course.land);
+    draw(ctx, g, t, holdId, world.level.course.land, course);
     ctx.restore();
   }
   const spot = lanternSpot(course);

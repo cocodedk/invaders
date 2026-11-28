@@ -9,7 +9,7 @@ import { cached } from './sprites.js';
 import { DRAGON_SIZE, JAW_STEPS, partKind, headSprite, bodySprite } from './course-sprites-dragon.js';
 import { whiskers, fins, TAPER, RIBBON, FLUTTER, FLUTTER_RATE } from './course-dragon-view.js';
 
-export const ALLY_COLOURS = ['#d8492b', PAL.gold]; // harbour vermilion, lamp gold: part i takes colour i % 2
+export const ALLY_COLOURS = [PAL.vermilion, PAL.gold]; // harbour vermilion, lamp gold: part i takes colour i % 2
 export const TINT_ALPHA = 0.62; // how strongly the colour covers the paper (the pencil still shows through)
 export const FLOOD_STEP = 0.15; // s between the front reaching one part and the next
 export const FLOOD_FADE = 0.4; // s a part takes to turn from paper to colour

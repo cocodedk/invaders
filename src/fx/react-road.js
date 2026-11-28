@@ -21,7 +21,7 @@ import { STORY } from './react-story.js';
 import { WORLD } from './react-world.js';
 import { between, pick } from '../core/rng.js';
 import { WIDTH, HEIGHT } from '../core/kinds.js';
-import { LAND_WOOD, LAND_HIGHLANDS } from '../core/levels-8-kit.js';
+import { LAND_WOOD, LAND_HIGHLANDS, LAND_HARBOUR } from '../core/levels-8-kit.js';
 
 export const ROAD_WORLD = 22; // the renderer's WANDER_WORLD (ui/wander-kit.js; react-road.test.js keeps the two alike)
 // The colours, copied from ui/wander-kit.js PAL (react-road.test.js keeps them alike): the lantern's golds, what hurts, and the paint the valley floods with.
@@ -29,6 +29,7 @@ export const GOLDS = ['#e9b949', '#c8901f', '#ffe9a8'];
 export const VIOLETS = ['#7a5cc4', '#2e2250'];
 export const WOOD_PAINTS = ['#3f7d3a', '#a6d672', '#5a6fd6', '#c3de92', '#b4d9a0']; // Leg 2's: canopy greens, canopy edge, bluebell, clearing (PAL; react-road.test.js keeps them alike)
 export const HIGHLANDS_PAINTS = ['#8f5fb8', '#f0cf3c', '#c9d3a0']; // Leg 4's: heather, gorse, moor (PAL; react-highlands.test.js keeps them alike)
+export const HARBOUR_PAINTS = ['#d8492b', '#ffc85a', '#b5d3d1']; // Leg 5's: harbour vermilion, lamp gold, still water (PAL; react-road.test.js keeps them alike)
 export const GRAPHITE = '#34302c'; // the line's ink (ui/course-line-view.js LINE_COLOUR; react-road.test.js keeps the two alike)
 export const PAINTS = ['#a9cf74', '#3fa7a5', '#d8c35a', '#4f8f45', '#bee68c', '#e0533a', '#e9b949', '#4fc3c0'];
 
@@ -67,7 +68,8 @@ const abilityFor = (caption) => (fx, ev, rng, world) => {
   if (world?.ship) lit(fx, rng, world.ship.x, world.ship.y, GLOW.ability);
 };
 
-const paintsOf = (fx) => (fx.land === LAND_WOOD ? WOOD_PAINTS : fx.land === LAND_HIGHLANDS ? HIGHLANDS_PAINTS : PAINTS); // the land the session's leg learned (react-story.js openLeg)
+const LAND_PAINTS = { [LAND_WOOD]: WOOD_PAINTS, [LAND_HIGHLANDS]: HIGHLANDS_PAINTS, [LAND_HARBOUR]: HARBOUR_PAINTS };
+const paintsOf = (fx) => LAND_PAINTS[fx.land] ?? PAINTS; // the land the session's leg learned (react-story.js openLeg)
 
 function seedBurst(fx, ev, rng) {
   const paints = paintsOf(fx);
