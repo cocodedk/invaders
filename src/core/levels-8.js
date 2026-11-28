@@ -9,6 +9,7 @@ import { WOOD } from './levels-8-wood.js';
 import { FLATS } from './levels-8-flats.js';
 import { HIGHLANDS } from './levels-8-highlands.js';
 import { HARBOUR } from './levels-8-harbour.js';
+import { KILNS } from './levels-8-kilns.js';
 
 // Leg 1, Dawn Valley: about two minutes of scroll in three stretches, split by two lanterns (checkpoints), ending on the Grey Gate.
 // Each lantern leaves its quiet stretch behind it: nothing comes up for a while, and the walls stand open to the whole width.
@@ -94,4 +95,4 @@ const LEG_1 = {
   spawns: [...STRETCH_1, ...STRETCH_2, ...STRETCH_3],
 };
 
-export const JOURNEY = [[course(220519, LEG_1), WOOD, FLATS, HIGHLANDS, HARBOUR]];
+export const JOURNEY = [[course(220519, LEG_1), WOOD, FLATS, HIGHLANDS, HARBOUR, KILNS]];

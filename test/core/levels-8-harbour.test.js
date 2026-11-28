@@ -33,8 +33,8 @@ const lamp = (at, grants) => ({ kind: 'checkpoint', at, x: 960, grants });
 const near = (at) => ({ kind: 'turret', at, x: 500, hp: 1 });
 const byAt = (list) => list.sort((a, b) => a.at - b.at);
 
-test('levels-8.js has five legs and the fifth is w22-5: a course named Leg 5, free flight, after Leg 4, with its own seed', () => {
-  assert.equal(JOURNEY[0].length, 5);
+test('levels-8.js has at least five legs and the fifth is w22-5: a course named Leg 5, free flight, after Leg 4, with its own seed', () => {
+  assert.ok(JOURNEY[0].length >= 5);
   assert.equal(leg.world, WORLD);
   assert.equal(leg.index, 5);
   assert.equal(leg.course, JOURNEY[0][4].course);

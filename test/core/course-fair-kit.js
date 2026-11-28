@@ -10,6 +10,7 @@ import { curtains, hedges, openThorns, AIR_PATTERNS } from './course-fair-wood.j
 import { flats } from './course-fair-flats.js';
 import { highlands } from './course-fair-highlands.js';
 import { harbour, DRAGON_PATH, DRAGON_PATTERN } from './course-fair-harbour.js';
+import { kilns, PHOENIX_PATH, PHOENIX_PATTERN } from './course-fair-kilns.js';
 import { rowsOf, courseRows, blocksOf, widestGap } from './course-fair-rows.js';
 
 // The data rules of a course (world 22), as one pure check. unfair(level) walks the level's `course` and returns what breaks them,
@@ -34,6 +35,7 @@ import { rowsOf, courseRows, blocksOf, widestGap } from './course-fair-rows.js';
 //   flock, shard, ring   the Mirror Flats' rules (course-fair-flats.js)
 //   train, alone, gust   the Kite Highlands' rules (course-fair-highlands.js)
 //   dragon, fresh, crane   the Harbour of Bells' rules (course-fair-harbour.js)
+//   phoenix, bird, stack   the Kiln Downs' rules (course-fair-kilns.js)
 //   period, target, gate, reach   a hold's period is above 0, it has a gate, its gates are in [0, GATE_DY_MAX] (on the screen when the scroll stops, and
 //            clear of the HUD's panels: a gate's top edge at the stop is at HUD_BOTTOM or below) and in the band
 
@@ -56,7 +58,7 @@ const crafts = ({ spawns }) => spawns.flatMap((e, i) => {
 const craft = (course) => crafts(course).flatMap(([c, name]) => [
   ...need(Object.hasOwn(ROLE, c.role), 'role', `${name} is '${c.role}'`),
   ...need(PATH_NAMES.includes(c.path), 'path', `${name} is '${c.path}'`),
-  ...need(AIR_PATTERNS.includes(c.pattern) || (c.path === DRAGON_PATH && c.pattern === DRAGON_PATTERN), 'pattern', `${name} is '${c.pattern}'`), // a dragon breathes the heavy shot
+  ...need(AIR_PATTERNS.includes(c.pattern) || (c.path === DRAGON_PATH && c.pattern === DRAGON_PATTERN) || (c.path === PHOENIX_PATH && c.pattern === PHOENIX_PATTERN), 'pattern', `${name} is '${c.pattern}'`), // a dragon breathes the heavy shot
   ...need(c.path !== 'cross' || c.x < 0 || c.x > WIDTH, 'cross', `${name} starts at x ${c.x}, on the screen`),
 ]);
 
@@ -138,5 +140,5 @@ function holds(course) {
 
 export function unfair(level) {
   const c = level.course;
-  return [...sorted(c), ...craft(c), ...hp(c), ...pillar(c), ...walls(c), ...band(c), ...buried(c), ...quiet(level), ...ending(c), ...holds(c), ...curtains(level), ...hedges(c), ...flats(c), ...highlands(c), ...harbour(c)];
+  return [...sorted(c), ...craft(c), ...hp(c), ...pillar(c), ...walls(c), ...band(c), ...buried(c), ...quiet(level), ...ending(c), ...holds(c), ...curtains(level), ...hedges(c), ...flats(c), ...highlands(c), ...harbour(c), ...kilns(c)];
 }
