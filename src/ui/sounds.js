@@ -37,6 +37,8 @@ export const SILENT = {
   cleared: 'the results screen plays the stinger after the slow motion',
   coilLock: 'Leg 5: a dragon locks its coil; the view draws the pencil circle and the sounds leave it to it',
   phoenixLock: 'Leg 6: a phoenix locks its stoop; the view draws the pencil line and the sounds leave it to it',
+  ashStir: 'Leg 6: a heap stirs; its rustle is Task 15 (sfx-kilns.js)',
+  phoenixRise: 'Leg 6: a phoenix rises again; its sound is Task 15 (sfx-kilns.js)',
   phoenixFold: 'Leg 6: a phoenix folds; its whoosh is Task 15 (sfx-kilns.js)',
 };
 

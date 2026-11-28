@@ -66,7 +66,7 @@ const courseParts = ({ course }) => {
   const { held, respawn, ground, seeds } = course;
   return ['course', round(course.dist), course.next, held ? round(held.t) : '-', respawn === null ? '-' : round(respawn),
     course.abilities.length, course.marks.length,
-    ground.length, ...ground.map((g) => `${g.kind},${round(g.x)},${round(g.y)},${g.hp}${g.washed === undefined ? '' : `,${round(g.washed)}`}`),
+    ground.length, ...ground.map((g) => `${g.kind},${round(g.x)},${round(g.y)},${g.hp}${g.washed === undefined ? '' : `,${round(g.washed)}`}${g.rise === undefined ? '' : `,r${round(g.rise)}`}`),
     seeds.length, ...seeds.map((s) => `${round(s.x)},${round(s.at)},${round(s.t)}`), ...lineParts(course), ...allyParts(course),
     ...(course.abilities.includes('lasso') ? ['lasso', round(course.lassoCool)] : [])]; // Leg 3's lasso rest, once held, else nothing is added
 };

@@ -8,6 +8,7 @@ import { startCheck, reachCheckpoints, stepRespawn } from './course-check.js';
 import { terrainHits } from './course-terrain.js';
 import { wipeInk, stepCranes } from './course-crane.js';
 import { stepGusts } from './course-gust.js';
+import { stepAsh } from './course-ash.js';
 import { SPAWN_Y, GROUND_MARGIN } from './course-kinds.js';
 
 // A course (world 22): a top-down scrolling level, a third kind beside wave levels and boss levels. The
@@ -72,6 +73,7 @@ export function stepCourse(world, dt, slow = dt, input = {}) {
   stepSeeds(world, dt, input);
   const broke = stepHold(world, slow);
   stepGround(world, slow);
+  stepAsh(world, dt); // Leg 6: a heap counts down on the real time and rises again
   if (broke) washAway(world); // after the turrets: a shot they fire on the tick of the break is washed away too
   // hp 0 is broken, a lantern has hp null; an object goes once its top edge is past the margin (h is a box's height)
   prune(course.ground, (g) => g.hp !== 0 && g.y - (g.h ?? 0) / 2 <= HEIGHT + GROUND_MARGIN);

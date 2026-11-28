@@ -23,7 +23,8 @@ export const END_RUN = 600; // px of scroll a leg that ends on its hold runs on 
 // hp is its seconds over SHOT_SECS, the time between two shots as the gun really fires them (whole ticks, ship.js shoots on the first
 // tick its cooldown is within EPS of 0). Leg 1 (levels-8.js) and the defaults of course-ground.js read hpFor, so a change is one line.
 export const CRANE = 'crane'; // the kind of a bell crane (Leg 5, course-crane.js): a swinging arm on a quay
-export const BREAK_SECS = { stone: 0.5, turret: 1, pillar: 2, gate: 3, thorn: 0.4, shard: 1, [CRANE]: 2 };
+export const ASH = 'ash'; // the kind of a phoenix's ash heap (Leg 6, course-ash.js): round, never rams, rises again unless put out
+export const BREAK_SECS = { stone: 0.5, turret: 1, pillar: 2, gate: 3, thorn: 0.4, shard: 1, [CRANE]: 2, [ASH]: 1 };
 export const SHOT_SECS = Math.ceil((COOLDOWN - EPS) / TICK) * TICK;
 export const hpFor = (kind) => Math.round(BREAK_SECS[kind] / SHOT_SECS);
 

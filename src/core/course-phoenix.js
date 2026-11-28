@@ -62,8 +62,9 @@ const rearPoint = (x0) => ({ x: centreX(x0), y: CENTRE_Y });
 const swoopAngle = (u) => (2 * Math.PI * u) / SWOOP_SECS;
 
 // The body at its clock t (the 'phoenix' path): `aim` is null until the lock, and the body rears at the swoop's end whatever it is.
-export function phoenixPos(t, x0, aim = null) {
+export function phoenixPos(t, x0, aim = null, y0 = null) {
   const cx = centreX(x0);
+  if (t <= FALL_SECS && y0 !== null) return { x: x0 + ((cx - x0) * t) / FALL_SECS, y: y0 + ((CENTRE_Y - y0) * t) / FALL_SECS }; // a reborn bird climbs from its heap
   if (t <= FALL_SECS) return { x: cx, y: SPAWN_Y + PHOENIX_VY * t };
   const u = t - FALL_SECS;
   if (u <= SWOOP_SECS) return { x: cx + SWOOP_RX * Math.sin(2 * swoopAngle(u)), y: CENTRE_Y + SWOOP_RY * Math.sin(swoopAngle(u)) };
@@ -75,19 +76,19 @@ export function phoenixPos(t, x0, aim = null) {
 }
 
 // The unit way the bird faces at its clock t.
-export function heading(t, x0, aim = null) {
+export function heading(t, x0, aim = null, y0 = null) {
   const u = t - FALL_SECS;
-  if (u <= 0) return DOWN;
+  if (u <= 0) return y0 === null ? DOWN : unit(0, CENTRE_Y - y0);
   if (u <= SWOOP_SECS) return unit(2 * SWOOP_RX * Math.cos(2 * swoopAngle(u)), SWOOP_RY * Math.cos(swoopAngle(u)));
   const from = rearPoint(x0);
   return aim === null ? DOWN : unit(aim.x - from.x, aim.y - from.y);
 }
 
 // Where part i is at the body's clock t: the body on its path, a wing across the heading, a plume behind the body.
-export function partPos(i, t, x0, aim = null) {
-  const b = phoenixPos(t, x0, aim);
+export function partPos(i, t, x0, aim = null, y0 = null) {
+  const b = phoenixPos(t, x0, aim, y0);
   if (i === 0) return b;
-  const h = heading(t, x0, aim);
+  const h = heading(t, x0, aim, y0);
   if (i <= 2) return { x: b.x + (i === 1 ? 1 : -1) * h.y * WING_DX, y: b.y - (i === 1 ? 1 : -1) * h.x * WING_DX };
   const back = TAIL_GAP * (i - 2);
   return { x: b.x - h.x * back, y: b.y - h.y * back };
@@ -97,10 +98,11 @@ export function partPos(i, t, x0, aim = null) {
 export function spawnPhoenix(world, e) {
   const group = world.nextId;
   const role = ROLE[e.role];
+  const born = e.reborn ? { reborn: true, y0: e.y0 } : {}; // risen from ash (course-ash.js): climbs from y0, scores and drops nothing
   for (let i = 0; i < PHOENIX_N; i++) {
     const hp = i === 0 ? PHOENIX_HP : PHOENIX_PLUME_HP;
     world.aliens.push({
-      id: world.nextId++, role, ...partPos(i, 0, e.x), hp, maxHp: hp, mode: 'path', path: 'phoenix', t: 0, x0: e.x, aim: null, pattern: e.pattern, group, i,
+      id: world.nextId++, role, ...partPos(i, 0, e.x, null, e.y0), hp, maxHp: hp, mode: 'path', path: 'phoenix', t: 0, x0: e.x, aim: null, pattern: e.pattern, group, i, ...born,
       ...(i === 0 ? { cool: ASH_WIND } : {}),
     });
   }
@@ -146,7 +148,7 @@ export function stepPhoenixes(world, dt, gone) {
     if (a.hp <= 0) continue;
     a.t += dt;
     if (a.i === 0 && a.aim === null && a.t >= LOCK_T) lock(world, a, all);
-    Object.assign(a, partPos(a.i, a.t, a.x0, a.aim));
+    Object.assign(a, partPos(a.i, a.t, a.x0, a.aim, a.y0));
     if (gone(a) || leftTop(a)) Object.assign(a, { hp: 0, left: true });
     else if (a.i === 0) shed(world, a, dt);
   }

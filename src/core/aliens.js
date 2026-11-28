@@ -86,7 +86,7 @@ export function hurtAlien(world, a, dmg) {
     emit(world, 'hit', { id: a.id, role: a.role, x: a.x, y: a.y, hp: a.hp, dmg });
     return;
   }
-  awardKill(world, a);
+  awardKill(world, a, !(a.reborn && a.path === 'phoenix')); // a phoenix risen from ash scores nothing (course-ash.js): no farming the heap; Iron Dawn's reborn armored are another thing
   dropOnKill(world, a);
   knockOut(world, a);
   if (a.shell) lightFuse(world, a);
