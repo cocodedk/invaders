@@ -42,9 +42,7 @@ export const SILENT = {
   singe: 'Leg 6: a phoenix sets the line alight; its crackle is Task 15 (sfx-kilns.js)',
   emberOut: 'Leg 6: the coal goes out; its hiss is Task 15 (sfx-kilns.js)',
   emberPen: 'Leg 6: the coal reaches the pen; its sound is Task 15 (sfx-kilns.js)',
-  kindle: 'Leg 6: a heap is kindled; its chime is Task 15 (sfx-kilns.js)',
   stackPuff: 'Leg 6: a stack puffs; its pop is Task 15 (sfx-kilns.js)',
-  phoenixFold: 'Leg 6: a phoenix folds; its whoosh is Task 15 (sfx-kilns.js)',
 };
 
 const at = (e) => ({ x: e.x });
@@ -150,6 +148,8 @@ export function eventSounds(events, world, play) {
       case 'dragonBreath': play('dragonBreath', at(e)); break; // a paper hiss
       case 'craneClang': play('craneClang', at(e)); break; // an iron bell at the crane's tip
       case 'dragonFold': play('dragonFold', at(e)); break; // paper crumpling at the head
+      case 'kindle': play('kindle', at(e)); break; // Leg 6: a rising chime
+      case 'phoenixFold': play('phoenixFold', at(e)); break; // a whoosh
       default: break; // SILENT
     }
   }
