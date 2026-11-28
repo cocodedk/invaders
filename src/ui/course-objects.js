@@ -10,10 +10,12 @@ import { RESPAWN_Y } from '../core/course-check.js';
 import { PAL } from './wander-kit.js';
 import { thornSprite, thicketGateSprite } from './course-sprites-wood.js';
 import { shardSprite } from './course-sprites-flats.js';
-import { LAND_WOOD, LAND_HARBOUR } from '../core/levels-8-kit.js';
+import { LAND_WOOD, LAND_HARBOUR, LAND_KILNS } from '../core/levels-8-kit.js';
 import { CRANE_L } from '../core/course-crane.js';
 import { belfrySprite, drawCrane } from './course-sprites-harbour.js';
 import { drawAsh } from './course-fire-view.js';
+import { plumeOf } from '../core/course-stack.js';
+import { drawStack, kilnMouthSprite } from './course-sprites-kilns.js';
 import {
   OBJECT_SCALE, PILLAR_PAD, LANTERN, LANTERN_SCALE, PUPIL,
   stoneSprite, turretSprite, gateSprite, crateSprite, pillarSprite, lanternSprite, pupilSprite,
@@ -62,11 +64,13 @@ const DRAW = {
   gate: (ctx, g, t, holdId, land) => { // awake while the hold stands; the Thicket's are bramble, the harbour's belfries (view only: the core never reads the land)
     const awake = g.holdId === holdId;
     if (land === LAND_HARBOUR) return blit(ctx, belfrySprite(awake));
+    if (land === LAND_KILNS) return blit(ctx, kilnMouthSprite(awake)); // the Great Kiln's mouths
     blit(ctx, (land === LAND_WOOD ? thicketGateSprite : gateSprite)(awake));
     if (awake) pupil(ctx, t);
   },
   crane: (ctx, g, t, holdId, land, course) => drawCrane(ctx, g, course, t), // Leg 5's bell crane: the arm turned to where armOf puts it
   ash: (ctx, g, t) => drawAsh(ctx, g, t), // Leg 6's heap of a phoenix, round, stirring and then unfolding a bird
+  stack: (ctx, g, t, holdId, land, course, speed) => drawStack(ctx, g, plumeOf(course, g, speed)), // Leg 6's kiln stack: its mouth glowing, its plume's reach dotted
   shard: (ctx) => blit(ctx, shardSprite()), // Leg 3's mirror shard, round like a stone
   checkpoint: (ctx, g, t) => lantern(ctx, g.reached, t),
 };
@@ -79,7 +83,7 @@ export function drawObjects(ctx, world, t) {
     if (!draw || !inSight(g.y, g.kind === 'crane' ? CRANE_L : (g.h ?? 0) / 2, g.kind === 'checkpoint' && g.reached)) continue;
     ctx.save();
     ctx.translate(g.x, g.y);
-    draw(ctx, g, t, holdId, world.level.course.land, course);
+    draw(ctx, g, t, holdId, world.level.course.land, course, world.level.course.speed);
     ctx.restore();
   }
   const spot = lanternSpot(course);

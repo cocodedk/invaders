@@ -21,7 +21,8 @@ import { drawCoal } from './course-fire-view.js';
 import { createLand, drawLand } from './course-land.js';
 import { drawGusts } from './course-gust-view.js';
 import { PAL } from './wander-kit.js';
-import { LAND_WOOD } from '../core/levels-8-kit.js';
+import { LAND_WOOD, LAND_KILNS } from '../core/levels-8-kit.js';
+import { drawNight } from './course-sprites-kilns.js';
 
 export const WALL_STEP = 32; // px of the course (of `at`) between the rows the rock's edge is drawn through, besides one row on every keyframe
 export const SEED_DROP = 80; // px above the ground a seed starts its fall
@@ -122,6 +123,7 @@ export function drawCourse(ctx, cv, world, t) {
   for (const side of SIDES) rockFill(ctx, rows, side, fill);
   drawLand(ctx, cv.land, world);
   for (const side of SIDES) rockEdge(ctx, rows, side);
+  if (world.level.course.land === LAND_KILNS) drawNight(ctx, course, t); // Leg 6: the warm night, under every threat, and a few fireflies
   drawGusts(ctx, world, t);
   drawObjects(ctx, world, t);
   drawCourseLine(ctx, course);
