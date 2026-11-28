@@ -15,6 +15,7 @@ const leg = levelById('w22-1');
 const wood = levelById('w22-2');
 const flats = levelById('w22-3');
 const highlands = levelById('w22-4');
+const harbour = levelById('w22-5');
 const placed = (p) => [p.x, p.y, p.scale, p.life, p.vy, p.color];
 const CAPTION_AT = [MID_X, CAPTION.y, CAPTION.scale, CAPTION.life, CAPTION.vy, CAPTION.color];
 
@@ -30,7 +31,7 @@ test('an ability with no line says nothing, whatever its name looks like', () =>
   for (const kind of ['spread', 'constructor', 'toString', '__proto__', undefined]) {
     assert.equal(react({ type: 'ability', kind }).popups.length, 0, String(kind));
   }
-  assert.deepEqual(Object.keys(ABILITY_CAPTIONS), ['seed', 'line', 'lasso', 'brush'], 'Leg 1 grants the seed, Leg 2 the line, Leg 3 the lasso, Leg 4 the brush');
+  assert.deepEqual(Object.keys(ABILITY_CAPTIONS), ['seed', 'line', 'lasso', 'brush', 'voice'], 'Leg 1 grants the seed, Leg 2 the line, Leg 3 the lasso, Leg 4 the brush, Leg 5 the voice');
 });
 
 test('Leg 1 opens on its line, as the story has it, in the same place and look', () => {
@@ -38,7 +39,7 @@ test('Leg 1 opens on its line, as the story has it, in the same place and look',
   openLeg(fx, leg);
   assert.deepEqual(fx.popups.map((p) => p.text), ['A LIGHT WAKES.']);
   assert.deepEqual(placed(fx.popups[0]), CAPTION_AT);
-  assert.deepEqual(Object.keys(OPENINGS), [leg.id, wood.id, flats.id, highlands.id]);
+  assert.deepEqual(Object.keys(OPENINGS), [leg.id, wood.id, flats.id, highlands.id, harbour.id]);
 });
 
 test('Leg 2, the Pencil Wood, opens on its card, and the line it grants names itself in the story\'s words', () => {
@@ -65,8 +66,16 @@ test('Leg 4, the Kite Highlands, opens on its card, and the brush it grants name
   assert.deepEqual(react({ type: 'ability', kind: 'brush' }).popups.map((p) => p.text), ['YOUR BRUSH.']);
 });
 
+test('Leg 5, the Harbour of Bells, opens on its card, and the voice it grants names itself in the story\'s words', () => {
+  const fx = createFx();
+  openLeg(fx, harbour);
+  assert.deepEqual(fx.popups.map((p) => p.text), ['THE MARGINS WAKE.']);
+  assert.deepEqual(placed(fx.popups[0]), CAPTION_AT);
+  assert.deepEqual(react({ type: 'ability', kind: 'voice' }).popups.map((p) => p.text), ['YOUR VOICE.']);
+});
+
 test('every other level opens silent', () => {
-  for (const level of LEVELS.filter((l) => l !== leg && l !== wood && l !== flats && l !== highlands)) {
+  for (const level of LEVELS.filter((l) => l !== leg && l !== wood && l !== flats && l !== highlands && l !== harbour)) {
     const fx = createFx();
     openLeg(fx, level);
     assert.equal(fx.popups.length, 0, level.id);
