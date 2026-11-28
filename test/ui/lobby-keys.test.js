@@ -41,9 +41,9 @@ test('left and right move along the row, keeping the reel, and wrap inside it, t
   assert.equal(at(), 'w22-1', 'and back the other way round');
   key('ArrowLeft');
   assert.equal(at(), 'w21-1');
-  reels['w21-4'].focus();
+  reels['w21-5'].focus();
   key('ArrowRight');
-  assert.equal(at(), LAST_LEG, 'world 22 holds fewer reels than five: a key that would carry on to a later one takes its last');
+  assert.equal(at(), LAST_LEG, 'world 22 now holds a reel for each of world 21\'s five: the key keeps the reel (a shorter last world would clamp it to its last)');
 });
 
 test('down walks the reels of a world and on into the first reel of the same column in the row below', () => {

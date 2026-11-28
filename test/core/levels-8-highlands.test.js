@@ -35,8 +35,8 @@ const GATE = { x: 960, dy: 0, hp: 1 };
 const TRAIN = (at) => ({ kind: 'air', at, role: 'u', path: 'train', x: 960, pattern: 'aimed' });
 const HOLD = (at, flights = []) => ({ kind: 'hold', at, period: 5, flights, targets: [GATE] });
 
-test('levels-8.js has four legs and the fourth is w22-4: a course named Leg 4, free flight, after Leg 3, with its own seed', () => {
-  assert.equal(JOURNEY[0].length, 4);
+test('levels-8.js has at least four legs and the fourth is w22-4: a course named Leg 4, free flight, after Leg 3, with its own seed', () => {
+  assert.ok(JOURNEY[0].length >= 4);
   assert.equal(leg.world, WORLD);
   assert.equal(leg.index, 4);
   assert.equal(leg.course, JOURNEY[0][3].course);
