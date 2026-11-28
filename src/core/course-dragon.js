@@ -55,20 +55,27 @@ const FIT = { x0: FREE_ZONE.x0 + COIL_R, x1: FREE_ZONE.x1 - COIL_R, y0: FREE_ZON
 // Where the coil runs for a ship at (x, y): its centre, kept inside the free zone.
 export const coilCentre = ({ x, y }) => ({ x: clamp(x, FIT.x0, FIT.x1), y: clamp(y, FIT.y0, FIT.y1) });
 
+const fallPos = (u, x0) => ({ x: x0, y: SPAWN_Y + DRAGON_VY * u });
+const onCoil = (aim, a) => ({ x: aim.x + COIL_R * Math.cos(a), y: aim.y + COIL_R * Math.sin(a) });
+
+// The coil of a part that fell at x0 and locked on `aim`: where it enters the circle (angle th, point entry), where the fall ended, and the part's own
+// clocks t1 (it reaches the circle) and t2 (it has been once round it). The view draws the pencil circle until the last part's t2.
+export function coilTimes(x0, aim) {
+  const th = Math.atan2(LOCK_POINT_Y - aim.y, x0 - aim.x);
+  const [from, entry] = [fallPos(DRAGON_LOCK, x0), onCoil(aim, th)];
+  const t1 = DRAGON_LOCK + Math.hypot(entry.x - from.x, entry.y - from.y) / APPROACH_V;
+  return { th, from, entry, t1, t2: t1 + COIL_SECS };
+}
+
 // Where a part is at its own clock t (the 'dragon' path): `aim` is null until the lock, and a part earlier than the lock falls whatever it is.
 export function dragonPos(t, x0, aim = null) {
-  const fall = (u) => ({ x: x0, y: SPAWN_Y + DRAGON_VY * u });
-  if (aim === null || t <= DRAGON_LOCK) return fall(t);
-  const th = Math.atan2(LOCK_POINT_Y - aim.y, x0 - aim.x);
-  const on = (a) => ({ x: aim.x + COIL_R * Math.cos(a), y: aim.y + COIL_R * Math.sin(a) });
-  const [from, entry] = [fall(DRAGON_LOCK), on(th)];
-  const t1 = DRAGON_LOCK + Math.hypot(entry.x - from.x, entry.y - from.y) / APPROACH_V;
+  if (aim === null || t <= DRAGON_LOCK) return fallPos(t, x0);
+  const { th, from, entry, t1, t2 } = coilTimes(x0, aim);
   if (t <= t1) {
     const k = (t - DRAGON_LOCK) / (t1 - DRAGON_LOCK);
     return { x: from.x + (entry.x - from.x) * k, y: from.y + (entry.y - from.y) * k };
   }
-  const t2 = t1 + COIL_SECS;
-  if (t <= t2) return on(th + (x0 < MID_X ? 1 : -1) * COIL_W * (t - t1));
+  if (t <= t2) return onCoil(aim, th + (x0 < MID_X ? 1 : -1) * COIL_W * (t - t1));
   return { x: entry.x + (aim.x < MID_X ? -1 : 1) * EXIT_VX * (t - t2), y: entry.y + EXIT_VY * (t - t2) };
 }
 

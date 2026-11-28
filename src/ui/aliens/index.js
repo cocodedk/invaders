@@ -21,6 +21,7 @@ import { isSwooping } from '../../core/aliens.js';
 import { art, roleSprites, extraSprites } from './bake.js';
 import { craftRole } from './w22-flock.js';
 import { drawTrainStrings } from '../course-sprites-highlands.js';
+import { drawDragons } from '../course-dragon-view.js';
 import { cracked, crackLights } from './cracks.js';
 import { drawShells } from '../shell-view.js';
 import { drawMending } from '../mending-view.js';
@@ -136,14 +137,17 @@ export function drawAliens(ctx, world, look, t) {
   for (const w of world.wrecks) wreck(ctx, w, look, t);
   drawTrainStrings(ctx, world.aliens); // world 22, Leg 4: under the kites it joins
   for (const a of world.aliens) {
+    if (a.path === 'dragon') continue; // world 22, Leg 5: drawn alive by course-dragon-view.js
     const set = roleSprites(look, craftRole(a));
     const f = frameOf(A, a, t);
     const k = crackStage(a);
     const img = flashing(a, t) ? set.flash[f] : k ? cracked(set, f, k) : set.body[f];
     blit(ctx, img, set, a.x, a.y + bobOf(A, a, t), 1, lean(world, a));
   }
+  drawDragons(ctx, world.aliens, t);
   ctx.globalCompositeOperation = 'lighter';
   for (const a of world.aliens) {
+    if (a.path === 'dragon') continue;
     const set = roleSprites(look, craftRole(a));
     blit(ctx, set.lights[frameOf(A, a, t)], set, a.x, a.y + bobOf(A, a, t), 1, lean(world, a));
   }
@@ -158,6 +162,7 @@ export function drawAlienLights(ctx, world, look, t, k) {
   const colors = look.palette.alien;
   ctx.globalCompositeOperation = 'lighter';
   for (const a of world.aliens) {
+    if (a.path === 'dragon') continue;
     const y = a.y + bobOf(A, a, t);
     ctx.globalAlpha = 0.45 * k;
     ctx.drawImage(glow(colors[a.role]), a.x - 46, y - 46, 92, 92);
