@@ -10,6 +10,7 @@ import { stepCourse } from './course.js';
 import { cutBullets } from './course-cut.js';
 import { drawLine, lineStops } from './course-line.js';
 import { stepRun } from './course-run.js';
+import { stepEmber } from './course-ember.js';
 import { stepAlly } from './course-voice.js';
 import { gunVsGround } from './course-shots.js';
 import { stepBullet } from './patterns.js';
@@ -100,6 +101,7 @@ export function stepPlay(world, dt, input) {
     lineStops(world, slow); // the ink laid before this tick stops what flew into it, then this tick's move is drawn: it never shields itself
     drawLine(world, dt);
     stepRun(world, dt); // after the line: a loop's run starts the tick it closes
+    stepEmber(world, dt); // after the run, so a segment it has just wetted is wet to the coal (Leg 6)
     stepAlly(world, dt); // after the ship has moved and the loop has called it, before collide (course-voice.js)
     cutBullets(world, dt, slow);
   }

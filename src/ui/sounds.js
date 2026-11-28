@@ -39,6 +39,9 @@ export const SILENT = {
   phoenixLock: 'Leg 6: a phoenix locks its stoop; the view draws the pencil line and the sounds leave it to it',
   ashStir: 'Leg 6: a heap stirs; its rustle is Task 15 (sfx-kilns.js)',
   phoenixRise: 'Leg 6: a phoenix rises again; its sound is Task 15 (sfx-kilns.js)',
+  singe: 'Leg 6: a phoenix sets the line alight; its crackle is Task 15 (sfx-kilns.js)',
+  emberOut: 'Leg 6: the coal goes out; its hiss is Task 15 (sfx-kilns.js)',
+  emberPen: 'Leg 6: the coal reaches the pen; its sound is Task 15 (sfx-kilns.js)',
   phoenixFold: 'Leg 6: a phoenix folds; its whoosh is Task 15 (sfx-kilns.js)',
 };
 
