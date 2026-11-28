@@ -116,7 +116,7 @@ function lock(world, body, all) {
 }
 
 // The body sheds ash: its cool counts down in view only, and at 0 ASH_N rain shots fall from it, side by side. No rng.
-function shed(world, body, dt) {
+export function shed(world, body, dt) {
   if (!inView(body)) return;
   body.cool -= dt;
   if (body.cool > EPS) return;
@@ -141,7 +141,7 @@ const leftTop = (a) => a.t > LOCK_T && a.y < SPAWN_Y; // a dive that aims up lea
 // One tick of every phoenix, `dt` being the enemy time: a body that has just died folds its bird, then the parts fly on, the body locks and sheds.
 // `gone` says whether a part has left the screen for good (course-air.js): it is retired with hp 0 and left set.
 export function stepPhoenixes(world, dt, gone) {
-  const all = world.aliens.filter((a) => a.path === 'phoenix');
+  const all = world.aliens.filter((a) => a.path === 'phoenix' && a.elder !== true); // the elder flies by course-elder-phoenix.js
   if (all.length === 0) return;
   for (const body of all) if (body.i === 0 && body.hp <= 0 && !body.left) fold(world, body, all);
   for (const a of all) {

@@ -9,6 +9,7 @@ import { flockCentre, spawnFlock, stepFlocks } from './course-flock.js';
 import { trainPos, spawnTrain, stepTrains } from './course-train.js';
 import { dragonPos, spawnDragon, stepDragons } from './course-dragon.js';
 import { phoenixPos, spawnPhoenix, stepPhoenixes } from './course-phoenix.js';
+import { stepElderPhoenix } from './course-elder-phoenix.js';
 
 // Air craft (world 22): ordinary aliens that fly a path through a course instead of holding a formation, so
 // shots, rams, scoring and drops are the aliens' own (aliens.js, collide.js). They sit in world.aliens as
@@ -99,6 +100,7 @@ export function stepAir(world, dt) {
   stepFlocks(world, dt, gone); // a flock's motes fly and fire nothing, here and below
   stepTrains(world, dt, gone); // a train's kites fly here, and only its head fires, below
   stepDragons(world, dt, gone); // a dragon's parts fly here and its head breathes on its own cadence, not through the fire below
+  stepElderPhoenix(world, dt); // the hold's elder phoenix circles and sheds here, course-elder-phoenix.js
   stepPhoenixes(world, dt, gone); // a phoenix's parts fly here and its body sheds ash on its own cadence, likewise
   for (const a of world.aliens) {
     if (a.mode !== 'path' || a.hp <= 0 || a.path === 'flock' || a.path === 'dragon' || a.path === 'phoenix') continue;

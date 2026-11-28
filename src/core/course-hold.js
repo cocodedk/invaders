@@ -2,6 +2,7 @@ import { EPS, HUD_BOTTOM } from './kinds.js';
 import { emit } from './util.js';
 import { spawnAir } from './course-air.js';
 import { spawnElder } from './course-dragon.js';
+import { spawnElderPhoenix, clearElderAsh, ELDER_PHOENIX_TOP } from './course-elder-phoenix.js';
 import { spawnGround, GROUND_R } from './course-ground.js';
 import { SPAWN_Y } from './course-kinds.js';
 
@@ -23,7 +24,7 @@ import { SPAWN_Y } from './course-kinds.js';
 // calls once the turrets have fired that tick, takes every enemy bullet and every air craft away with no kill, no score and no drop, so the
 // run-out past the last gate is safe.
 // A hold with `elder: true` (Leg 5's Bell Mole) also brings one elder dragon when the scroll stops (course-dragon.js spawnElder), circling the centre of
-// its gates; a dragon counts as one flight, its head, and while the elder (or a dragon the player called) flies no flight of the hold comes.
+// its gates (and `elder: 'phoenix'`, Leg 6's Great Kiln, one elder phoenix, course-elder-phoenix.js, with its heap going with the break); a dragon counts as one flight, its head, and while the elder (or a dragon the player called) flies no flight of the hold comes.
 // The data rules (a check on the level's data should hold them): `period` > 0; a gate must be where the ship can hurt it
 // when the scroll stops, on the screen, clear of the HUD's panels and in the band (`dy` in [0, GATE_DY_MAX]), and a hold has a gate at all; a hold's entry comes up beyond the screen a
 // checkpoint saw (course-check.js), so a respawn spawns it again whole; and a level's length is at least where its last hold
@@ -34,6 +35,8 @@ import { SPAWN_Y } from './course-kinds.js';
 export const HOLD_Y = 300; // screen y the hold's anchor stands at when the scroll stops: well up the screen, in the ship's reach
 export const HOLD_FLIGHTS_MAX = 6; // air craft alive at most while a hold stands, the level's own and the hold's together
 export const GATE_DY_MAX = HOLD_Y - HUD_BOTTOM - GROUND_R; // px up the course a gate may stand from the anchor: the highest, at the stop, has its top edge on the HUD's line (the panels end at HUD_BOTTOM), never behind it
+
+export const ELDER_PHOENIX_DY_MAX = HOLD_Y - ELDER_PHOENIX_TOP; // px: the most the mean `dy` of the gates of a hold with `elder: 'phoenix'` may be, so that the elder's highest part stays on the screen
 
 export const stopAt = (e) => e.at + HOLD_Y - SPAWN_Y; // the dist at which the hold entry `e` stops the scroll
 const gateStands = (course, id) => course.ground.some((g) => g.kind === 'gate' && g.holdId === id && g.hp > 0);
@@ -55,10 +58,10 @@ export function washAway(world) {
   world.aliens.length = 0;
 }
 
-// A dragon is one flight, its head (Leg 5).
-const airborne = (world) => world.aliens.filter((a) => a.mode === 'path' && a.hp > 0 && (a.path !== 'dragon' || a.i === 0)).length;
+// A dragon is one flight, its head (Leg 5), and a phoenix is one, its body (Leg 6).
+const airborne = (world) => world.aliens.filter((a) => a.mode === 'path' && a.hp > 0 && ((a.path !== 'dragon' && a.path !== 'phoenix') || a.i === 0)).length;
 // A hold with an elder lets no other flight come while the elder flies, nor while a dragon the player called flies with them.
-const elderBusy = (world, e) => e.elder === true && (world.course.ally !== null || world.aliens.some((a) => a.elder && a.i === 0 && a.hp > 0));
+const elderBusy = (world, e) => (e.elder === true || e.elder === 'phoenix') && (world.course.ally !== null || world.aliens.some((a) => a.elder && a.i === 0 && a.hp > 0));
 // The elder circles the centre of the hold's gates, as they stand when the scroll stops (the anchor at HOLD_Y).
 const elderOrbit = (e) => ({ x: e.targets.reduce((s, t) => s + t.x, 0) / e.targets.length, y: HOLD_Y - e.targets.reduce((s, t) => s + t.dy, 0) / e.targets.length });
 
@@ -95,10 +98,12 @@ export function stepHold(world, slow) {
     if (!g) return early;
     course.held = { holdId: g.holdId, t: 0 };
     if (spawns[g.holdId].elder === true) spawnElder(world, elderOrbit(spawns[g.holdId]));
+    if (spawns[g.holdId].elder === 'phoenix') spawnElderPhoenix(world, elderOrbit(spawns[g.holdId]));
   }
   const { held } = course;
   if (!gateStands(course, held.holdId)) {
     emit(world, 'holdBreak', { holdId: held.holdId });
+    clearElderAsh(world);
     course.held = null;
     return true;
   }

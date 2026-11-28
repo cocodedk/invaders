@@ -15,10 +15,12 @@ import { emit } from './util.js';
 export const REBIRTH_SECS = 6; // s from the fold to the rise
 export const REBIRTH_WARN = 2; // s before the rise that the heap stirs
 
-// A heap where a phoenix body folded at (x, y), its bird having been spawned at x0.
+// A heap where a phoenix body folded at (x, y), its bird having been spawned at x0 (returned).
 export function dropAsh(world, x, y, x0) {
   const { course } = world;
-  course.ground.push({ id: world.nextId++, kind: ASH, x, y, at: SPAWN_Y + course.dist - y, hp: GROUND_HP[ASH], rise: REBIRTH_SECS, x0 });
+  const heap = { id: world.nextId++, kind: ASH, x, y, at: SPAWN_Y + course.dist - y, hp: GROUND_HP[ASH], rise: REBIRTH_SECS, x0 };
+  course.ground.push(heap);
+  return heap;
 }
 
 // One tick of the heaps, `dt` the real time of the tick: each counts down, stirs when it crosses the warning and rises when it is due and in view.
