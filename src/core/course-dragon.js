@@ -44,6 +44,10 @@ export const BREATH_SPREAD = 0.3; // rad between two shots of a breath
 export const DRAGON_SCALE_HP = 3; // hp of a body part
 export const DRAGON_HEAD_SECS = 2; // s of steady fire that fold the head
 export const DRAGON_HEAD_HP = Math.round(DRAGON_HEAD_SECS / SHOT_SECS);
+export const ELDER_N = 18; // parts of the Bell Mole's elder dragon, the head included
+export const ELDER_R = 260; // px: the radius of the circle it flies round its gates' centre
+export const ELDER_HP = 2 * DRAGON_HEAD_HP; // hp of its head: twice a young dragon's
+export const ELDER_W = COIL_V / ELDER_R; // rad/s it circles at
 
 const LOCK_POINT_Y = SPAWN_Y + DRAGON_VY * DRAGON_LOCK;
 const FIT = { x0: FREE_ZONE.x0 + COIL_R, x1: FREE_ZONE.x1 - COIL_R, y0: FREE_ZONE.y0 + COIL_R, y1: FREE_ZONE.y1 - COIL_R };
@@ -66,6 +70,28 @@ export function dragonPos(t, x0, aim = null) {
   const t2 = t1 + COIL_SECS;
   if (t <= t2) return on(th + (x0 < MID_X ? 1 : -1) * COIL_W * (t - t1));
   return { x: entry.x + (aim.x < MID_X ? -1 : 1) * EXIT_VX * (t - t2), y: entry.y + EXIT_VY * (t - t2) };
+}
+
+// Where an elder's part is at its own clock t: it falls down the circle's right edge to the centre's row, then circles it for good.
+export function orbitPos(t, { x, y }) {
+  const tIn = (y - SPAWN_Y) / DRAGON_VY;
+  if (t <= tIn) return { x: x + ELDER_R, y: SPAWN_Y + DRAGON_VY * t };
+  const a = ELDER_W * (t - tIn);
+  return { x: x + ELDER_R * Math.cos(a), y: y + ELDER_R * Math.sin(a) };
+}
+
+// The Bell Mole's elder (course-hold.js, on the tick the scroll stops): ELDER_N parts on the orbit round `orbit`, each carrying it and `elder`,
+// the head with ELDER_HP and its breath. It never locks, never leaves and is fed no rng; the hold's rules count it as one flight.
+export function spawnElder(world, orbit) {
+  const group = world.nextId;
+  for (let i = 0; i < ELDER_N; i++) {
+    const hp = i === 0 ? ELDER_HP : DRAGON_SCALE_HP;
+    const t = -i * DRAGON_GAP;
+    world.aliens.push({
+      id: world.nextId++, role: ROLE.u, ...orbitPos(t, orbit), hp, maxHp: hp, mode: 'path', path: 'dragon', t, x0: orbit.x + ELDER_R, aim: null,
+      pattern: 'heavy', group, i, elder: true, orbit: { ...orbit }, ...(i === 0 ? { cool: BREATH_WIND } : {}),
+    });
+  }
 }
 
 // A dragon of the course entry `e`: the head first, each part on its own clock.
@@ -122,9 +148,9 @@ export function stepDragons(world, dt, gone) {
   for (const a of all) {
     if (a.hp <= 0) continue;
     a.t += dt;
-    if (a.i === 0 && a.aim === null && a.t >= DRAGON_LOCK) lock(world, a, all);
-    Object.assign(a, dragonPos(a.t, a.x0, a.aim));
-    if (gone(a)) Object.assign(a, { hp: 0, left: true });
+    if (a.i === 0 && a.aim === null && !a.orbit && a.t >= DRAGON_LOCK) lock(world, a, all);
+    Object.assign(a, a.orbit ? orbitPos(a.t, a.orbit) : dragonPos(a.t, a.x0, a.aim));
+    if (!a.orbit && gone(a)) Object.assign(a, { hp: 0, left: true });
     else if (a.i === 0) breathe(world, a, dt);
   }
 }

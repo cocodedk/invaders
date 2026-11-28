@@ -1,6 +1,7 @@
 import { EPS, HUD_BOTTOM } from './kinds.js';
 import { emit } from './util.js';
 import { spawnAir } from './course-air.js';
+import { spawnElder } from './course-dragon.js';
 import { spawnGround, GROUND_R } from './course-ground.js';
 import { SPAWN_Y } from './course-kinds.js';
 
@@ -21,6 +22,8 @@ import { SPAWN_Y } from './course-kinds.js';
 // dropping it at the end of the tick). A break floods the valley with colour (the fx), which washes the sky clean: washAway, which course.js
 // calls once the turrets have fired that tick, takes every enemy bullet and every air craft away with no kill, no score and no drop, so the
 // run-out past the last gate is safe.
+// A hold with `elder: true` (Leg 5's Bell Mole) also brings one elder dragon when the scroll stops (course-dragon.js spawnElder), circling the centre of
+// its gates; a dragon counts as one flight, its head, and while the elder (or a dragon the player called) flies no flight of the hold comes.
 // The data rules (a check on the level's data should hold them): `period` > 0; a gate must be where the ship can hurt it
 // when the scroll stops, on the screen, clear of the HUD's panels and in the band (`dy` in [0, GATE_DY_MAX]), and a hold has a gate at all; a hold's entry comes up beyond the screen a
 // checkpoint saw (course-check.js), so a respawn spawns it again whole; and a level's length is at least where its last hold
@@ -52,7 +55,12 @@ export function washAway(world) {
   world.aliens.length = 0;
 }
 
-const airborne = (world) => world.aliens.filter((a) => a.mode === 'path' && a.hp > 0).length;
+// A dragon is one flight, its head (Leg 5).
+const airborne = (world) => world.aliens.filter((a) => a.mode === 'path' && a.hp > 0 && (a.path !== 'dragon' || a.i === 0)).length;
+// A hold with an elder lets no other flight come while the elder flies, nor while a dragon the player called flies with them.
+const elderBusy = (world, e) => e.elder === true && (world.course.ally !== null || world.aliens.some((a) => a.elder && a.i === 0 && a.hp > 0));
+// The elder circles the centre of the hold's gates, as they stand when the scroll stops (the anchor at HOLD_Y).
+const elderOrbit = (e) => ({ x: e.targets.reduce((s, t) => s + t.x, 0) / e.targets.length, y: HOLD_Y - e.targets.reduce((s, t) => s + t.dy, 0) / e.targets.length });
 
 // How often the flight `f` has come by `t` s into the hold: at its own t, then every `period`, EPS early at most.
 const comings = (f, t, period) => (t + EPS < f.t ? 0 : Math.floor((t + EPS - f.t) / period) + 1);
@@ -86,6 +94,7 @@ export function stepHold(world, slow) {
     const g = course.ground.find((o) => o.kind === 'gate' && o.hp > 0 && course.dist >= stopAt(spawns[o.holdId]));
     if (!g) return early;
     course.held = { holdId: g.holdId, t: 0 };
+    if (spawns[g.holdId].elder === true) spawnElder(world, elderOrbit(spawns[g.holdId]));
   }
   const { held } = course;
   if (!gateStands(course, held.holdId)) {
@@ -93,8 +102,9 @@ export function stepHold(world, slow) {
     course.held = null;
     return true;
   }
-  const { flights, period } = world.level.course.spawns[held.holdId];
-  for (const f of flights) {
+  const entry = world.level.course.spawns[held.holdId];
+  const { flights, period } = entry;
+  for (const f of elderBusy(world, entry) ? [] : flights) {
     const n = comings(f, held.t, period) - comings(f, before, period); // a period of 0 or less gives Infinity or NaN: the cap ends it
     for (let i = 0; i < n && airborne(world) < HOLD_FLIGHTS_MAX; i++) spawnAir(world, f);
   }
