@@ -39,8 +39,8 @@ export const LOOP_SPARKS = 48; // sparkles a closing loop bursts, spread evenly 
 export const LOOP_FLASH_LIFE = 0.2; // s the closed loop's outline stays lit, fading
 export const SPARKLE = { jitter: 6, speed: [60, 200], size: [2, 4], life: [0.5, 0.9], drag: 2 }; // their scatter off the edge (px), outward speed (px/s), radius (px) and life (s)
 export const FREED_LIFE = 1.6; // s a freed kite flies, fading
-export const KITE = { size: 20, spread: 8, rise: 140, drift: 60, drag: 0.6 }; // the freed kite: radius (px), scatter (px), rise and sideways drift (px/s at most), drag
-export const STRING = { chips: 4, size: [2, 3], speed: 70 }; // its string: graphite flecks (debris, living under a second and a half) thrown at up to this px/s
+export const KITE = { size: 30, spread: 8, lift: 50, rise: 340, drift: 60, drag: 0.6 }; // the freed kite: half-height (px), scatter (px), how far above the cut it starts (clear of the pop-up and kill ring), rise (px/s at most; it rises at least half) and sideways drift (px/s at most), drag
+export const STRING = { chips: 9, size: [4, 5], life: 1.3 }; // its string: graphite flecks (debris) spaced from the cut to the kite, each moving a share of the kite's velocity so they stay a line; radius (px) and life (s)
 export const PUFF = { puffs: 4, spread: 12, size: 14, grow: 18 }; // a run burst's puff of colour
 export const FLOOD = { spots: 14, puffs: 5, chips: 3, spread: 240, size: [40, 70], grow: 90, life: [1.4, 2.4], chipSpeed: 420, chipSize: [4, 9] }; // a spot is a place, spread over the field, where puffs and chips come from
 
@@ -115,11 +115,15 @@ function lasso(fx, ev, rng) {
 }
 
 function brushCut(fx, ev, rng) {
-  addParticle(fx, {
-    x: ev.x + between(rng, -KITE.spread, KITE.spread), y: ev.y, vx: between(rng, -KITE.drift, KITE.drift), vy: -between(rng, KITE.rise / 2, KITE.rise),
-    life: FREED_LIFE, size: KITE.size, grow: -KITE.size / FREED_LIFE / 2, color: pick(rng, PAINTS), kind: 'page', drag: KITE.drag,
-  });
-  debris(fx, rng, ev.x, ev.y, STRING.chips, [GRAPHITE], STRING.speed, STRING.size);
+  const [x, vx, vy] = [ev.x + between(rng, -KITE.spread, KITE.spread), between(rng, -KITE.drift, KITE.drift), -between(rng, KITE.rise / 2, KITE.rise)];
+  addParticle(fx, { x, y: ev.y - KITE.lift, vx, vy, life: FREED_LIFE, size: KITE.size, grow: 0, color: pick(rng, PAINTS), kind: 'kite', drag: KITE.drag });
+  for (let i = 1, m = count(fx, STRING.chips); i <= m; i++) { // the string: a line of flecks from the cut up to the kite
+    const share = 1 - i / (m + 1);
+    addParticle(fx, {
+      x: ev.x + (x - ev.x) * share, y: ev.y - KITE.lift * share, vx: vx * share, vy: vy * share, life: STRING.life,
+      size: between(rng, STRING.size[0], STRING.size[1]), grow: 0, color: GRAPHITE, kind: 'debris', drag: KITE.drag,
+    });
+  }
 }
 
 const runBurst = (fx, ev, rng) => puffs(fx, rng, ev.x, ev.y, PUFF.puffs, PAINTS, PUFF);

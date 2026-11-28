@@ -17,14 +17,15 @@ test('both brush events have a reaction', () => {
 
 test('a cut kite sends up one coloured kite that spins away rising, trailing its string, and fades by FREED_LIFE', () => {
   const fx = react({ ...sample('brushCut'), x: 700, y: 500 });
-  const kites = ofKind(fx, 'page');
+  const kites = ofKind(fx, 'kite');
   assert.equal(kites.length, 1);
   assert.ok(PAINTS.includes(kites[0].color) && kites[0].vy < 0 && kites[0].life === FREED_LIFE && kites[0].size === KITE.size);
   const string = ofKind(fx, 'debris');
   assert.equal(string.length, STRING.chips);
-  assert.ok(string.every((p) => p.color === GRAPHITE && p.life < FREED_LIFE));
+  assert.ok(string.every((p) => p.color === GRAPHITE && p.life === STRING.life && p.life < FREED_LIFE));
+  assert.ok(kites[0].y <= 500 - KITE.lift + 1e-9 && string.every((p) => p.y <= 500 && p.y >= kites[0].y), 'above the cut, the string between');
   assert.ok(plain(fx));
-  assert.ok(fx.particles.every((p) => Math.hypot(p.x - 700, p.y - 500) <= KITE.spread * Math.SQRT2));
+  assert.ok(fx.particles.every((p) => Math.abs(p.x - 700) <= KITE.spread));
   run(fx, FREED_LIFE + 0.1);
   assert.equal(fx.particles.length, 0, 'faded');
 });

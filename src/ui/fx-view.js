@@ -10,6 +10,7 @@ import { drawLeaf, drawTwinkle } from './breath-fx-view.js';
 import { drawArc } from './arc-fx-view.js';
 import { drawSuds } from './bath-fx-view.js';
 import { drawLoopFlash } from './loop-flash-view.js';
+import { drawKite } from './kite-fx-view.js';
 import { HUD_BOTTOM } from '../core/kinds.js';
 import { flashK } from '../fx/fx.js';
 import { TAU } from '../core/math.js';
@@ -40,18 +41,15 @@ function plain(ctx, p) {
   }
   if (p.kind === 'page') { // a loose sheet turning over as it flies (Starlit Archive's blink)
     const a = (p.max - p.life) * 9 + p.vx * 0.01;
-    ctx.save();
-    ctx.translate(p.x, p.y);
+    ctx.save(); ctx.translate(p.x, p.y);
     ctx.rotate(a * 0.7);
     ctx.scale((s / 20) * Math.cos(a * 1.3), s / 20);
     ctx.drawImage(pageSprite(p.color), -16, -20);
     ctx.restore();
     return;
   }
-  if (p.kind === 'suds') { // an opaque inked puff of foam or a little star (world 19): bath-fx-view.js
-    drawSuds(ctx, p);
-    return;
-  }
+  if (p.kind === 'kite') { drawKite(ctx, p); return; }
+  if (p.kind === 'suds') { drawSuds(ctx, p); return; } // an opaque inked puff of foam or a little star (world 19): bath-fx-view.js
   if (p.kind === 'leaf') { // a leaf riding the breath's air (world 17): breath-fx-view.js
     drawLeaf(ctx, p);
     return;
