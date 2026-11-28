@@ -61,7 +61,8 @@ segmented body) and feel alive, in the spirit of the living-boss rule (vault not
 
 - One air entry with the path `'dragon'` spawns `DRAGON_N` parts (pick 14) in `world.aliens`, each an ordinary air craft (`ALIEN_R` disc,
   rams) carrying `group` and `i` (0 the head), like the Kite Train's kites. Part `i` runs `i * DRAGON_GAP` s behind the head along one path:
-  fall from the top, then one full circle (the **coil**) of radius `COIL_R` round `(aim, COIL_Y)`, then leave down and out to the side.
+  fall from the top, then one full circle (the **coil**) of radius `COIL_R` round `(aim, COIL_Y)`, then leave straight out from the circle at the
+  point where it came in (away from the centre: never across the ring or down the gap; changed in the final review, db3bade).
   `aim` is the ship's x, clamped into the band, taken for the whole group on the tick the head has flown `DRAGON_LOCK` s. Positions are a pure
   function of time, the spawn data and `aim`: no rng, no history.
 - **The coil is shown before it lands:** from the lock, the view draws a faint pencil circle where the coil will run.
@@ -73,7 +74,8 @@ segmented body) and feel alive, in the spirit of the living-boss rule (vault not
   `BREATH_COOL` s; within `MAX_BULLETS`. The body parts fire nothing.
 - **Hits:** body parts have `DRAGON_SCALE_HP`, the head `DRAGON_HEAD_HP` (about 2 s of steady fire). The body is armour: a shot is spent on the
   first part it touches, so the player finds an angle on the head. The head at 0 folds the whole dragon (every part dies). A body part shot
-  away leaves a gap in the body. One drop per dragon, from the last part to die (the Train's rule); a dragon that leaves unhurt is gone.
+  away leaves a gap in the body. One drop per dragon, where its head folds (the build's rule, not the Train's last-part rule: a dragon whose
+  body is cut away while its head flies off drops nothing); a dragon that leaves unhurt is gone.
 - **The old answers:** the line stops its breath (a dragon's breath bites none out of the ink, so a half-drawn loop survives it); **a loop never catches a dragon part** (the view shows the loop
   snapping off with a ripple); wet ink cuts body parts but never a head; seeds only reach the ground.
 - Never in a hold's flights, except the elder (below). Data rule: no dragon alive when a hold starts.
@@ -109,7 +111,8 @@ segmented body) and feel alive, in the spirit of the living-boss rule (vault not
 ### The finale: the Bell Mole and the elder dragon
 
 - The hold: a breakwater carrying three belfries (the hold's gates, ground gates as the Glass Ring's and the Cairn Line's).
-- When the scroll stops, an **elder dragon** comes down and circles the belfries (a dragon on an orbit path round the gates' centre, `ELDER_N`
+- When the scroll stops, an **elder dragon** comes down and circles the belfries (a dragon on an elliptical orbit round the gates' centre, wider
+  than the outer belfries and low enough that its top stays on the screen (db3bade), `ELDER_N`
   parts, bigger hp) for as long as it lives; its body is a moving wall that soaks shots aimed at the belfries, while seeds still fall through to
   them. It breathes. It counts as one flight, and while it lives no other flights come (`HOLD_FLIGHTS_MAX` counts dragon heads, not parts).
 - Gun and seeds can kill it and break the belfries (the clear kit does). Called (a loop round its head), it is an ally like any other: led
