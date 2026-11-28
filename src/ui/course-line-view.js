@@ -8,6 +8,7 @@ import { rgba } from './sprites.js';
 import { lineLife } from '../core/course-line.js';
 import { PAL } from './wander-kit.js';
 import { star } from './sprites.js';
+import { WET_SECS } from '../core/course-run.js';
 
 export const LINE_ALPHA_STEPS = 6; // the fade is drawn in this many alphas, a path each at most
 export const LINE_WIDTH = 5; // px
@@ -23,6 +24,12 @@ export const SPARKLE_FLOOR = 0.35; // the least a star swells to, of SPARKLE_SIZ
 export const SPARKLE_DIM = 0.3; // the stars' alpha while the lasso recharges (course.lassoCool > 0)
 export const SPARKLE_COLOUR = '#e08a00'; // deep amber: pale stars vanish on the parchment, so they are drawn in this, over it
 
+export const RUN_COLOURS = ['#8f5fb8', '#b07ad0']; // watercolour, heather purple then a lighter lilac, taken in turn by a segment's place in its run (s.n)
+export const WET_STEPS = 6; // the wash fades in this many alphas
+export const WET_EDGE = 3; // px: the wash is this much wider than the graphite
+export const BEAD_R = 9; // px: the bright bead on the newest wet segment
+export const BEAD_COLOUR = '#fffbe8';
+
 const stepOf = (s, life) => Math.min(LINE_ALPHA_STEPS - 1, Math.floor((Math.max(0, s.t) / life) * LINE_ALPHA_STEPS));
 
 // The glitter: a cached star on every SPARKLE_EVERY-th segment, drawn source-over (additive light does not show on cream), its swell from the segment's own age (no clock), its alpha the ink's.
@@ -37,6 +44,32 @@ function sparkle(ctx, line, life, cool) {
     ctx.drawImage(sprite, (s.x1 + s.x2) / 2 - r, (s.y1 + s.y2) / 2 - r, r * 2, r * 2);
     ctx.globalAlpha = 1;
   }
+}
+
+// The brush: each wet segment (w under WET_SECS) is washed over its ink in watercolour, its alpha fading to the ink over WET_SECS. One path for each colour
+// and alpha step; a bright bead rides the segment that turned wet last, the front of the colour.
+function wash(ctx, line) {
+  const wet = line.filter((s) => s.w !== undefined && s.w < WET_SECS);
+  if (wet.length === 0) return;
+  ctx.lineWidth = LINE_WIDTH + WET_EDGE;
+  for (let c = 0; c < RUN_COLOURS.length; c++) {
+    for (let k = 0; k < WET_STEPS; k++) {
+      const group = wet.filter((s) => s.n % RUN_COLOURS.length === c && Math.min(WET_STEPS - 1, Math.floor((s.w / WET_SECS) * WET_STEPS)) === k);
+      if (group.length === 0) continue;
+      ctx.beginPath();
+      for (const s of group) {
+        ctx.moveTo(s.x1, s.y1);
+        ctx.lineTo(s.x2, s.y2);
+      }
+      ctx.strokeStyle = rgba(RUN_COLOURS[c], 1 - (k + 0.5) / WET_STEPS);
+      ctx.stroke();
+    }
+  }
+  const head = wet.reduce((a, s) => (s.w < a.w ? s : a));
+  ctx.fillStyle = BEAD_COLOUR;
+  ctx.beginPath();
+  ctx.arc((head.x1 + head.x2) / 2, (head.y1 + head.y2) / 2, BEAD_R, 0, Math.PI * 2);
+  ctx.fill();
 }
 
 export function drawCourseLine(ctx, course) {
@@ -71,6 +104,7 @@ export function drawCourseLine(ctx, course) {
     end = s;
   }
   stroke(alpha);
+  wash(ctx, line);
   if (course.abilities.includes('lasso')) sparkle(ctx, line, life, course.lassoCool);
   ctx.restore();
 }
