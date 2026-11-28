@@ -19,7 +19,7 @@ const coreDir = fileURLToPath(new URL('../../src/core/', import.meta.url));
 const COURSE_EVENTS = [...new Set(readdirSync(coreDir).filter((f) => f.startsWith('course')).flatMap((f) =>
   [...readFileSync(coreDir + f, 'utf8').matchAll(/emit\(world, '(\w+)'/g)].map((m) => m[1])))];
 
-const PENDING = ['runBurst', 'brushCut']; // Leg 4's run and cut: silent until their sounds are made (sounds.js SILENT)
+const PENDING = ['runBurst', 'brushCut', 'gustIn']; // Leg 4's run, cut and gust: silent until their sounds are made (sounds.js SILENT)
 
 test('no event world 22 emits is silent: each makes a sound that exists, and only the two screens that play their own stingers stay silent', () => {
   assert.ok(COURSE_EVENTS.length >= 10, COURSE_EVENTS.join());

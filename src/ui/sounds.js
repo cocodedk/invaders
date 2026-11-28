@@ -37,6 +37,7 @@ export const SILENT = {
   cleared: 'the results screen plays the stinger after the slow motion',
   runBurst: 'pending: Leg 4 gives the run its brush-stroke sound (a later task)',
   brushCut: 'pending: Leg 4 gives the cut its string-snap sound (a later task)',
+  gustIn: 'pending: Leg 4 gives the gust its breath (a later task)',
 };
 
 const at = (e) => ({ x: e.x });

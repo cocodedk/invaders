@@ -6,6 +6,7 @@ import { spawnHold, stepHold, washAway } from './course-hold.js';
 import { stepSeeds } from './course-seed.js';
 import { startCheck, reachCheckpoints, stepRespawn } from './course-check.js';
 import { terrainHits } from './course-terrain.js';
+import { stepGusts } from './course-gust.js';
 import { SPAWN_Y, GROUND_MARGIN } from './course-kinds.js';
 
 // A course (world 22): a top-down scrolling level, a third kind beside wave levels and boss levels. The
@@ -50,8 +51,10 @@ export function createCourse(level) {
 export function stepCourse(world, dt, slow = dt, input = {}) {
   const { course } = world;
   const { speed, spawns } = world.level.course;
+  const from = course.dist;
   if (course.respawn === null && course.held === null) course.dist += speed * dt;
   stepAir(world, slow);
+  stepGusts(world, slow, from); // Leg 4's lanes bend the enemy fire (course-gust.js); a course without gusts does nothing
   while (course.next < spawns.length && spawns[course.next].at <= course.dist) {
     const id = course.next++;
     const e = spawns[id];

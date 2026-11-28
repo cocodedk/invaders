@@ -59,9 +59,9 @@ export function until(world, done, limit = 3000) {
 
 // A course world around `spawns` with its intro over, no play tick taken yet and the enemy quiet (fireMult 0
 // unless given); `d` is the level's difficulty, `speed` the scroll's, px/s, `starts` the abilities it begins with and
-// `walls` its wall keyframes ([at, left, right] each; none by default) and `length` the px of scroll that clear it.
-export function flight(spawns, { fireMult = 0, d, speed = 100, starts = [], walls = [], length = 6000 } = {}) {
-  const world = createWorld(courseLevel({ speed, length, starts, walls, spawns }, d));
+// `walls` its wall keyframes ([at, left, right] each; none by default), `gusts` its lanes ([at, h, v]; no key by default) and `length` the px of scroll that clear it.
+export function flight(spawns, { fireMult = 0, d, speed = 100, starts = [], walls = [], length = 6000, gusts } = {}) {
+  const world = createWorld(courseLevel({ speed, length, starts, walls, spawns, ...(gusts && { gusts }) }, d));
   world.scale.fireMult = fireMult;
   while (world.state === 'intro') stepWorld(world, TICK, IDLE);
   return world;
