@@ -17,6 +17,7 @@ import { SPAWN_Y } from '../core/course-kinds.js';
 import { SEED_REACH, SEED_FALL } from '../core/course-seed.js';
 import { drawObjects } from './course-objects.js';
 import { drawCourseLine } from './course-line-view.js';
+import { drawCoal } from './course-fire-view.js';
 import { createLand, drawLand } from './course-land.js';
 import { drawGusts } from './course-gust-view.js';
 import { PAL } from './wander-kit.js';
@@ -124,6 +125,7 @@ export function drawCourse(ctx, cv, world, t) {
   drawGusts(ctx, world, t);
   drawObjects(ctx, world, t);
   drawCourseLine(ctx, course);
+  drawCoal(ctx, course, t); // Leg 6: the ember eating the line
   seeds(ctx, course);
   sight(ctx, world);
 }

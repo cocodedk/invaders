@@ -24,6 +24,7 @@ import { drawTrainStrings } from '../course-sprites-highlands.js';
 import { drawDragons } from '../course-dragon-view.js';
 import { drawPhoenixes } from '../course-phoenix-view.js';
 import { drawAlly } from '../course-ally-view.js';
+import { drawFire } from '../course-fire-view.js';
 import { drawReturn } from '../course-return-view.js';
 import { cracked, crackLights } from './cracks.js';
 import { drawShells } from '../shell-view.js';
@@ -152,6 +153,7 @@ export function drawAliens(ctx, world, look, t) {
   drawDragons(ctx, world.aliens, t);
   drawPhoenixes(ctx, world.aliens, t);
   drawAlly(ctx, world.course?.ally ?? null, t); // a called dragon (Leg 5), in colour
+  drawFire(ctx, world.course?.fire ?? null, t); // the firebird (Leg 6), in a ring of flame
   drawReturn(ctx, world, t); // the called ones back, circling overhead once the last hold has broken
   ctx.globalCompositeOperation = 'lighter';
   for (const a of world.aliens) {

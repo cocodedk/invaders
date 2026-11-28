@@ -13,6 +13,7 @@ import { shardSprite } from './course-sprites-flats.js';
 import { LAND_WOOD, LAND_HARBOUR } from '../core/levels-8-kit.js';
 import { CRANE_L } from '../core/course-crane.js';
 import { belfrySprite, drawCrane } from './course-sprites-harbour.js';
+import { drawAsh } from './course-fire-view.js';
 import {
   OBJECT_SCALE, PILLAR_PAD, LANTERN, LANTERN_SCALE, PUPIL,
   stoneSprite, turretSprite, gateSprite, crateSprite, pillarSprite, lanternSprite, pupilSprite,
@@ -65,6 +66,7 @@ const DRAW = {
     if (awake) pupil(ctx, t);
   },
   crane: (ctx, g, t, holdId, land, course) => drawCrane(ctx, g, course, t), // Leg 5's bell crane: the arm turned to where armOf puts it
+  ash: (ctx, g, t) => drawAsh(ctx, g, t), // Leg 6's heap of a phoenix, round, stirring and then unfolding a bird
   shard: (ctx) => blit(ctx, shardSprite()), // Leg 3's mirror shard, round like a stone
   checkpoint: (ctx, g, t) => lantern(ctx, g.reached, t),
 };
