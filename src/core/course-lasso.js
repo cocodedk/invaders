@@ -4,6 +4,7 @@ import { GROUND_SCORE, hurtGround } from './course-ground.js';
 import { BOXES, LINE_STEP } from './course-kinds.js';
 import { emit } from './util.js';
 import { startRun } from './course-run.js';
+import { callDragon } from './course-voice.js';
 
 // The lasso (world 22, Leg 3 on): once the ship holds the ability 'lasso', the line it draws (course-line.js) closes on itself. When the newest
 // segment touches or crosses an older one, within LOOP_SNAP px (the oldest it can, with the segments between them one unbroken chain: a stretch lineStops bit out breaks it)
@@ -82,6 +83,9 @@ export function closeLoop(world) {
     Object.assign(p, { x: ship.x, y: ship.y });
     n++;
   });
+  const head = course.abilities.includes('voice') && !course.ally
+    ? aliens.find((a) => a.path === 'dragon' && a.i === 0 && a.hp > 0 && inside(poly, a.x, a.y)) : undefined;
+  if (head) callDragon(world, head, poly); // with the ability 'voice' a loop round a dragon's head calls it (course-voice.js)
   line.length = found.j;
   startRun(world); // with the ability 'brush', the colour runs back down what is left (course-run.js)
   course.lassoCool = LASSO_RECHARGE;

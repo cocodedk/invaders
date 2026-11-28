@@ -56,13 +56,18 @@ const quiverParts = ({ shots }) => {
 const lineParts = ({ line, pen }) => (line.length > 0
   ? ['line', line.length, ...line.map((s) => `${round(s.x1)},${round(s.y1)},${round(s.x2)},${round(s.y2)},${round(s.t)}${s.w === undefined ? '' : `,${round(s.w)},${s.n}`}`), pen ? `${round(pen.x)},${round(pen.y)}` : '-']
   : []);
+// Leg 5's called dragon, while it flies, and how many have been called, once any has (Legs 1-4 add nothing).
+const allyParts = ({ ally, called }) => [
+  ...(called > 0 ? ['called', called] : []),
+  ...(ally ? ['ally', round(ally.t), ally.path.length, ...points(ally.path), ally.wake.length, ...points(ally.wake)] : []),
+];
 const courseParts = ({ course }) => {
   if (!course) return [];
   const { held, respawn, ground, seeds } = course;
   return ['course', round(course.dist), course.next, held ? round(held.t) : '-', respawn === null ? '-' : round(respawn),
     course.abilities.length, course.marks.length,
     ground.length, ...ground.map((g) => `${g.kind},${round(g.x)},${round(g.y)},${g.hp}${g.washed === undefined ? '' : `,${round(g.washed)}`}`),
-    seeds.length, ...seeds.map((s) => `${round(s.x)},${round(s.at)},${round(s.t)}`), ...lineParts(course),
+    seeds.length, ...seeds.map((s) => `${round(s.x)},${round(s.at)},${round(s.t)}`), ...lineParts(course), ...allyParts(course),
     ...(course.abilities.includes('lasso') ? ['lasso', round(course.lassoCool)] : [])]; // Leg 3's lasso rest, once held, else nothing is added
 };
 

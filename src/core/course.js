@@ -24,6 +24,7 @@ import { SPAWN_Y, GROUND_MARGIN } from './course-kinds.js';
 //   held    the hold the scroll has stopped at, { holdId, t } (t the s since the stop), or null (course-hold.js)
 //   check   the record of the last checkpoint reached, checkpoint 0 being the start, and lit how many have been reached
 //           (course-check.js)
+//   ally    the dragon the ship has called, { t, parts, path, wake }, or null; called counts every call made this leg (course-voice.js, Leg 5)
 //   ground  the objects on the ground now, each { id, kind, at, x, y, hp } (a turret, a crate, a pillar or thorn piece, a checkpoint and a
 //           gate hold a little more, course-ground.js); y is never stored as a speed, it is derived from the scroll (y = SPAWN_Y + dist - at),
 //           so whatever stops `dist` stops the ground too
@@ -33,7 +34,7 @@ import { SPAWN_Y, GROUND_MARGIN } from './course-kinds.js';
 export function createCourse(level) {
   return {
     dist: 0, next: 0, ground: [], abilities: [...(level.course.starts ?? [])], marks: [], seeds: [], seedCool: 0,
-    respawn: null, held: null, check: startCheck(level), lit: 0, line: [], pen: null, lassoCool: 0,
+    ally: null, called: 0, respawn: null, held: null, check: startCheck(level), lit: 0, line: [], pen: null, lassoCool: 0,
   };
 }
 

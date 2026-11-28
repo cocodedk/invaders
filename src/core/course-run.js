@@ -40,10 +40,9 @@ function reaches(g, m) {
 // Segment s turns wet as the n-th of its run.
 const wetten = (s, n) => Object.assign(s, { w: 0, n });
 
-// The wet segment s washes what stands in its reach and has not been washed these WET_SECS.
-function wash(world, s) {
+// The point m washes what stands in its reach and has not been washed these WET_SECS (a wet segment's middle, a called dragon's part).
+export function washAt(world, m) {
   const { course } = world;
-  const m = mid(s);
   for (const g of course.ground) {
     if (!Object.hasOwn(GROUND_SCORE, g.kind) || !(g.hp > 0) || g.washed !== undefined || !inView(g) || !reaches(g, m)) continue;
     hurtGround(world, g, RUN_DMG);
@@ -51,6 +50,12 @@ function wash(world, s) {
     course.marks.push({ x: g.x, at: SPAWN_Y + course.dist - g.y, r: RUN_MARK_R });
     emit(world, 'runBurst', { x: g.x, y: g.y });
   }
+}
+
+// A live air craft is cut: killed outright (score, combo, drops as any kill), with 'brushCut' beside its 'kill'.
+export function cutAlien(world, a) {
+  hurtAlien(world, a, a.hp);
+  emit(world, 'brushCut', { x: a.x, y: a.y });
 }
 
 // A loop has just closed and rubbed itself out of the line: the newest segment left, if any, starts the run.
@@ -78,12 +83,11 @@ export function stepRun(world, dt) {
       wetten(to, from.n + 1);
     }
   }
-  for (const s of line) if (s.w < WET_SECS) wash(world, s);
+  for (const s of line) if (s.w < WET_SECS) washAt(world, mid(s));
   for (const a of world.aliens) {
     if (a.hp <= 0 || (a.path === 'dragon' && a.i === 0)) continue; // a dragon's head is never cut
     const s = line.find((l) => l.w < WET_SECS && segDist2(l.x1, l.y1, l.x2, l.y2, a.x, a.y) <= ALIEN_R ** 2);
     if (!s) continue;
-    hurtAlien(world, a, a.hp);
-    emit(world, 'brushCut', { x: a.x, y: a.y });
+    cutAlien(world, a);
   }
 }
