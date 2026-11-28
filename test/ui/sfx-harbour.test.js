@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { HARBOUR, CHIME, HISS, HARBOUR_GAP } from '../../src/ui/sfx-harbour.js';
+import { HARBOUR, CHIME, HISS, CLANG, CRUMPLE, HARBOUR_GAP } from '../../src/ui/sfx-harbour.js';
 import { SFX, ROAD_GAPS } from '../../src/ui/sfx.js';
 import { eventSounds, SILENT } from '../../src/ui/sounds.js';
 import { kitFor } from '../../src/ui/sound-data.js';
@@ -8,7 +8,7 @@ import { fakeVoice } from './audio-kit.js';
 import w22 from '../../src/ui/looks/w22.js';
 
 const KIT = kitFor(w22.music);
-const NAMES = ['dragonCall', 'dragonBreath'];
+const NAMES = ['dragonCall', 'dragonBreath', 'craneClang', 'dragonFold'];
 const build = (patch) => {
   const { a, nodes } = fakeVoice(KIT);
   return { a, nodes, secs: patch(a, { v: 1 }) };
@@ -35,7 +35,17 @@ test('the call is a bell chime (tones); the breath is a hiss (noise only, soft)'
   assert.ok(HISS.peak < 0.2);
 });
 
-test('both events sound at the dragon head and neither is silent any more', () => {
+test('the clang is an iron bell (tones with a long ring); the fold is a paper crumple (noise only, a run of beats)', () => {
+  const clang = build(HARBOUR.craneClang);
+  assert.ok(clang.nodes.some((n) => n.kind === 'Oscillator'), 'a tone');
+  assert.ok(clang.secs >= CLANG.dur, 'rings out');
+  const fold = build(HARBOUR.dragonFold);
+  assert.ok(sources(fold.nodes).every((n) => n.kind === 'BufferSource'), 'no tone');
+  assert.ok(sources(fold.nodes).length >= CRUMPLE.beats.length);
+  assert.ok(CLANG.peak < 0.2 && CRUMPLE.peak < 0.2);
+});
+
+test('the dragon and crane events sound at their x and none is silent any more', () => {
   for (const type of NAMES) {
     assert.ok(!Object.hasOwn(SILENT, type), `${type} is not silent`);
     const out = [];
