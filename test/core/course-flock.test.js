@@ -37,7 +37,7 @@ test('one entry spawns FLOCK_N one-hp motes with their own ids, a flock id and a
   assert.deepEqual(w.aliens.map((a) => a.hp), Array(FLOCK_N).fill(1));
   assert.deepEqual(w.aliens.map((a) => a.i), [...Array(FLOCK_N).keys()]);
   assert.equal(new Set(w.aliens.map((a) => a.id)).size, FLOCK_N);
-  assert.deepEqual([...new Set(w.aliens.map((a) => a.flock))], [w.aliens[0].id]);
+  assert.deepEqual([...new Set(w.aliens.map((a) => a.group))], [w.aliens[0].id]);
   assert.ok(FLOCK_R >= (FLOCK_N * ALIEN_R) / Math.PI);
 });
 

@@ -5,8 +5,8 @@ import { emit } from './util.js';
 import { SPAWN_Y } from './course-kinds.js';
 
 // The Flock (world 22, Leg 3): FLOCK_N motes that wheel round a centre which drifts down at FLOCK_VY, one air entry with the path 'flock'.
-// They sit in world.aliens like any air craft ({ id, role: grunt, hp 1, mode: 'path', path: 'flock', t, x0, flock, i, sc }): flock is the
-// id of the first mote (the whole flock's), i the mote's place on the wheel, sc the scatter record or null. A mote fires nothing, rolls
+// They sit in world.aliens like any air craft ({ id, role: grunt, hp 1, mode: 'path', path: 'flock', t, x0, group, i, sc }): group is the
+// id of the first mote (the whole flock's; the Kite Train's kites carry one too, course-train.js), i the mote's place on the wheel, sc the scatter record or null. A mote fires nothing, rolls
 // no drop (powerups.js skips a mote), and its place is a pure function of t, x0, i and sc, so a replay follows it exactly and no rng is drawn.
 //   scatter  a live ship shot within SCATTER_R of a mote (course-air stepFlocks runs first in stepAir) flings the whole flock away from
 //            the shot: sc = { t, sx, sy }, each mote leaving the point it stood on at sc.t along the line from the shot at SCATTER_SPEED
@@ -54,17 +54,18 @@ export function spawnFlock(world, e) {
   const flock = world.nextId;
   const role = ROLE[e.role];
   for (let i = 0; i < FLOCK_N; i++) {
-    const mote = { id: world.nextId++, role, hp: 1, maxHp: 1, mode: 'path', path: 'flock', t: 0, x0: e.x, aim: null, pattern: e.pattern, flock, i, sc: null };
+    const mote = { id: world.nextId++, role, hp: 1, maxHp: 1, mode: 'path', path: 'flock', t: 0, x0: e.x, aim: null, pattern: e.pattern, group: flock, i, sc: null };
     world.aliens.push({ ...mote, ...motePos(mote) });
   }
 }
 
 const motes = (world) => world.aliens.filter((a) => a.path === 'flock');
 
-// The last mote of a flock that died on this tick (hp 0, not retired) drops a pickup, when no mote of its flock is left alive.
-function dropLast(world, all) {
-  for (const flock of new Set(all.map((a) => a.flock))) {
-    const mine = all.filter((a) => a.flock === flock);
+// The last craft of a group (a flock's motes, a train's kites) that died on this tick (hp 0, not retired) drops a pickup, when none of its group
+// is left alive. Shared with course-train.js.
+export function dropLast(world, all) {
+  for (const group of new Set(all.map((a) => a.group))) {
+    const mine = all.filter((a) => a.group === group);
     if (mine.some((a) => a.hp > 0)) continue;
     const dead = mine.filter((a) => !a.left);
     if (dead.length > 0) dropPickup(world, dead.at(-1));
@@ -75,8 +76,8 @@ function scatter(world, all) {
   for (const s of world.shots) {
     if (s.life <= 0) continue;
     const hit = all.find((a) => a.hp > 0 && !a.left && (a.x - s.x) ** 2 + (a.y - s.y) ** 2 <= SCATTER_R ** 2);
-    if (!hit || all.some((a) => a.flock === hit.flock && a.sc)) continue;
-    for (const a of all) if (a.flock === hit.flock) a.sc = { t: a.t, sx: s.x, sy: s.y };
+    if (!hit || all.some((a) => a.group === hit.group && a.sc)) continue;
+    for (const a of all) if (a.group === hit.group) a.sc = { t: a.t, sx: s.x, sy: s.y };
     emit(world, 'flockScatter', { x: s.x, y: s.y });
   }
 }
