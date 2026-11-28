@@ -9,6 +9,7 @@ import { collide } from './collide.js';
 import { stepCourse } from './course.js';
 import { cutBullets } from './course-cut.js';
 import { drawLine, lineStops } from './course-line.js';
+import { stepRun } from './course-run.js';
 import { gunVsGround } from './course-shots.js';
 import { stepBullet } from './patterns.js';
 import { tickCombo, awardClear, stars } from './scoring.js';
@@ -97,6 +98,7 @@ export function stepPlay(world, dt, input) {
   if (world.course) {
     lineStops(world, slow); // the ink laid before this tick stops what flew into it, then this tick's move is drawn: it never shields itself
     drawLine(world, dt);
+    stepRun(world, dt); // after the line: a loop's run starts the tick it closes
     cutBullets(world, dt, slow);
   }
   collide(world, dt, slow);

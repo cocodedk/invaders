@@ -54,7 +54,7 @@ const quiverParts = ({ shots }) => {
 // seed's place and time, then the line (world 22 from Leg 2, once the ship has drawn any, else nothing is added). Air craft are in
 // world.aliens, so they are hashed already.
 const lineParts = ({ line, pen }) => (line.length > 0
-  ? ['line', line.length, ...line.map((s) => `${round(s.x1)},${round(s.y1)},${round(s.x2)},${round(s.y2)},${round(s.t)}`), pen ? `${round(pen.x)},${round(pen.y)}` : '-']
+  ? ['line', line.length, ...line.map((s) => `${round(s.x1)},${round(s.y1)},${round(s.x2)},${round(s.y2)},${round(s.t)}${s.w === undefined ? '' : `,${round(s.w)},${s.n}`}`), pen ? `${round(pen.x)},${round(pen.y)}` : '-']
   : []);
 const courseParts = ({ course }) => {
   if (!course) return [];

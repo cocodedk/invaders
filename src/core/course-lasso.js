@@ -3,6 +3,7 @@ import { hurtAlien } from './aliens.js';
 import { GROUND_SCORE, hurtGround } from './course-ground.js';
 import { BOXES, LINE_STEP } from './course-kinds.js';
 import { emit } from './util.js';
+import { startRun } from './course-run.js';
 
 // The lasso (world 22, Leg 3 on): once the ship holds the ability 'lasso', the line it draws (course-line.js) closes on itself. When the newest
 // segment touches or crosses an older one, within LOOP_SNAP px (the oldest it can, with the segments between them one unbroken chain: a stretch lineStops bit out breaks it)
@@ -82,6 +83,7 @@ export function closeLoop(world) {
     n++;
   });
   line.length = found.j;
+  startRun(world); // with the ability 'brush', the colour runs back down what is left (course-run.js)
   course.lassoCool = LASSO_RECHARGE;
   const c = { x: poly.reduce((s, p) => s + p.x, 0) / poly.length, y: poly.reduce((s, p) => s + p.y, 0) / poly.length };
   emit(world, 'lasso', { ...c, poly: poly.flatMap((p) => [p.x, p.y]), shots: caught.length, craft: craft.length, ground: ground.length, pickups: n });
