@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { TICK } from '../../src/core/kinds.js';
 import { LINE_STEP } from '../../src/core/course-line.js';
 import { closeLoop } from '../../src/core/course-lasso.js';
-import { GROUND_HP, GROUND_R } from '../../src/core/course-ground.js';
-import { RUN_HOPS, RUN_R, RUN_DMG, RUN_MARK_EVERY, WET_SECS, stepRun } from '../../src/core/course-run.js';
+import { GROUND_HP } from '../../src/core/course-ground.js';
+import { RUN_HOPS, WET_SECS, stepRun } from '../../src/core/course-run.js';
 import { stateHash } from '../../src/core/state-hash.js';
 import { hitShip } from '../../src/core/ship.js';
 import { RESPAWN_DELAY } from '../../src/core/course-check.js';
@@ -64,19 +64,7 @@ test('with it the segment before the loop is wet at once, and the colour runs RU
   assert.equal(seen.at(-1), kept);
 });
 
-test('a segment turns wet once: a stone beside the tail is hit once by each segment in reach, never twice', () => {
-  const world = closed(brushWorld());
-  const x = FROM + 20 * LINE_STEP;
-  const stone = gnd(world, 'stone', x, ROW - RUN_R - GROUND_R + 2, 1e6);
-  settle(world);
-  const reach = world.course.line.filter((s) => Math.hypot((s.x1 + s.x2) / 2 - x, ROW - stone.y) <= RUN_R + GROUND_R).length;
-  const hits = (1e6 - stone.hp) / RUN_DMG;
-  assert.ok(reach > 1 && hits === reach, `${hits} hits, ${reach} segments in reach`);
-  settle(world);
-  assert.equal(1e6 - stone.hp, hits * RUN_DMG);
-});
-
-test('a stone under the tail breaks, a lantern does not, a shard breaks with no returned shot', () => {
+test('a stone under the tail is washed and breaks, a lantern does not, a shard breaks with no returned shot', () => {
   const world = closed(brushWorld());
   const stone = gnd(world, 'stone', FROM + 10 * LINE_STEP, ROW, GROUND_HP.stone);
   const lantern = gnd(world, 'checkpoint', FROM + 14 * LINE_STEP, ROW, null);
@@ -87,18 +75,6 @@ test('a stone under the tail breaks, a lantern does not, a shard breaks with no 
   assert.deepEqual([stone.hp, lantern.hp, shard.hp], [0, null, 0]);
   assert.equal(world.bullets.length, 0);
   assert.equal(ofType(events, 'shardBounce').length, 0);
-});
-
-test('every RUN_MARK_EVERY-th wet segment leaves a mark on the land under it and says runBurst', () => {
-  const world = closed(brushWorld());
-  const before = world.course.marks.length;
-  settle(world);
-  const want = Math.floor(kept / RUN_MARK_EVERY);
-  assert.equal(world.course.marks.length - before, want);
-  const bursts = ofType(drain(world), 'runBurst');
-  assert.equal(bursts.length, want);
-  assert.ok(bursts.every((e) => e.y === ROW));
-  assert.ok(want > 3);
 });
 
 test('a craft that flies into wet ink is cut (a kill and a brushCut); one that touches it after WET_SECS is not', () => {

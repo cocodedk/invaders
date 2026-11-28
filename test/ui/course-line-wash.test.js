@@ -8,6 +8,7 @@ import { inked, inkOf, alphaOf, drawn } from './course-line-kit.js';
 // Your brush (Leg 4): a wet segment (course.line's w, s since it turned wet, under WET_SECS) is washed over its ink in watercolour, fading back to ink; a bead rides the newest.
 const { RUN_COLOURS, WET_STEPS, WET_EDGE, BEAD_R, BEAD_COLOUR } = await import('../../src/ui/course-line-view.js');
 const { WET_SECS } = await import('../../src/core/course-run.js');
+const { PAL } = await import('../../src/ui/wander-kit.js');
 const washed = (ws) => { // a straight line, one segment for each w (undefined: dry); n counts its place in the run
   const w = inked(0);
   w.course.abilities.push('brush');
@@ -15,6 +16,10 @@ const washed = (ws) => { // a straight line, one segment for each w (undefined: 
   return w;
 };
 const washOf = (r) => r.strokes.filter(({ style }) => RUN_COLOURS.some((c) => style.startsWith(rgba(c, '').slice(0, -1))));
+
+test('the brush washes in Leg 4\'s heather purple and gorse yellow (PAL)', () => {
+  assert.deepEqual(RUN_COLOURS, [PAL.heather, PAL.gorse]);
+});
 
 test('a wet segment is washed in watercolour over its ink, its alpha fading to nothing over WET_SECS; dry ink has no wash', () => {
   assert.ok(RUN_COLOURS.length > 0 && WET_STEPS > 1);

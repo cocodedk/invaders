@@ -24,7 +24,7 @@ export const SPARKLE_FLOOR = 0.35; // the least a star swells to, of SPARKLE_SIZ
 export const SPARKLE_DIM = 0.3; // the stars' alpha while the lasso recharges (course.lassoCool > 0)
 export const SPARKLE_COLOUR = '#e08a00'; // deep amber: pale stars vanish on the parchment, so they are drawn in this, over it
 
-export const RUN_COLOURS = ['#8f5fb8', '#b07ad0']; // watercolour, heather purple then a lighter lilac, taken in turn by a segment's place in its run (s.n)
+export const RUN_COLOURS = [PAL.heather, PAL.gorse]; // watercolour, Leg 4's heather purple then gorse yellow, taken in turn by a segment's place in its run (s.n)
 export const WET_STEPS = 6; // the wash fades in this many alphas
 export const WET_EDGE = 3; // px: the wash is this much wider than the graphite
 export const BEAD_R = 9; // px: the bright bead on the newest wet segment

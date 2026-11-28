@@ -1,9 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ALIEN_R } from '../../src/core/kinds.js';
-import { WET_SECS } from '../../src/core/course-run.js';
+import { ALIEN_R, HEIGHT } from '../../src/core/kinds.js';
+import { WET_SECS, WET_SLACK } from '../../src/core/course-run.js';
 import { SPAWN_Y } from '../../src/core/course-kinds.js';
 import { TRAIN_N, TRAIN_GAP, TRAIN_HP, TRAIN_AMP, TRAIN_W, TRAIN_VY } from '../../src/core/course-train.js';
+import { LASSO_INK } from '../../src/core/course-lasso.js';
+import { enclosingDiameter } from './circle-kit.js';
 import { PATH_NAMES, pathPos } from '../../src/core/course-air.js';
 import { hurtAlien } from '../../src/core/aliens.js';
 import { train } from '../../src/core/levels-8-kit.js';
@@ -23,7 +25,7 @@ const flown = (secs = 0, o = {}) => {
 };
 // A rope as wide as the screen, just wet, laid so the head's disc touches it next tick: the whole string files through it inside WET_SECS.
 const rope = (w) => {
-  assert.ok((TRAIN_N - 1) * TRAIN_GAP < WET_SECS, 'the string is shorter than the ink stays wet');
+  assert.ok(WET_SECS >= (TRAIN_N - 1) * TRAIN_GAP + WET_SLACK, 'the ink stays wet until the string has filed through, with a little to spare');
   const y = w.aliens[0].y + ALIEN_R + TRAIN_VY * TICK;
   w.course.line.push({ x1: 0, y1: y, x2: 1900, y2: y, t: 0, w: 0, n: 1 });
 };
@@ -57,12 +59,12 @@ test('kite i is where the head was i * TRAIN_GAP s before', () => {
 test('the head fires aimed, the body never', () => {
   const w = flown(0.2);
   const fired = [];
+  const head0 = w.aliens.find((a) => a.i === 0);
   for (let i = 0; i < 60 * 6; i++) {
     step(w);
     fired.push(...ofType(w.events, 'fire').filter((e) => e.side === 'enemy'));
     w.events.length = 0;
   }
-  const head0 = w.aliens.find((a) => a.i === 0);
   assert.ok(fired.length > 0, 'the head stings');
   assert.ok(fired.every((e) => e.id === head0.id));
 });
@@ -120,4 +122,23 @@ test('the cut comes kite by kite, not all at once', () => {
     counts.add(n);
   }
   assert.ok(counts.size > 3, 'several ticks saw a new cut');
+});
+
+const LOOP_DIAMETER = LASSO_INK / Math.PI; // px: the widest circle a full lasso's ink can close
+test('the ink stays wet WET_SLACK s longer than the string takes to file through, and WET_SLACK is a real margin', () => {
+  assert.equal(WET_SLACK, 0.4);
+  assert.ok(WET_SECS >= (TRAIN_N - 1) * TRAIN_GAP + WET_SLACK);
+});
+
+test('once every kite is on the screen, no loop of a full lasso can hold the whole train', () => {
+  let seen = 0;
+  for (const x0 of [col(0.2), col(0.35), col(0.5), col(0.65), col(0.8)]) {
+    for (let t = 0; t < 20; t += 0.01) {
+      const pts = Array.from({ length: TRAIN_N }, (_, i) => { const p = pathPos('train', t - i * TRAIN_GAP, x0); return [p.x, p.y]; });
+      if (!pts.every(([, y]) => y >= 0 && y <= HEIGHT)) continue;
+      seen++;
+      assert.ok(enclosingDiameter(pts) > LOOP_DIAMETER, `x0 ${x0}, t ${t}: ${enclosingDiameter(pts)} px`);
+    }
+  }
+  assert.ok(seen > 100, 'the train is wholly on the screen a good while');
 });

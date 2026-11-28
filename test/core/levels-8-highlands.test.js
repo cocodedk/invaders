@@ -79,7 +79,7 @@ test('Leg 4 has trains, one before the brush is granted, gust lanes of both dire
   assert.ok(kinds('stone').length >= 6 && kinds('shard').length >= 6);
 });
 
-test('the Cairn Line is gates all as tough as BREAK_SECS says, within reach, and a straight rope along its row takes about GATE_ROPE_SHARE of each', () => {
+test('the Cairn Line is gates all as tough as BREAK_SECS says, within reach, and a straight rope along its row washes each once, for about GATE_ROPE_SHARE of its hp', () => {
   const { targets } = hold();
   assert.ok(targets.length >= 4 && targets.every((t) => t.hp === hpFor('gate') && t.dy >= 0 && t.dy <= GATE_DY_MAX));
   const [line, reach] = [targets.map((t) => ({ x: t.x, y: -t.dy })), RUN_R + GROUND_R];
@@ -90,7 +90,7 @@ test('the Cairn Line is gates all as tough as BREAK_SECS says, within reach, and
   const rope = (phase) => line.map((p) => {
     const hit = Array.from({ length: 200 }, (_, k) => from.x - 100 * dx + phase + k * dx).map((x) => ({ x, y: -from.dy + slope * (x - from.x) }))
       .filter((q) => (q.x - p.x) ** 2 + (q.y - p.y) ** 2 <= reach ** 2).length;
-    return (hit * RUN_DMG) / hpFor('gate');
+    return hit > 0 ? RUN_DMG / hpFor('gate') : 0; // a wash takes RUN_DMG once per WET_SECS, however many segments are in reach
   });
   for (const phase of [0, 4, 8, 12]) {
     const shares = rope(phase);

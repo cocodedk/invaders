@@ -77,8 +77,11 @@ together, the tool of whoever drew this land.
 - Plain data: a wet segment carries its wet age `w` (s), which ages with `dt` as `t` does; the hash adds it only for segments that have it, so
   Legs 1-3 hash as before. Wetness never lengthens a segment's life: a wet segment that ages out or is bitten goes as any ink does, and a
   run that reaches the gap it left stops there (my call).
-- The burst lands once per segment, on the tick it turns wet, on what lies under it then (the land scrolls under the ink, so the run is a
-  burst at the moment of the loop, about 0.1-0.3 s long); wet ink hurts air craft, never the ground, after that (my call).
+- The land is dragged under the wet brush (my call): while a segment is wet (under `WET_SECS`), every ground object that shots can hurt (not a
+  lantern) within `RUN_R` of it takes `RUN_DMG`, at most once per `WET_SECS` (the object carries `washed`, s, counting down and deleted at 0;
+  the hash adds it only while present). Each wash leaves a colour mark under the object and says 'runBurst' there. At the scroll's real speed a
+  rope is over a stone for well under a second, so the burst at the moment of the loop (the first design) broke nothing; the wash does the work
+  as the ground passes under the ink. Wet ink also cuts air craft, as before.
 
 ### The new Hush: the Kite Train
 

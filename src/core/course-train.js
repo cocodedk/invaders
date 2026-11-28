@@ -9,12 +9,12 @@ import { dropLast } from './course-flock.js';
 // All fly the one path, each TRAIN_GAP s behind the one before: kite i's own clock starts at -i * TRAIN_GAP, so its place is a pure function of
 // t and x0 and no rng is drawn. The last kite to die drops one pickup, as the Flock's last mote does (dropLast); a kite that leaves is retired.
 
-export const TRAIN_N = 8; // kites on the string
-export const TRAIN_GAP = 0.28; // s each kite flies behind the one before it
+export const TRAIN_N = 10; // kites on the string
+export const TRAIN_GAP = 0.3; // s each kite flies behind the one before it
 export const TRAIN_HP = 2; // hp of a body kite
 export const TRAIN_AMP = 260; // px: how far the string swings either side of its x
 export const TRAIN_W = 1.4; // rad/s the swing turns at
-export const TRAIN_VY = 200; // px/s the string comes down at
+export const TRAIN_VY = 280; // px/s the string comes down at
 
 // Where the head is, and so where a kite is, at its clock t (the 'train' path).
 export const trainPos = (t, x0) => ({ x: x0 + TRAIN_AMP * Math.sin(TRAIN_W * t), y: SPAWN_Y + TRAIN_VY * t });

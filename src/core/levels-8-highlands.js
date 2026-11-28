@@ -12,7 +12,7 @@ const GATE_HP = hpFor('gate');
 const GATE_AT = 27100; // the anchor of the Cairn Line: the scroll stops 380 px on (course-hold.js stopAt)
 export const CAIRN_STEP = 400; // px between the gates of the Cairn Line along its row: no three fit in one loop (the ring rule)
 export const CAIRN_ZIG = 72; // px each gate stands off the row's line, alternately above and below it: a rope along the line is within reach of a gate (RUN_R + GROUND_R) by a sliver
-export const GATE_ROPE_SHARE = 1 / 3; // the share of a gate's hp a rope along the row takes: bursts of RUN_DMG on the few segments in reach, the gun finishes
+export const GATE_ROPE_SHARE = 1 / 3; // the share of a gate's hp a rope along the row takes: one wash of RUN_DMG (course-run.js), the gun finishes
 const CAIRN_X0 = 360;
 const CAIRN_DY0 = 82; // the row's line rises 4 px a gate (the screen holds the gates to GATE_DY_MAX)
 
