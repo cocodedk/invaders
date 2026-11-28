@@ -31,7 +31,7 @@ a colossal ten-headed king on a flying throne whose heads grow back until the ve
 Wanderlight, the twenty-second, changes the game: a small light in a paper glider flies up a land that is only a pencil sketch, and the
 ground scrolls under it. The ground weapon is a seed, dropped as you fire, that bursts into colour and breaks what stands on the ground;
 your shots break the enemy's bullets in the air; a lantern is a checkpoint, and the last life lost sends you back to the last one lit.
-It has four legs so far, Dawn Valley, which ends on the Grey Gate, the Pencil Wood, which ends on the Grey Thicket, the Mirror Flats, and the Kite Highlands, and it grows a leg at a time: the road goes on.
+It has five legs so far, Dawn Valley, which ends on the Grey Gate, the Pencil Wood, which ends on the Grey Thicket, the Mirror Flats, the Kite Highlands, and the Harbour of Bells, and it grows a leg at a time: the road goes on.
 
 Clear a level and the game cuts a movie trailer from your own run, title cards and all. The Cinema
 on the title screen keeps your best run of every level. Lose one and you get the blooper instead.
