@@ -1,5 +1,6 @@
 import { HEIGHT, ALIEN_R } from '../../src/core/kinds.js';
 import { SPAWN_Y, RESPAWN_SAFE, SHARD } from '../../src/core/course-kinds.js';
+import { HARMLESS } from './course-fair-kit.js';
 import { stopAt } from '../../src/core/course-hold.js';
 import { LASSO_INK } from '../../src/core/course-lasso.js';
 import { FLOCK_VY, FLOCK_R } from '../../src/core/course-flock.js';
@@ -10,7 +11,7 @@ import { FLOCK_VY, FLOCK_R } from '../../src/core/course-flock.js';
 //          spawns, so the last flock comes up that long before the stop, and a hold's flights are never flocks
 //   shard  no shard stands within RESPAWN_SAFE s of scroll of a lantern, before it or after: a respawn puts the ship in a field that a shard
 //          would throw its first shots back across
-//   lone   the first FIRST_FLOCKS flocks come alone: no spawn but a lantern within LONE_GAP px of scroll of one, so a loop is the plain answer to it
+//   lone   the first FIRST_FLOCKS flocks come alone: no spawn but a lantern or a HARMLESS one (a stone) within LONE_GAP px of scroll of one, so a loop is the plain answer to it
 //   ring   (a course that grants the lasso) no three of a hold's gates fit inside a circle of diameter LASSO_INK / PI, the widest circle a full line closes: one loop takes at most
 //          two of them, so looping helps and the fight stays a fight
 
@@ -63,7 +64,7 @@ export function lone({ starts = [], spawns }) {
   if (starts.includes('lasso')) return []; // a leg that begins with the lasso has taught the loop: its Flocks need no quiet
   const firsts = spawns.filter((e) => e.kind === 'air' && e.path === 'flock').sort((a, b) => a.at - b.at).slice(0, FIRST_FLOCKS);
   return firsts.flatMap((f) => spawns
-    .filter((e) => e !== f && e.kind !== 'checkpoint' && Math.abs(e.at - f.at) < LONE_GAP)
+    .filter((e) => e !== f && e.kind !== 'checkpoint' && !HARMLESS.includes(e.kind) && Math.abs(e.at - f.at) < LONE_GAP)
     .map((e) => `lone: the ${e.kind} at ${e.at} is within ${LONE_GAP} of the flock at ${f.at}`));
 }
 

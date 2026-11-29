@@ -5,7 +5,7 @@
 import { WIDTH as W } from './kinds.js';
 import { hpFor, END_RUN } from './course-kinds.js';
 import { stopAt, GATE_DY_MAX } from './course-hold.js';
-import { course, LAND_FLATS, air, smudge, flock, shard, turret, crate, lantern, LEFT, RIGHT } from './levels-8-kit.js';
+import { course, LAND_FLATS, air, smudge, flock, shard, turret, crate, lantern, stone, LEFT, RIGHT } from './levels-8-kit.js';
 import { LANTERN_1, LANTERN_2, STRETCH_1, STRETCH_2 } from './levels-8-flats-open.js';
 
 const GATE_HP = hpFor('gate');
@@ -19,6 +19,7 @@ const WALLS = [
 ];
 
 const STRETCH_3 = [
+  stone(13700, 1240), stone(14200, 700), stone(14620, 1240), stone(14900, 700), // the second lantern's quiet stretch, as the first
   turret(15200, 560), turret(15200, 1360), shard(15500, 960), air(15700, 'g', 'dive', 640, 'aimed'), air(15800, 'g', 'dive', 1280, 'aimed'),
   flock(16000, 960), smudge(16400, 560), air(16600, 'u', 'cross', LEFT, 'fan'), shard(16800, 700), shard(16800, 1220),
   air(17000, 'd', 'dive', 900, 'aimed'), flock(17200, 1300), air(17400, 'g', 'swoop', 600, 'aimed'), crate(17600, 960, 2, 'bomb'),

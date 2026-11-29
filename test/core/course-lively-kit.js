@@ -24,7 +24,7 @@ export const ON_LINE = RESPAWN_Y - SPAWN_Y; // a record's dist less its stretch'
 export const ENTRY_GAP = 80; // rows of scroll a respawn may wait for its next stone to come in
 export const GROUND_GAP_MAX = 3; // s of scroll: the longest the screen may show no ground target
 export const ACTION_GAP_MAX = 3; // s: the longest the flight may show no air craft, enemy bullet or turret
-export const LIVELY = ['w22-1', 'w22-2']; // the legs that keep every rule, by level id
+export const LIVELY = ['w22-1', 'w22-2', 'w22-3']; // the legs that keep every rule, by level id
 
 export function stoneless(level) {
   const stones = level.course.spawns.filter((e) => e.kind === 'stone');

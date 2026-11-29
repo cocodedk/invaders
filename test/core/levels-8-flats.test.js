@@ -118,6 +118,8 @@ test('the first Flocks come alone: a spawn within LONE_GAP of one is caught by t
   assert.match(lone({ ...leg.course, spawns: moved(other) })[0], /^lone: /);
   const lamp = { kind: 'checkpoint', at: firsts[0].at + 1, x: 960, grants: null };
   assert.deepEqual(lone({ ...leg.course, spawns: [...spawns, lamp] }), []);
+  const rock = { kind: 'stone', at: firsts[0].at + 1, x: 960 };
+  assert.deepEqual(lone({ ...leg.course, spawns: [...spawns.filter((s) => s.kind !== 'stone' || Math.abs(s.at - firsts[0].at) >= LONE_GAP), rock] }), [], 'a stone is harmless: it may stand in the window');
   const third = flockEntries(spawns)[FIRST_FLOCKS];
   const near = { kind: 'air', at: third.at + 1, role: 'g', path: 'swoop', x: 960, pattern: 'aimed' };
   assert.deepEqual(lone({ ...leg.course, spawns: [...spawns, near] }), []);
@@ -132,5 +134,5 @@ test('Leg 3 can be cleared: a steered, unhittable flight reaches the end of its 
 
 // A swallowed entry once slipped through; re-take this number from `levelById('w22-3').course.spawns.length` when the course data is changed on purpose.
 test('Leg 3 keeps every spawn it was authored with', () => {
-  assert.equal(leg.course.spawns.length, 112);
+  assert.equal(leg.course.spawns.length, 126);
 });

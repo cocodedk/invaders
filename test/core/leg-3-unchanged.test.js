@@ -13,8 +13,11 @@ import { stateHash } from '../../src/core/state-hash.js';
 // They are data measured from play and have no script: to re-take them, import fingerprint (fingerprint-kit.js) and flyCourse
 // (course-clear-kit.js), run fingerprint('w22-3') and flyCourse(levelById('w22-3')), and write down what comes out (the state, the
 // tick, the score and stateHash(world)). Re-take them only on purpose: if a change to the course core moves them, it leaked into Leg 3.
-const LEG_3_FINGERPRINT = {fold: -1030073816, end: '3600:51440:d4fd5a5f6c20b7f8', pickup: 9, power: 10, kill: 66, shipHit: 1, fire: 323};
-const LEG_3_CLEAR = {state: 'cleared', tick: 7841, score: 144620, hash: '7841:144620:33620e6a56c2c520'};
+// Re-taken on purpose for the pacing design (2026-11-29): Leg 3's data gained stones at its start and lanterns and between its first Flocks (harmless,
+// shootable ground objects that fill the quiet and bare stretches), so the fold, the end state, the pickups, the kills, the shots, the score, the clear tick and the
+// hash moved (before: kill 66, shipHit 1; after: kill 55, shipHit 1).
+const LEG_3_FINGERPRINT = {fold: -487094543, end: '3600:38720:dec4583693a5cf23', pickup: 8, power: 10, kill: 55, shipHit: 1, fire: 451};
+const LEG_3_CLEAR = {state: 'cleared', tick: 7836, score: 140890, hash: '7836:140890:62b500268d835792'};
 
 test('w22-3 plays out exactly as it did before Leg 4, flown by the autopilot', () => {
   assert.deepEqual(fingerprint('w22-3'), LEG_3_FINGERPRINT);

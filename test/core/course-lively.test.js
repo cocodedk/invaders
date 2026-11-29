@@ -63,7 +63,7 @@ test('stoneless fails a checkpoint whose lantern comes down over bare ground', (
 });
 
 test('every lively leg has a stone on the screen all through its quiet stretches', () => {
-  assert.equal(LIVELY.length, 2);
+  assert.equal(LIVELY.length, 3);
   for (const id of LIVELY) {
     assert.deepEqual(stoneless(levelById(id)), [], id);
     assert.deepEqual(bareGround(levelById(id)), [], id);
