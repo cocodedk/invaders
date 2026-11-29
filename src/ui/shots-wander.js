@@ -1,8 +1,8 @@
 // The ship's shots in Wanderlight (world 22; lasers-view.js hands the plain ones here instead of drawing streaks): a warm white bar with a pencil
 // edge, so it reads on bare parchment, and a soft warm halo at its head, the mockup's shot. Drawn pointing the way it flies (a homing or
 // spread shot is not vertical). Enemy fire is violet and keeps its own drawing. Baked once; a frame draws one sprite a shot.
-import { cached, rgba } from './sprites.js';
-import { PAL } from './wander-kit.js';
+import { cached, rad } from './sprites.js';
+import { pencil } from './wander-kit.js';
 import { OWN_SHOTS } from '../core/kinds.js';
 
 export const [BOLT_W, BOLT_H] = [36, 52]; // px, a shot's sprite
@@ -14,13 +14,10 @@ const CORE = '#fffaf0'; // warm white
 
 export const boltSprite = () => cached('wanderBolt', BOLT_W, BOLT_H, (g) => {
   const mid = BOLT_W / 2;
-  const halo = g.createRadialGradient(mid, HEAD, 0, mid, HEAD, HEAD);
-  halo.addColorStop(0, `rgba(${HALO},${HALO_A})`);
-  halo.addColorStop(1, `rgba(${HALO},0)`);
-  g.fillStyle = halo;
+  g.fillStyle = rad(g, mid, HEAD, 0, HEAD, [[0, `rgba(${HALO},${HALO_A})`], [1, `rgba(${HALO},0)`]]);
   g.fillRect(0, 0, BOLT_W, HEAD * 2);
   const [w, len] = BAR;
-  g.fillStyle = rgba(PAL.pencil, 0.7); // the pencil edge
+  g.fillStyle = pencil(0.7); // the pencil edge
   g.fillRect(mid - w / 2 - 1.2, HEAD - 1.2, w + 2.4, len + 2.4);
   g.fillStyle = CORE;
   g.fillRect(mid - w / 2, HEAD, w, len);

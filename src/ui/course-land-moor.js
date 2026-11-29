@@ -3,23 +3,23 @@
 // clock or dice: each patch lies whole inside its strip, rolled from the strip's own dice, in the band and before the land's end. There is no river
 // or path: the pencil line past the land's end runs down the middle (MOOR_LINE_X). A patch is a rough ellipse of heather, a few gorse dots on
 // some, and the scenery (course-land-moor-scenery.js) lies between them; the sketch has the pencil outline and a few tufts, the colour bake the heather purple and the gorse yellow a seed lets through.
-import { W, rgba } from './sprites.js';
+import { W } from './sprites.js';
 import { MID_X } from '../core/kinds.js';
-import { PAL } from './wander-kit.js';
+import { PAL, pencil } from './wander-kit.js';
 import { STRIP_SPAN } from './course-land-valley.js';
 import { scatterPieces } from './course-land-kit.js';
 import { paintMoorScenery } from './course-land-moor-scenery.js';
 import { TAU } from '../core/math.js';
 
 export const MOOR_TRIES = 18; // patches tried on a strip: the ones in the band and before the end stay
-export const MOOR_MARGIN = 70; // px a patch keeps from its strip's edges
+const MOOR_MARGIN = 70; // px a patch keeps from its strip's edges
 export const PATCH = { rx: 40, rxVar: 50, ry: 20, ryVar: 22, gap: 12 }; // a patch's half width and half height, and the least it keeps from the band's edge
-export const GORSE_SHARE = 0.35; // the share of patches that carry gorse
-export const GORSE_DOTS = 6; // dots of gorse on such a patch
-export const GORSE_R = 5; // px
+const GORSE_SHARE = 0.35; // the share of patches that carry gorse
+const GORSE_DOTS = 6; // dots of gorse on such a patch
+const GORSE_R = 5; // px
 export const TUFTS = 5; // pencil tufts on a patch of the sketch
 export const TUFT_LEN = 9; // px
-export const PATCH_INK = { line: 0.5, width: 1.3 }; // the sketch's outline: alpha and px
+const PATCH_INK = { line: 0.5, width: 1.3 }; // the sketch's outline: alpha and px
 export const MOOR_LINE_X = () => MID_X; // where the runout's pencil line runs
 
 const patchOf = (r) => ({ x: r() * W, y: MOOR_MARGIN + r() * (STRIP_SPAN - 2 * MOOR_MARGIN), rx: PATCH.rx + r() * PATCH.rxVar, ry: PATCH.ry + r() * PATCH.ryVar, gorse: r() < GORSE_SHARE, dots: Array.from({ length: 2 * GORSE_DOTS }, r) });
@@ -41,7 +41,7 @@ function patch(g, p, painted) {
     }
     return;
   }
-  g.strokeStyle = rgba(PAL.pencil, PATCH_INK.line);
+  g.strokeStyle = pencil(PATCH_INK.line);
   g.lineWidth = PATCH_INK.width;
   g.stroke();
   g.beginPath();

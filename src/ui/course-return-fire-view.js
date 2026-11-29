@@ -9,9 +9,9 @@ import { orbitAngle } from './course-return-view.js';
 import { bird, FIREBIRD, FIRE_SCALE, FIRE_FLAP } from './course-fire-view.js';
 
 export const RETURN_FIRE_Y = 250; // screen y of the circle's middle: above the glider's lane, over the dragons' circle
-export const RETURN_FIRE_RX = 560; // px, the circle's half-width
+const RETURN_FIRE_RX = 560; // px, the circle's half-width
 export const RETURN_FIRE_RY = 110; // px, its half-height
-export const RETURN_FIRE_SPEED = 300; // px/s the birds fly round at
+const RETURN_FIRE_SPEED = 300; // px/s the birds fly round at
 export const RETURN_FIRE_MAX = 8; // birds drawn at most, however many were kindled
 
 // Bird k of n at time t: where it is and which way it heads (along the ellipse).

@@ -8,26 +8,26 @@
 import { PAL } from './wander-kit.js';
 import { landEnd } from './course-land-end.js';
 import { STRIP_SPAN } from './course-land-valley.js';
-import { SKETCH_INK, ink, scatterPieces, pieceOf, paintPieces } from './course-land-kit.js';
+import { SKETCH_INK, ink, scatterPieces, pieceOf, paintPieces, keepOff } from './course-land-kit.js';
 import { pathAt, scatterWood } from './course-land-wood.js';
 
-export const WOOD_TRIES = 200; // pieces tried on a strip: the ones in the band, off the path, clear of the crowns and before the end stay
-export const WOOD_SCENERY_MARGIN = 40; // px one keeps from its strip's edges
-export const KIND_SHARES = [['copse', 0.2], ['log', 0.4], ['fern', 0.65], ['toadstool', 0.8]]; // cumulative shares of the tries; the rest are side paths
-export const COPSE = { r: 11, bumps: 3, spread: 9 }; // px: a small canopy's radius, how many overlap, how far apart they sit
-export const LOG = { len: 15, r: 4 }; // px: half the length of a fallen log and its half thickness
-export const FERN = { fronds: 5, len: 12, fan: 1.1 }; // fronds from a base point, their length in px and the half fan in radians
-export const TOAD = { cap: 5, stem: 5, gap: 9 }; // px: a toadstool's cap radius, its stem's height and the gap between the pair
-export const SIDEPATH = { len: 70, sway: 7, step: 7, wave: 12, wide: 5 }; // px: a faint side path's length along the course, its wander, its point step, its wave length and its width in colour
-export const WOOD_GAP = 12; // px a piece keeps from the band's edge, the path and a crown
-export const WOOD_REACH = Math.max(COPSE.r + COPSE.spread, LOG.len, FERN.len, 2 * TOAD.gap, SIDEPATH.len / 2); // the widest a piece reaches from its centre, under GROUND_R
+const WOOD_TRIES = 200; // pieces tried on a strip: the ones in the band, off the path, clear of the crowns and before the end stay
+const WOOD_SCENERY_MARGIN = 40; // px one keeps from its strip's edges
+const KIND_SHARES = [['copse', 0.2], ['log', 0.4], ['fern', 0.65], ['toadstool', 0.8]]; // cumulative shares of the tries; the rest are side paths
+const COPSE = { r: 11, bumps: 3, spread: 9 }; // px: a small canopy's radius, how many overlap, how far apart they sit
+const LOG = { len: 15, r: 4 }; // px: half the length of a fallen log and its half thickness
+const FERN = { fronds: 5, len: 12, fan: 1.1 }; // fronds from a base point, their length in px and the half fan in radians
+const TOAD = { cap: 5, stem: 5, gap: 9 }; // px: a toadstool's cap radius, its stem's height and the gap between the pair
+const SIDEPATH = { len: 70, sway: 7, step: 7, wave: 12, wide: 5 }; // px: a faint side path's length along the course, its wander, its point step, its wave length and its width in colour
+const WOOD_GAP = 12; // px a piece keeps from the band's edge, the path and a crown
 const REACH = { copse: COPSE.r + COPSE.spread, log: LOG.len, fern: FERN.len, toadstool: 2 * TOAD.gap, sidepath: SIDEPATH.len / 2 };
+export const WOOD_REACH = Math.max(...Object.values(REACH)); // the widest a piece reaches from its centre, under GROUND_R
 const CROWN_SCALE = 1.3; // a crown's scalloped ring reaches this far past its radius
 
 export function scatterWoodScenery(seed, k, course) {
   const end = landEnd(course);
   const { crowns } = scatterWood(seed, k, course);
-  const fit = ({ x, y, kind }) => !crowns.some((t) => Math.hypot(t.x - x, t.y - y) < t.s * CROWN_SCALE + REACH[kind]) && [REACH[kind], REACH[kind], WOOD_GAP];
+  const fit = keepOff(REACH, WOOD_GAP, ({ x, y }, reach) => crowns.some((t) => Math.hypot(t.x - x, t.y - y) < t.s * CROWN_SCALE + reach));
   return { pieces: scatterPieces({ seed: seed + 13, k, course, end, tries: WOOD_TRIES, make: pieceOf(WOOD_SCENERY_MARGIN, KIND_SHARES, 'sidepath'), fit, centre: pathAt }) };
 }
 const bumpAt = (p, j) => ({ x: p.x + (j - (COPSE.bumps - 1) / 2) * COPSE.spread, y: p.y + (((j + Math.floor(p.turn * 7)) % 2) ? COPSE.r / 3 : 0) });

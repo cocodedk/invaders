@@ -8,17 +8,17 @@
 import { H, glow, addGlow } from './sprites.js';
 import { RESPAWN_Y } from '../core/course-check.js';
 import { PAL } from './wander-kit.js';
-import { thornSprite, thicketGateSprite } from './course-sprites-wood.js';
+import { thornSprite } from './course-sprites-wood.js';
 import { shardSprite } from './course-sprites-flats.js';
-import { LAND_WOOD, LAND_HARBOUR, LAND_KILNS } from '../core/levels-8-kit.js';
+import { landOf } from './course-lands.js';
 import { CRANE_L } from '../core/course-crane.js';
-import { belfrySprite, drawCrane } from './course-sprites-harbour.js';
+import { drawCrane } from './course-sprites-harbour.js';
 import { drawAsh } from './course-fire-view.js';
 import { plumeOf } from '../core/course-stack.js';
-import { drawStack, kilnMouthSprite } from './course-sprites-kilns.js';
+import { drawStack } from './course-sprites-kilns.js';
 import {
   OBJECT_SCALE, PILLAR_PAD, LANTERN, LANTERN_SCALE, PUPIL,
-  stoneSprite, turretSprite, gateSprite, crateSprite, pillarSprite, lanternSprite, pupilSprite,
+  stoneSprite, turretSprite, crateSprite, pillarSprite, lanternSprite, pupilSprite,
 } from './course-sprites.js';
 
 export const OFFSCREEN = 80; // px beyond the screen an object is still drawn (its half height counts too; a lit lantern by its glow)
@@ -55,35 +55,35 @@ function lantern(ctx, lit, t) { // callers have saved the context and moved to t
   addGlow(ctx, glow(PAL.lamp), 0, GLOW.y * LANTERN_SCALE, r, GLOW.alpha);
 }
 
+// Each kind's drawing: draw(ctx, g, frame) with the context at the object's centre and frame { t, holdId, land (course-lands.js), course, speed } made once a frame.
 const DRAW = {
   stone: (ctx) => blit(ctx, stoneSprite()),
-  turret: (ctx, g, t) => { blit(ctx, turretSprite()); pupil(ctx, t); },
+  turret: (ctx, g, { t }) => { blit(ctx, turretSprite()); pupil(ctx, t); },
   crate: (ctx) => blit(ctx, crateSprite()),
   pillar: (ctx, { w, h }) => ctx.drawImage(pillarSprite(w, h), -PILLAR_PAD - w / 2, -PILLAR_PAD - h / 2),
   thorn: (ctx, { w, h }) => ctx.drawImage(thornSprite(w, h), -PILLAR_PAD - w / 2, -PILLAR_PAD - h / 2), // a bramble box of its w x h, laid like a pillar
-  gate: (ctx, g, t, holdId, land) => { // awake while the hold stands; the Thicket's are bramble, the harbour's belfries (view only: the core never reads the land)
+  gate: (ctx, g, { t, holdId, land }) => { // awake while the hold stands; the land says its sprite (the Thicket's are bramble, the harbour's belfries) and whether the eye opens
     const awake = g.holdId === holdId;
-    if (land === LAND_HARBOUR) return blit(ctx, belfrySprite(awake));
-    if (land === LAND_KILNS) return blit(ctx, kilnMouthSprite(awake)); // the Great Kiln's mouths
-    blit(ctx, (land === LAND_WOOD ? thicketGateSprite : gateSprite)(awake));
-    if (awake) pupil(ctx, t);
+    blit(ctx, land.gate.sprite(awake));
+    if (awake && land.gate.eye) pupil(ctx, t);
   },
-  crane: (ctx, g, t, holdId, land, course) => drawCrane(ctx, g, course, t), // Leg 5's bell crane: the arm turned to where armOf puts it
-  ash: (ctx, g, t) => drawAsh(ctx, g, t), // Leg 6's heap of a phoenix, round, stirring and then unfolding a bird
-  stack: (ctx, g, t, holdId, land, course, speed) => drawStack(ctx, g, plumeOf(course, g, speed)), // Leg 6's kiln stack: its mouth glowing, its plume's reach dotted
+  crane: (ctx, g, { t, course }) => drawCrane(ctx, g, course, t), // Leg 5's bell crane: the arm turned to where armOf puts it
+  ash: (ctx, g, { t }) => drawAsh(ctx, g, t), // Leg 6's heap of a phoenix, round, stirring and then unfolding a bird
+  stack: (ctx, g, { course, speed }) => drawStack(ctx, g, plumeOf(course, g, speed)), // Leg 6's kiln stack: its mouth glowing, its plume's reach dotted
   shard: (ctx) => blit(ctx, shardSprite()), // Leg 3's mirror shard, round like a stone
-  checkpoint: (ctx, g, t) => lantern(ctx, g.reached, t),
+  checkpoint: (ctx, g, { t }) => lantern(ctx, g.reached, t),
 };
 
 export function drawObjects(ctx, world, t) {
   const { course } = world;
-  const holdId = course.held?.holdId;
+  let frame; // made on the first thing drawn
   for (const g of course.ground) {
     const draw = DRAW[g.kind];
     if (!draw || !inSight(g.y, g.kind === 'crane' ? CRANE_L : (g.h ?? 0) / 2, g.kind === 'checkpoint' && g.reached)) continue;
+    frame ??= { t, holdId: course.held?.holdId, land: landOf(world.level.course.land), course, speed: world.level.course.speed };
     ctx.save();
     ctx.translate(g.x, g.y);
-    draw(ctx, g, t, holdId, world.level.course.land, course, world.level.course.speed);
+    draw(ctx, g, frame);
     ctx.restore();
   }
   const spot = lanternSpot(course);

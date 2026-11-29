@@ -12,15 +12,15 @@ import { STRIP_SPAN } from './course-land-valley.js';
 import { SKETCH_INK, ink, scatterPieces } from './course-land-kit.js';
 import { TAU } from '../core/math.js';
 
-export const FLATS_TRIES = 40; // pieces tried on a strip: the ones in the band and before the end stay
-export const FLATS_MARGIN = 40; // px one keeps from its strip's edges
-export const CRACK_SHARE = 0.5; // the share of tries that are a crack network, POOL_SHARE a pool; the rest are cones
-export const POOL_SHARE = 0.25;
-export const CRACK_R = 34; // px: a crack network's reach from its centre
-export const CRACK_ARMS = 4; // arms from its centre, each of CRACK_STEPS steps
-export const CRACK_STEPS = 3;
+const FLATS_TRIES = 40; // pieces tried on a strip: the ones in the band and before the end stay
+const FLATS_MARGIN = 40; // px one keeps from its strip's edges
+const CRACK_SHARE = 0.5; // the share of tries that are a crack network, POOL_SHARE a pool; the rest are cones
+const POOL_SHARE = 0.25;
+const CRACK_R = 34; // px: a crack network's reach from its centre
+const CRACK_ARMS = 4; // arms from its centre, each of CRACK_STEPS steps
+const CRACK_STEPS = 3;
 export const POOL_RX = { min: 16, max: 30 }; // px: a pool's half width; it is flat, its height THIN of it
-export const THIN = 0.35;
+const THIN = 0.35;
 export const CONE_R = 14; // px: a cone's half width, and its height
 export const GAP = 12; // px a piece keeps from the band's edge
 

@@ -8,29 +8,25 @@
 import { PAL } from './wander-kit.js';
 import { landEnd } from './course-land-end.js';
 import { STRIP_SPAN } from './course-land-valley.js';
-import { ink, scatterPieces, pieceOf, paintPieces } from './course-land-kit.js';
+import { ink, scatterPieces, pieceOf, paintPieces, keepOff } from './course-land-kit.js';
 import { scatterDowns, HEAP_R } from './course-land-kilns.js';
 
-export const KILNS_TRIES = 90; // pieces tried on a strip: the ones in the band, clear of the downs' marks and before the end stay
-export const KILNS_SCENERY_MARGIN = 40; // px one keeps from its strip's edges
-export const KILNS_SHARES = [['meadow', 0.2], ['rick', 0.45], ['hedge', 0.7], ['kiln', 0.8]]; // cumulative shares of the tries; the rest are streams
-export const MEADOW = { half: 30, deep: 16, stripes: 5, wide: 7 }; // px: half a meadow's width, half its depth, stripes across it, a stripe's width in colour
-export const RICK = { r: 12, base: 16, wide: 2.5 }; // px: a hayrick's dome radius, half its base, its line's width in colour
-export const HEDGE = { half: 26, bumps: 5, r: 5, wide: 3 }; // px: half a hedge's length, scallops along it, a scallop's radius, its width in colour
-export const KILN = { base: 9, top: 5, high: 18, wide: 2.5 }; // px: half a kiln's foot, half its mouth, its height, its width in colour
+const KILNS_TRIES = 90; // pieces tried on a strip: the ones in the band, clear of the downs' marks and before the end stay
+const KILNS_SCENERY_MARGIN = 40; // px one keeps from its strip's edges
+const KILNS_SHARES = [['meadow', 0.2], ['rick', 0.45], ['hedge', 0.7], ['kiln', 0.8]]; // cumulative shares of the tries; the rest are streams
+const MEADOW = { half: 30, deep: 16, stripes: 5, wide: 7 }; // px: half a meadow's width, half its depth, stripes across it, a stripe's width in colour
+const RICK = { r: 12, base: 16, wide: 2.5 }; // px: a hayrick's dome radius, half its base, its line's width in colour
+const HEDGE = { half: 26, bumps: 5, r: 5, wide: 3 }; // px: half a hedge's length, scallops along it, a scallop's radius, its width in colour
+const KILN = { base: 9, top: 5, high: 18, wide: 2.5 }; // px: half a kiln's foot, half its mouth, its height, its width in colour
 export const STREAM = { half: 30, wave: 10, rise: 4, stars: 3, star: 3, wide: 4 }; // px: half a stream's length, a wave's length, its height, stars beside it, a star's arm, the stream's width in colour
-export const KILNS_GAP = 12; // px a piece keeps from the band's edge
-export const KILNS_REACH = Math.max(MEADOW.half, RICK.base, HEDGE.half, KILN.high, STREAM.half); // the widest a piece reaches from its centre, under GROUND_R
+const KILNS_GAP = 12; // px a piece keeps from the band's edge
 const REACH = { meadow: MEADOW.half, rick: RICK.base, hedge: HEDGE.half, kiln: KILN.high, stream: STREAM.half };
+export const KILNS_REACH = Math.max(...Object.values(REACH)); // the widest a piece reaches from its centre, under GROUND_R
 
 export function scatterKilnsScenery(seed, k, course) {
   const end = landEnd(course);
   const marks = scatterDowns(seed, k, course, end);
-  const fit = ({ x, y, kind }) => {
-    const reach = REACH[kind];
-    const onMark = marks.some((p) => Math.abs(x - p.x) < reach + HEAP_R && Math.abs(y - p.y) < reach + HEAP_R);
-    return !onMark && [reach, reach, KILNS_GAP];
-  };
+  const fit = keepOff(REACH, KILNS_GAP, ({ x, y }, reach) => marks.some((p) => Math.abs(x - p.x) < reach + HEAP_R && Math.abs(y - p.y) < reach + HEAP_R));
   return { pieces: scatterPieces({ seed: seed + 17, k, course, end, tries: KILNS_TRIES, make: pieceOf(KILNS_SCENERY_MARGIN, KILNS_SHARES, 'stream'), fit }) };
 }
 

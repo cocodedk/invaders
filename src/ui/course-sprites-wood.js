@@ -1,25 +1,24 @@
 // The things of Leg 2's wood (world 22) that stand on the ground, drawn plain like the rest: a piece of a thorn hedge is a grey bramble box,
 // exactly its w x h (the box that rams, as a pillar's is), a tangle of two stems and a row of small dark thorns pointing in from its top and
 // bottom edges. Baked once per size (cached), in a sprite that holds its outline and its shadow as a pillar's does (course-sprites.js).
-import { cached } from './sprites.js';
 import { PAL, SHADOW } from './wander-kit.js';
-import { PILLAR_PAD, SHADOW_DX, SHADOW_DY, OBJECT_SCALE, round, openEye, shutEye } from './course-sprites.js';
+import { SHADOW_DX, SHADOW_DY, OBJECT_SCALE, boxSprite, round, openEye, shutEye } from './course-sprites.js';
 import { GROUND_R } from '../core/course-ground.js';
 import { TAU } from '../core/math.js';
 
-export const THORN_STEP = 18; // px between one thorn and the next along an edge
+const THORN_STEP = 18; // px between one thorn and the next along an edge
 export const THORN_LEN = 9; // px a thorn points in from its edge
-export const THORN_BASE = 5; // px: half the width of a thorn at its edge
-export const STEM_SWAY = 0.18; // of the box's height: how far a stem swings from the middle, up and down
-export const STEM_WIDTH = 3; // px: a stem's, and a gate ring's stem's, stroke
-export const BOX_OUTLINE = 2; // px: a bramble box's outline
-export const GATE_SHADOW_FLAT = 0.6; // a gate's ground shadow: its height as a share of its width
+const THORN_BASE = 5; // px: half the width of a thorn at its edge
+const STEM_SWAY = 0.18; // of the box's height: how far a stem swings from the middle, up and down
+const STEM_WIDTH = 3; // px: a stem's, and a gate ring's stem's, stroke
+const BOX_OUTLINE = 2; // px: a bramble box's outline
+const GATE_SHADOW_FLAT = 0.6; // a gate's ground shadow: its height as a share of its width
 export const THICKET_THORNS = 14; // thorns round a bramble gate's ring, pointing out
-export const THICKET_THORN_LEN = 12; // px a gate's thorn points out from its ring: its tip is at GROUND_R
+const THICKET_THORN_LEN = 12; // px a gate's thorn points out from its ring: its tip is at GROUND_R
 export const THICKET_OUTER = GROUND_R - THICKET_THORN_LEN; // the ring's outside
-export const THICKET_RING = 10; // px of bramble in a gate's ring, thinner than a stone ring so the dark clearing shows round the eye
-export const THICKET_PATCH = { rx: 12, ry: 8 }; // the pale patch under a sleeping gate's lid, in the eye's own (scaled) units
-export const THICKET_CENTRE = '#33302a'; // the dark clearing in the middle of a gate
+const THICKET_RING = 10; // px of bramble in a gate's ring, thinner than a stone ring so the dark clearing shows round the eye
+const THICKET_PATCH = { rx: 12, ry: 8 }; // the pale patch under a sleeping gate's lid, in the eye's own (scaled) units
+const THICKET_CENTRE = '#33302a'; // the dark clearing in the middle of a gate
 
 function stems(g, w, h) { // two stems crossing the box, one swaying each way
   g.strokeStyle = PAL.stoneDark;
@@ -54,13 +53,8 @@ function thorns(g, w, h) { // small dark triangles pointing in from the top edge
   g.fill();
 }
 
-// A thorn piece w x h: its box is exactly that, centred at (PILLAR_PAD + w / 2, PILLAR_PAD + h / 2) in a sprite the size of a pillar's.
-export const thornSprite = (w, h) => cached(`wanderThorn${w}x${h}`, w + 2 * PILLAR_PAD + SHADOW_DX, h + 2 * PILLAR_PAD + SHADOW_DY, (g) => {
-  g.translate(PILLAR_PAD + w / 2, PILLAR_PAD + h / 2);
-  g.fillStyle = SHADOW;
-  g.fillRect(-w / 2 + SHADOW_DX, -h / 2 + SHADOW_DY, w, h);
-  g.fillStyle = PAL.kiteShade;
-  g.fillRect(-w / 2, -h / 2, w, h);
+// A thorn piece w x h: a box the size of a pillar's (boxSprite), with its stems, thorns and outline.
+export const thornSprite = (w, h) => boxSprite(`wanderThorn${w}x${h}`, w, h, PAL.kiteShade, (g) => {
   stems(g, w, h);
   thorns(g, w, h);
   g.strokeStyle = PAL.stoneDark;

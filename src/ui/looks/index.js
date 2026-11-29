@@ -15,7 +15,6 @@
 //             a smog and a clean twin of the sky and every layer and crossfades them
 //   dark      how dark the darkness twist makes the world (screen-view.js; default 0.66)
 //   star      'steel' (default) | 'ice': what the shuriken twist's throwing star is made of (bullet-sprites.js)
-//   ground    true: a course world's (world 22, course-view.js): the view draws the course ground in place of the sky and layers
 //   tint      { shade, glow }: the frame's wash in bullet time and the slow power, default Code Rain's green (screen-view.js)
 import w1 from './w1.js';
 import w2 from './w2.js';

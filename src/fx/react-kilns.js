@@ -6,21 +6,21 @@
 //   emberOut     the coal goes out (core 'emberOut' { x, y }): a puff of pale steam that rises
 import { addParticle } from './particles.js';
 import { count } from './emit.js';
-import { GOLDS } from './react-road.js';
+import { GOLDS, puffs, scraps } from './react-road.js';
 import { between, pick } from '../core/rng.js';
 import { TAU } from '../core/math.js';
 
 export const KILN_ROSES = ['#e8707c', '#d8492b']; // kiln rose and ember red (ui/course-fire-view.js KILN_ROSE; react-kilns.test.js keeps the first alike)
 export const ASH_GREYS = ['#d9d3c4', '#b9b3a6', '#8d877b', '#5f5a55']; // the phoenix's grey paper and its cinders
-export const STEAM_COLOURS = ['#efe9dc', '#d9d3c4'];
+const STEAM_COLOURS = ['#efe9dc', '#d9d3c4'];
 export const KINDLE = { sparks: 22, puffs: 6, spread: 40, speed: 380, size: [2, 5], life: [0.5, 1], gravity: 160, drag: 1.6, puffSize: 20, puffGrow: 36, puffRise: 70 }; // the eruption: sparks (px/s at most, radius px, life s), warm puffs
 export const FIREFLIES = { n: 14, life: [1.6, 2.6], size: [2, 4], speed: 120, rise: 90, lift: 60, drag: 0.8 }; // a freed bird's motes: how many, life (s), radius (px), scatter and rise (px/s), the upward pull (px/s^2)
 export const FOLD_ASH = { flakes: 16, speed: 240, size: [10, 18], life: [1, 1.8], gravity: 90, drag: 1.4 };
-export const KINDLE_PUFF_DRIFT = 40; // px/s: a warm puff drifts sideways this much at most, either way
-export const KINDLE_PUFF_LIFE = [0.9, 1.4]; // s a warm puff lives
-export const SPARK_SPEED_MIN = 0.3; // x KINDLE.speed: the slowest spark
-export const PUFF_RISE_MIN = 0.5; // x the rise: the slowest puff or mote
-export const STEAM_DRIFT = 20; // px/s: a steam puff drifts sideways this much at most, either way
+const KINDLE_PUFF_DRIFT = 40; // px/s: a warm puff drifts sideways this much at most, either way
+const KINDLE_PUFF_LIFE = [0.9, 1.4]; // s a warm puff lives
+const SPARK_SPEED_MIN = 0.3; // x KINDLE.speed: the slowest spark
+const PUFF_RISE_MIN = 0.5; // x the rise: the slowest puff or mote
+const STEAM_DRIFT = 20; // px/s: a steam puff drifts sideways this much at most, either way
 export const STEAM = { puffs: 4, spread: 10, size: 12, grow: 22, rise: 70, life: [0.8, 1.3] };
 
 function kindle(fx, ev, rng) {
@@ -50,24 +50,8 @@ function kindle(fx, ev, rng) {
   }
 }
 
-function phoenixFold(fx, ev, rng) {
-  for (let i = 0, m = count(fx, FOLD_ASH.flakes); i < m; i++) {
-    const a = rng() * TAU;
-    const v = between(rng, FOLD_ASH.speed * 0.3, FOLD_ASH.speed);
-    addParticle(fx, {
-      x: ev.x, y: ev.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - FOLD_ASH.speed * 0.3, life: between(rng, FOLD_ASH.life[0], FOLD_ASH.life[1]),
-      size: between(rng, FOLD_ASH.size[0], FOLD_ASH.size[1]), grow: 0, color: pick(rng, ASH_GREYS), kind: 'page', gravity: FOLD_ASH.gravity, drag: FOLD_ASH.drag,
-    });
-  }
-}
+const phoenixFold = (fx, ev, rng) => scraps(fx, rng, ev.x, ev.y, FOLD_ASH.flakes, ASH_GREYS, FOLD_ASH);
 
-function emberOut(fx, ev, rng) {
-  for (let i = 0, m = count(fx, STEAM.puffs); i < m; i++) {
-    addParticle(fx, {
-      x: ev.x + between(rng, -STEAM.spread, STEAM.spread), y: ev.y + between(rng, -STEAM.spread, STEAM.spread), vx: between(rng, -STEAM_DRIFT, STEAM_DRIFT),
-      vy: -STEAM.rise * between(rng, PUFF_RISE_MIN, 1), life: between(rng, STEAM.life[0], STEAM.life[1]), size: STEAM.size, grow: STEAM.grow, color: pick(rng, STEAM_COLOURS), kind: 'smoke', drag: 1.2,
-    });
-  }
-}
+const emberOut = (fx, ev, rng) => puffs(fx, rng, ev.x, ev.y, STEAM.puffs, STEAM_COLOURS, { ...STEAM, drift: STEAM_DRIFT });
 
 export const KILNS = { kindle, phoenixFold, emberOut };

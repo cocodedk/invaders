@@ -44,7 +44,7 @@ export function smoke(fx, rng, x, y, k, spread, size) {
 }
 
 // k solid shards that tumble out and fall. `size` is the [smallest, biggest] radius a shard may have.
-export const DEBRIS_SIZE = [2, 5];
+const DEBRIS_SIZE = [2, 5];
 export function debris(fx, rng, x, y, k, colors, speed, size = DEBRIS_SIZE) {
   for (let i = 0, m = count(fx, k); i < m; i++) {
     const a = rng() * TAU;

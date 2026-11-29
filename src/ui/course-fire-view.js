@@ -18,25 +18,25 @@ import { PHOENIX_SIZE, CREST_STEPS, WING_STEPS, bodySprite, wingSprite, plumeSpr
 import { TAU, clamp } from '../core/math.js';
 
 export const ASH_SIZE = 96; // px, the cone's canvas edge
-export const ASH_TWITCH_PX = 3; // px a stirring heap shakes, at its fullest
-export const ASH_TWITCH_RATE = 31; // rad/s of the shake
-export const ASH_GLOW_R = 64; // px: the stirring ember's glow, at its fullest
+const ASH_TWITCH_PX = 3; // px a stirring heap shakes, at its fullest
+const ASH_TWITCH_RATE = 31; // rad/s of the shake
+const ASH_GLOW_R = 64; // px: the stirring ember's glow, at its fullest
 export const ASH_GLOW_ALPHA = 0.55;
-export const ASH_SMOULDER_ALPHA = 0.18; // the glow of a heap waiting on the floor, before it stirs
+const ASH_SMOULDER_ALPHA = 0.18; // the glow of a heap waiting on the floor, before it stirs
 export const RISE_SECS = 0.7; // s before the heap rises that the bird starts to unfold
-export const RISE_PX = 110; // px the unfolding bird climbs above the heap
-export const RISE_SCALE = 0.6; // the unfolding bird's size at its fullest, of a phoenix's
-export const COAL_R = 15; // px: the coal's body
-export const COAL_FLICKER = 0.25; // how much the coal swells and shrinks, of its radius
-export const COAL_RATE = 21; // rad/s of the flicker
-export const COAL_GLOW_R = 46; // px
+const RISE_PX = 110; // px the unfolding bird climbs above the heap
+const RISE_SCALE = 0.6; // the unfolding bird's size at its fullest, of a phoenix's
+const COAL_R = 15; // px: the coal's body
+const COAL_FLICKER = 0.25; // how much the coal swells and shrinks, of its radius
+const COAL_RATE = 21; // rad/s of the flicker
+const COAL_GLOW_R = 46; // px
 export const EMBER_RED = '#e0361f';
 export const KILN_ROSE = PAL.kilnRose;
 export const FIRE_SCALE = 0.7; // the firebird's size, of a phoenix's
 export const FIRE_FLAP = 2.4; // strokes a second
 export const RING_STEP = 3; // a flame on every this-many places of the trail
 export const RING_R = [14, 34]; // px: a flame's radius at the old end of the trail and at the new
-export const RING_ALPHA = [0.25, 0.9]; // and its alpha
+const RING_ALPHA = [0.25, 0.9]; // and its alpha
 export const TINT_ALPHA = 0.7; // how strongly the gold and the rose cover the paper
 const UP = -Math.PI / 2; // a sprite faces +x: turned this it faces up the screen
 

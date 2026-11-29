@@ -8,29 +8,25 @@
 import { PAL } from './wander-kit.js';
 import { landEnd } from './course-land-end.js';
 import { STRIP_SPAN } from './course-land-valley.js';
-import { ink, scatterPieces, pieceOf, paintPieces } from './course-land-kit.js';
+import { ink, scatterPieces, pieceOf, paintPieces, keepOff } from './course-land-kit.js';
 import { scatterWater, BUOY_R } from './course-land-harbour.js';
 
-export const HARBOUR_TRIES = 90; // pieces tried on a strip: the ones in the band, clear of the water's marks and before the end stay
-export const HARBOUR_SCENERY_MARGIN = 40; // px one keeps from its strip's edges
-export const HARBOUR_SHARES = [['quay', 0.2], ['boat', 0.4], ['pier', 0.6], ['coil', 0.75]]; // cumulative shares of the tries; the rest are water lines
+const HARBOUR_TRIES = 90; // pieces tried on a strip: the ones in the band, clear of the water's marks and before the end stay
+const HARBOUR_SCENERY_MARGIN = 40; // px one keeps from its strip's edges
+const HARBOUR_SHARES = [['quay', 0.2], ['boat', 0.4], ['pier', 0.6], ['coil', 0.75]]; // cumulative shares of the tries; the rest are water lines
 export const QUAY = { len: 28, bollards: 3, bollard: 3, wide: 5 }; // px: half the length of a quay, bollards along it, a bollard's radius, its width in colour
 export const BOAT = { half: 14, deep: 9, mast: 12 }; // px: half a hull's length, how deep it sags, a mast's height
 export const PIER = { len: 30, gap: 8, posts: 5, tick: 3, wide: 9 }; // px: half the length of a pier along the course, the room between its rails, posts along each, a post's tick, its width in colour
 export const COIL = { r: [3, 6, 9], wide: 2 }; // px: the radii of a rope coil's turns, and the rope's width in colour
-export const WLINE = { half: 22, lines: 3, step: 6, wave: 8, rise: 3, wide: 1.4 }; // px: half a line's length, how many, px between them, a wave's length, its height, the colour's width
-export const HARBOUR_GAP = 12; // px a piece keeps from the band's edge
-export const HARBOUR_REACH = Math.max(QUAY.len, BOAT.half, PIER.len, COIL.r[2], WLINE.half); // the widest a piece reaches from its centre, under GROUND_R
+const WLINE = { half: 22, lines: 3, step: 6, wave: 8, rise: 3, wide: 1.4 }; // px: half a line's length, how many, px between them, a wave's length, its height, the colour's width
+const HARBOUR_GAP = 12; // px a piece keeps from the band's edge
 const REACH = { quay: QUAY.len, boat: BOAT.half, pier: PIER.len, coil: COIL.r[2], wline: WLINE.half };
+export const HARBOUR_REACH = Math.max(...Object.values(REACH)); // the widest a piece reaches from its centre, under GROUND_R
 
 export function scatterHarbourScenery(seed, k, course) {
   const end = landEnd(course);
   const water = scatterWater(seed, k, course, end);
-  const fit = ({ x, y, kind }) => {
-    const reach = REACH[kind];
-    const onWater = water.some((p) => Math.abs(x - p.x) < (p.buoy ? BUOY_R : p.rx) + reach && Math.abs(y - p.y) < reach + BUOY_R + 14);
-    return !onWater && [reach, reach, HARBOUR_GAP];
-  };
+  const fit = keepOff(REACH, HARBOUR_GAP, ({ x, y }, reach) => water.some((p) => Math.abs(x - p.x) < (p.buoy ? BUOY_R : p.rx) + reach && Math.abs(y - p.y) < reach + BUOY_R + 14));
   return { pieces: scatterPieces({ seed: seed + 15, k, course, end, tries: HARBOUR_TRIES, make: pieceOf(HARBOUR_SCENERY_MARGIN, HARBOUR_SHARES, 'wline'), fit }) };
 }
 

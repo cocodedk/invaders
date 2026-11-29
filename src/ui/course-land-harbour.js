@@ -2,27 +2,27 @@
 // (course-land-art.js calls it for a course whose land is LAND_HARBOUR; the water itself is the strip's fill). As the moor's, a function of `at` and of the seed,
 // never of a clock or dice: each buoy lies whole inside its strip, rolled from the strip's own dice, in the band and before the land's end. The sketch has the
 // pencil ripples and the buoy's outline; the colour bake the buoy's vermilion with a lamp gold band, and ripples a shade darker than the water.
-import { W, rgba } from './sprites.js';
-import { PAL } from './wander-kit.js';
+import { W } from './sprites.js';
+import { PAL, pencil } from './wander-kit.js';
 import { STRIP_SPAN } from './course-land-valley.js';
 import { scatterPieces } from './course-land-kit.js';
 import { paintHarbourScenery } from './course-land-harbour-scenery.js';
 import { TAU } from '../core/math.js';
 
-export const WATER_TRIES = 16; // buoys and ripples tried on a strip: the ones in the band and before the end stay
-export const WATER_MARGIN = 60; // px one keeps from its strip's edges
-export const BUOY_SHARE = 0.3; // the share of tries that are a buoy; the rest are ripples
+const WATER_TRIES = 16; // buoys and ripples tried on a strip: the ones in the band and before the end stay
+const WATER_MARGIN = 60; // px one keeps from its strip's edges
+const BUOY_SHARE = 0.3; // the share of tries that are a buoy; the rest are ripples
 export const BUOY_R = 11; // px
 export const BAND_H = 0.35; // a buoy's gold band: its height as a share of its radius
 export const RIPPLE = { rx: 34, rxVar: 30, gap: 14, arcs: 3, step: 7 }; // a ripple's half width, what it may add, the room it keeps from the band's edge, how many arcs, and px between them
-export const RIPPLE_INK = { line: 0.45, width: 1.3 }; // the sketch's pencil: alpha and px
+const RIPPLE_INK = { line: 0.45, width: 1.3 }; // the sketch's pencil: alpha and px
 
 const waterOf = (r) => ({ x: r() * W, y: WATER_MARGIN + r() * (STRIP_SPAN - 2 * WATER_MARGIN), buoy: r() < BUOY_SHARE, rx: RIPPLE.rx + r() * RIPPLE.rxVar });
 
 export const scatterWater = (seed, k, course, end) => scatterPieces({ seed: seed + 5, k, course, end, tries: WATER_TRIES, make: waterOf, fit: (p) => [p.buoy ? BUOY_R : p.rx, RIPPLE.step * RIPPLE.arcs, RIPPLE.gap] });
 
 function ripple(g, p, painted) {
-  g.strokeStyle = painted ? PAL.waterLine : rgba(PAL.pencil, RIPPLE_INK.line);
+  g.strokeStyle = painted ? PAL.waterLine : pencil(RIPPLE_INK.line);
   g.lineWidth = RIPPLE_INK.width;
   g.beginPath();
   for (let i = 0; i < RIPPLE.arcs; i++) {
@@ -37,7 +37,7 @@ function buoy(g, p, painted) {
   g.beginPath();
   g.arc(p.x, p.y, BUOY_R, 0, TAU);
   if (!painted) {
-    g.strokeStyle = rgba(PAL.pencil, RIPPLE_INK.line * 2);
+    g.strokeStyle = pencil(RIPPLE_INK.line * 2);
     g.lineWidth = RIPPLE_INK.width;
     g.stroke();
     return;

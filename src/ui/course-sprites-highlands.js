@@ -11,11 +11,11 @@ export const TRAIN_BODY = 'trainKite';
 export const TRAIN_HEAD = 'trainHead';
 export const TRAIN_ROLES = [TRAIN_BODY, TRAIN_HEAD];
 export const TRAIN_SIZE = 64; // px, a sprite canvas's edge
-export const TRAIN_BOX = { w: 14, h: 16, gap: 2 }; // px: the box's half width and half height, the gap between its two cells
-export const TRAIN_SHADOW = [6, 8]; // px: the shadow's offset, as the other kites'
-export const TRAIN_SWAY = 1.5; // px the top cell leans to one side on a beat and the other on the next
+const TRAIN_BOX = { w: 14, h: 16, gap: 2 }; // px: the box's half width and half height, the gap between its two cells
+const TRAIN_SHADOW = [6, 8]; // px: the shadow's offset, as the other kites'
+const TRAIN_SWAY = 1.5; // px the top cell leans to one side on a beat and the other on the next
 export const TRAIN_REACH = Math.max(TRAIN_BOX.w + TRAIN_SHADOW[0], TRAIN_BOX.h + TRAIN_SHADOW[1]); // px: how far from the middle anything of it reaches
-export const TRAIN_STRING = { width: 2, alpha: 0.8 }; // the string's pencil
+const TRAIN_STRING = { width: 2, alpha: 0.8 }; // the string's pencil
 
 const cells = (dx = 0) => { // the two cells of the box, the upper one leaning dx
   const { w, h, gap } = TRAIN_BOX;

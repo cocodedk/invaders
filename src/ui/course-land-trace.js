@@ -8,13 +8,13 @@ import { PAL, pencil } from './wander-kit.js';
 import { STRIP_SPAN } from './course-land-valley.js';
 
 export const PENCIL = { body: 900, cone: 300, width: 110, tipGap: 40, tipLen: 90, tipTilt: 0.18, tipDrift: 26, lineLen: 200, lineWobble: 7, lineStep: 20, snapTeeth: 5 };
-export const SNAP_TOOTH = 9; // px a jagged tooth of the snap reaches along the axis
-export const TIP_MARK = { at: 0.7, half: 0.4 }; // the graphite tip's dark point: where it starts along the tip's length, and its half width as a share of the tip's
-export const OUTLINE_WIDTH = 2; // px: the pencil's outlines
-export const RIDGE_WIDTH = 1.2; // px: its ridges
-export const TIP_OUTLINE_WIDTH = 1.6; // px: the snapped point's outline
+const SNAP_TOOTH = 9; // px a jagged tooth of the snap reaches along the axis
+const TIP_MARK = { at: 0.7, half: 0.4 }; // the graphite tip's dark point: where it starts along the tip's length, and its half width as a share of the tip's
+const OUTLINE_WIDTH = 2; // px: the pencil's outlines
+const RIDGE_WIDTH = 1.2; // px: its ridges
+const TIP_OUTLINE_WIDTH = 1.6; // px: the snapped point's outline
 export const LINE_INK = { width: 3, wave: 31 }; // the graphite line: its px width, and the px of its length for one radian of its wobble
-export const TRACE_INK = { line: 0.65, fine: 0.35, fade: 0.8 }; // pencil alphas: outlines, ridges, and the graphite line's start (it fades along its length)
+const TRACE_INK = { line: 0.65, fine: 0.35, fade: 0.8 }; // pencil alphas: outlines, ridges, and the graphite line's start (it fades along its length)
 const HALF = (PENCIL.body + PENCIL.cone) / 2;
 const TAIL = HALF + PENCIL.tipGap + PENCIL.tipLen + PENCIL.lineLen; // the furthest the graphite line runs from the middle, along the axis
 const TIP_HALF = 0.1; // the cone's point, as a share of the half width, where it snaps

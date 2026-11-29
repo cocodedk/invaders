@@ -3,6 +3,7 @@
 //   outline(g, fill, width)           fill the path, then pencil it
 //   centred(size)(key, paint)         a cached size x size sprite painted about its middle
 //   makeKick(px, secs)(a, t)          how far a part is thrown back at time t: px at the moment its hp dropped, settling over secs (it remembers the hp it had when last seen)
+//   place(a, t, heading, sway, kick) -> { x, y }   where a part is drawn: slid across its way by the sway { px, rate, phase } (each part a little later than the one before), thrown back by kick(a, t)
 //   tinted(prefix, size, alpha)(key, base, colour)   the grey sprite `base` with the colour over it at alpha, baked once
 import { cached } from './sprites.js';
 import { PAL } from './wander-kit.js';
@@ -31,6 +32,13 @@ export const makeKick = (px, secs) => {
     return t >= m.at ? px * Math.exp(-(t - m.at) / secs) : 0;
   };
 };
+
+export function place(a, t, heading, sway, kick) {
+  const [dx, dy] = [Math.cos(heading), Math.sin(heading)];
+  const across = sway.px * Math.sin(t * sway.rate - a.i * sway.phase + a.group);
+  const back = kick(a, t);
+  return { x: a.x - dy * across - dx * back, y: a.y + dx * across - dy * back };
+}
 
 export const tinted = (prefix, size, alpha) => (key, base, colour) => cached(`${prefix}-${key}-${colour}`, size, size, (g) => {
   g.drawImage(base, 0, 0);

@@ -12,26 +12,24 @@
 import { TAU, clamp } from '../core/math.js';
 import { COIL_R, DRAGON_N, ELDER_N, BREATH_WIND, dragonPos, orbitPos, coilTimes } from '../core/course-dragon.js';
 import { PAL } from './wander-kit.js';
-import { makeKick } from './course-creature-kit.js';
+import { makeKick, place } from './course-creature-kit.js';
 import { DRAGON_SIZE, JAW_STEPS, partKind, headSprite, bodySprite } from './course-sprites-dragon.js';
 
 export const SWAY_PX = 5; // px: how far a part slides across its way
-export const SWAY_RATE = 2.2; // rad/s of the wave
-export const SWAY_PHASE = 0.7; // rad between one part's wave and the next's
+const SWAY = { px: SWAY_PX, rate: 2.2, phase: 0.7 }; // the wave: its px, its rad/s and the rad between one part's wave and the next's
 export const RECOIL_PX = 6; // px: a hit's kick, at its first moment
 export const RECOIL_SECS = 0.25; // s: its time constant
-export const HEAD_SPAN = 0.2; // s either side of now that the heading is taken over (it smooths the path's corners)
-export const LAG_SPAN = 0.1; // s either side of now that the turning rate is taken over
+const HEAD_SPAN = 0.2; // s either side of now that the heading is taken over (it smooths the path's corners)
+const LAG_SPAN = 0.1; // s either side of now that the turning rate is taken over
 export const LAG_GAIN = 0.4; // s: rad of lag per rad/s of turning
 export const LAG_MAX = 0.7; // rad: the most the whiskers and fins trail
 export const FLUTTER = 0.1; // rad: how much they flutter at rest
 export const FLUTTER_RATE = 5; // rad/s
 export const TAPER = 0.35; // how much smaller the tail's end is than the head's body
-export const FIN_LEN = 14; // px: a spine fin's length; FIN_BASE: half its base; FIN_ANGLE: rad from forward at which it points (back and out)
-export const FIN_BASE = 4;
-export const FIN_ANGLE = 2;
-export const WHISKERS = [{ at: 5, len: 44, sweep: 2.1 }, { at: 3, len: 32, sweep: 2.6 }]; // per side: where it leaves the snout (y), its length, its angle from forward
-export const WHISKER_NOSE = 36; // px: how far forward of the head's middle they leave
+const FIN_LEN = 14; // px: a spine fin's length; FIN_ANGLE: rad from forward at which it points (back and out)
+const FIN_ANGLE = 2;
+const WHISKERS = [{ at: 5, len: 44, sweep: 2.1 }, { at: 3, len: 32, sweep: 2.6 }]; // per side: where it leaves the snout (y), its length, its angle from forward
+const WHISKER_NOSE = 36; // px: how far forward of the head's middle they leave
 export const RIBBON = { width: 22, edge: 3, max: 110 }; // px: the joining paper's width, its pencil edge, the longest gap it joins
 export const CIRCLE = { alpha: 0.4, width: 2.5, dash: [14, 10] }; // the coil's pencil circle
 
@@ -49,11 +47,8 @@ export function dragonPose(a, t) {
   const heading = headingAt(a, a.t);
   const turn = wrap(headingAt(a, a.t + LAG_SPAN) - headingAt(a, a.t - LAG_SPAN)) / (2 * LAG_SPAN);
   const lag = clamp(-turn * LAG_GAIN, -LAG_MAX, LAG_MAX) || 0;
-  const [dx, dy] = [Math.cos(heading), Math.sin(heading)];
-  const sway = SWAY_PX * Math.sin(t * SWAY_RATE - a.i * SWAY_PHASE + a.group);
-  const back = kickOf(a, t);
   const jaw = a.i === 0 && a.cool !== undefined ? clamp(1 - a.cool / BREATH_WIND, 0, 1) : 0;
-  return { x: a.x - dy * sway - dx * back, y: a.y + dx * sway - dy * back, heading, lag, jaw };
+  return { ...place(a, t, heading, SWAY, kickOf), heading, lag, jaw };
 }
 
 export function whiskers(ctx, lag, flutter) { // two a side, from the snout, trailing back and out, curling with the lag

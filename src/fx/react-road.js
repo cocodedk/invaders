@@ -20,6 +20,7 @@ import { count, debris } from './emit.js';
 import { STORY } from './react-story.js';
 import { WORLD } from './react-world.js';
 import { between, pick } from '../core/rng.js';
+import { TAU } from '../core/math.js';
 import { WIDTH, HEIGHT } from '../core/kinds.js';
 import { LAND_WOOD, LAND_HIGHLANDS, LAND_HARBOUR } from '../core/levels-8-kit.js';
 
@@ -43,15 +44,28 @@ export const SPARKLE = { jitter: 6, speed: [60, 200], size: [2, 4], life: [0.5, 
 export const FREED_LIFE = 1.6; // s a freed kite flies, fading
 export const KITE = { size: 30, spread: 8, lift: 50, rise: 340, drift: 60, drag: 0.6 }; // the freed kite: half-height (px), scatter (px), how far above the cut it starts (clear of the pop-up and kill ring), rise (px/s at most; it rises at least half) and sideways drift (px/s at most), drag
 export const STRING = { chips: 9, size: [4, 5], life: 1.3 }; // its string: graphite flecks (debris) spaced from the cut to the kite, each moving a share of the kite's velocity so they stay a line; radius (px) and life (s)
+const PUFF_DRIFT = 30; // px/s: a puff slides sideways this much at most, either way, unless it says otherwise
 export const PUFF = { puffs: 4, spread: 12, size: 14, grow: 18 }; // a run burst's puff of colour
 export const FLOOD = { spots: 14, puffs: 5, chips: 3, spread: 240, size: [40, 70], grow: 90, life: [1.4, 2.4], chipSpeed: 420, chipSize: [4, 9] }; // a spot is a place, spread over the field, where puffs and chips come from
 
-// k soft puffs of `colors` over a radius of `spread` px around (x, y), each starting at `size` and swelling, rising at `rise` px/s (0 drifts).
-function puffs(fx, rng, x, y, k, colors, { spread, size, rise = 0, grow = size, life = [0.9, 1.5] }) {
+// k soft puffs of `colors` over a radius of `spread` px around (x, y), each starting at `size` and swelling, rising at `rise` px/s (0 drifts), sliding sideways by `drift` px/s at most.
+export function puffs(fx, rng, x, y, k, colors, { spread, size, rise = 0, grow = size, life = [0.9, 1.5], drift = PUFF_DRIFT }) {
   for (let i = 0, m = count(fx, k); i < m; i++) {
     addParticle(fx, {
-      x: x + between(rng, -spread, spread), y: y + between(rng, -spread, spread), vx: between(rng, -30, 30), vy: -rise * between(rng, 0.5, 1),
+      x: x + between(rng, -spread, spread), y: y + between(rng, -spread, spread), vx: between(rng, -drift, drift), vy: -rise * between(rng, 0.5, 1),
       life: between(rng, life[0], life[1]), size, grow, color: pick(rng, colors), kind: 'smoke', drag: 1.2,
+    });
+  }
+}
+
+// k flat scraps of `colors` (page particles: a fold's paper, its ash) thrown from (x, y) in every direction, up at most `speed` px/s, each living `life` s at a radius of `size` px.
+export function scraps(fx, rng, x, y, k, colors, { speed, size, life, gravity, drag }) {
+  for (let i = 0, m = count(fx, k); i < m; i++) {
+    const a = rng() * TAU;
+    const v = between(rng, speed * 0.3, speed);
+    addParticle(fx, {
+      x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - speed * 0.3, life: between(rng, life[0], life[1]),
+      size: between(rng, size[0], size[1]), grow: 0, color: pick(rng, colors), kind: 'page', gravity, drag,
     });
   }
 }

@@ -12,11 +12,11 @@ import { whiskers, fins, TAPER, RIBBON, FLUTTER, FLUTTER_RATE } from './course-d
 
 export const ALLY_COLOURS = [PAL.vermilion, PAL.gold]; // harbour vermilion, lamp gold: part i takes colour i % 2
 export const TINT_ALPHA = 0.62; // how strongly the colour covers the paper (the pencil still shows through)
-export const FLOOD_STEP = 0.15; // s between the front reaching one part and the next
+const FLOOD_STEP = 0.15; // s between the front reaching one part and the next
 export const FLOOD_FADE = 0.4; // s a part takes to turn from paper to colour
 export const FLOOD_SECS = (DRAGON_N - 1) * FLOOD_STEP; // s the front takes to run a young dragon's length
 export const REAR_SECS = 0.6; // s the head takes to settle after the call
-export const REAR_SCALE = 1.35; // how much larger the head is at the call
+const REAR_SCALE = 1.35; // how much larger the head is at the call
 
 export const floodOf = (i, t) => clamp((t - i * FLOOD_STEP) / FLOOD_FADE, 0, 1); // 0 paper, 1 colour
 export const tintOf = (i) => ALLY_COLOURS[i % ALLY_COLOURS.length];

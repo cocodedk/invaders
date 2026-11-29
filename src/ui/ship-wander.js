@@ -13,7 +13,7 @@ export const BODY_RY = 18; // the brass body's half height in the mockup, which 
 export const GLIDER_SCALE = SHIP_R / BODY_RY;
 export const RIBBON_FRAMES = 24; // phases of the wave a ribbon is baked in
 export const RIBBON_RATE = 3; // rad/s: how fast the wave runs down the ribbon (the mockup's)
-export const RIBBON_KNOTS = 24; // points of the ribbon's line
+const RIBBON_KNOTS = 24; // points of the ribbon's line
 // The art's reach in the mockup's px, which the sprites' canvases are cut to (so a different GLIDER_SCALE needs no other change): the glider's
 // shadow, the furthest thing from its centre, and the ribbon's strands, measured over every phase from where it starts under the glider's tail.
 const REACH = { x: 86, y: 44, left: 81, right: 12, down: 223, pad: 2 };

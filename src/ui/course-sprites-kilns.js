@@ -6,31 +6,31 @@
 //               plume is a hot gold flare, with the plume's dotted reach drawn as one cached ring
 //   the mouth   the Great Kiln's gate: a round brick dome with its mouth, glowing while the hold stands (awake), cold grey brick after
 // The mouth is a round object inside GROUND_R (course-sprites.js round). No path, no gradient and no shadow blur a frame.
-import { cached, glow, addGlow, hash, W, H, rgba } from './sprites.js';
+import { cached, glow, addGlow, hash, rad, W, H, rgba } from './sprites.js';
 import { TAU } from '../core/math.js';
 import { PLUME_R } from '../core/course-stack.js';
 import { GROUND_R } from '../core/course-ground.js';
 import { PAL, SHADOW } from './wander-kit.js';
-import { round, PILLAR_PAD, SHADOW_DX, SHADOW_DY } from './course-sprites.js';
+import { round, boxSprite, PILLAR_PAD, SHADOW_DX, SHADOW_DY } from './course-sprites.js';
 
 export const NIGHT_ALPHA = 0.56; // the indigo's strength at the screen's corners
 export const NIGHT_CENTRE = 0.42; // and in the middle: the whole land is washed, so it reads as night
 export const NIGHT_MIN_WASH = 0.35; // the least the wash may be anywhere, and the most (never gloomy), pinned by the test
 export const NIGHT_MAX_WASH = 0.65;
 export const NIGHT_MIN_CHROMA = 60; // blue over green by at least this much: a colour, not a grey
-export const NIGHT_CAST = 0.2; // the gold cast under the indigo
+const NIGHT_CAST = 0.2; // the gold cast under the indigo
 export const GLIDER_GLOW_R = 170; // px: the soft gold glow under the glider
-export const GLIDER_GLOW_ALPHA = 0.3;
+const GLIDER_GLOW_ALPHA = 0.3;
 export const FIREFLIES = 14; // motes on the screen
-export const FIREFLY_R = 16; // px: a mote's glow
-export const FIREFLY_RATE = 0.9; // rad/s: how fast one wanders on its circle
-export const FIREFLY_WANDER = 40; // px: how far
-export const FIREFLY_BLINK = 2.2; // rad/s of the blink
-export const FIREFLY_DRIFT = 0.25; // how much of the scroll a mote follows (it floats over the land)
-export const MOUTH_GLOW_R = 70; // px: a stack's mouth at its fullest warning
-export const FLARE_R = 140; // px: a lit plume's flare
-export const FLARE_ALPHA = 0.8;
-export const RING_DASH = [3, 12]; // px drawn, px gap: the dotted reach
+const FIREFLY_R = 16; // px: a mote's glow
+const FIREFLY_RATE = 0.9; // rad/s: how fast one wanders on its circle
+const FIREFLY_WANDER = 40; // px: how far
+const FIREFLY_BLINK = 2.2; // rad/s of the blink
+const FIREFLY_DRIFT = 0.25; // how much of the scroll a mote follows (it floats over the land)
+const MOUTH_GLOW_R = 70; // px: a stack's mouth at its fullest warning
+const FLARE_R = 140; // px: a lit plume's flare
+const FLARE_ALPHA = 0.8;
+const RING_DASH = [3, 12]; // px drawn, px gap: the dotted reach
 const MOUTH_H = 16; // px: the dark mouth on a stack's top
 const RING_PAD = 4;
 
@@ -38,20 +38,18 @@ export function paintNight(g) {
   const [cx, cy] = [W / 2, H / 2];
   g.fillStyle = rgba(PAL.lamp, NIGHT_CAST);
   g.fillRect(0, 0, W, H);
-  const grad = g.createRadialGradient(cx, cy, 0, cx, cy, Math.hypot(cx, cy));
-  grad.addColorStop(0, rgba(PAL.night, NIGHT_CENTRE));
-  grad.addColorStop(1, rgba(PAL.night, NIGHT_ALPHA));
-  g.fillStyle = grad;
+  g.fillStyle = rad(g, cx, cy, 0, Math.hypot(cx, cy), [[0, rgba(PAL.night, NIGHT_CENTRE)], [1, rgba(PAL.night, NIGHT_ALPHA)]]);
   g.fillRect(0, 0, W, H);
 }
 
 export const nightSprite = () => cached('kilnNight', W, H, paintNight);
 
 // The motes, as [x, y, alpha] from the mote's index, the scroll and the time; the screen's own, so they hang over it as the land slides.
+const MOTES = Array.from({ length: FIREFLIES }, (_, i) => [hash(i * 3 + 1), hash(i * 3 + 2), hash(i * 3 + 3)]); // each mote's three hashes, from its index alone: baked once
+
 export function fireflies(dist, t) {
   const out = [];
-  for (let i = 0; i < FIREFLIES; i++) {
-    const [hx, hy, hp] = [hash(i * 3 + 1), hash(i * 3 + 2), hash(i * 3 + 3)];
+  for (const [hx, hy, hp] of MOTES) {
     const a = t * FIREFLY_RATE + hp * TAU;
     const y = (hy * H + dist * FIREFLY_DRIFT) % H;
     out.push([hx * W + Math.cos(a) * FIREFLY_WANDER, y + Math.sin(a * 1.3) * FIREFLY_WANDER, 0.5 + 0.5 * Math.sin(t * FIREFLY_BLINK + hp * TAU)]);
@@ -66,12 +64,7 @@ export function drawNight(ctx, course, t, ship) {
 }
 
 // A stack w x h: the box exactly that, in a sprite that holds its outline and shadow, laid like a pillar; brick courses and a dark mouth on top.
-export const stackSprite = (w, h, standing = true) => cached(`kilnStack${w}x${h}${standing ? '' : 'Broken'}`, w + 2 * PILLAR_PAD + SHADOW_DX, h + 2 * PILLAR_PAD + SHADOW_DY, (g) => {
-  g.translate(PILLAR_PAD + w / 2, PILLAR_PAD + h / 2);
-  g.fillStyle = SHADOW;
-  g.fillRect(-w / 2 + SHADOW_DX, -h / 2 + SHADOW_DY, w, h);
-  g.fillStyle = standing ? PAL.brick : PAL.stoneLight;
-  g.fillRect(-w / 2, -h / 2, w, h);
+export const stackSprite = (w, h, standing = true) => boxSprite(`kilnStack${w}x${h}${standing ? '' : 'Broken'}`, w, h, standing ? PAL.brick : PAL.stoneLight, (g) => {
   g.strokeStyle = PAL.brickDark;
   g.lineWidth = 2;
   g.strokeRect(-w / 2, -h / 2, w, h);

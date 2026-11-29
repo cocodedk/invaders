@@ -8,10 +8,10 @@ import { TAU } from '../core/math.js';
 import { drawAlly, FLOOD_SECS, FLOOD_FADE } from './course-ally-view.js';
 
 export const RETURN_Y = 330; // screen y of the circle's middle: well above the glider's lane
-export const RETURN_RX = 640; // px, the circle's half-width
+const RETURN_RX = 640; // px, the circle's half-width
 export const RETURN_RY = 170; // px, its half-height
-export const RETURN_SHRINK = 0.3; // each further dragon flies a circle this much smaller (a share of the first's), so they cross rather than run on end
-export const RETURN_SPEED = 330; // px/s the head flies round at
+const RETURN_SHRINK = 0.3; // each further dragon flies a circle this much smaller (a share of the first's), so they cross rather than run on end
+const RETURN_SPEED = 330; // px/s the head flies round at
 const WHOLE = FLOOD_SECS + FLOOD_FADE + 1; // an age at which every part is in colour and the head has settled
 
 // The angle on a return circle (an ellipse of half sizes rx, ry) of bird or dragon k of n at time t, flying round at speed px/s: the one angle both returns share.

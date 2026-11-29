@@ -1,4 +1,4 @@
-// The ground of a course (world 22), drawn where the other worlds draw their sky and layers (view.js, `look.ground`), plain as the mockup:
+// The ground of a course (world 22), drawn where the other worlds draw their sky and layers (view.js, for a level with a course), plain as the mockup:
 //   buildCourseView(seed) -> cv     the view's state: the strips of land (course-land.js), baked as the scroll brings them in
 //   drawCourse(ctx, cv, world, t)   the ground under the field's craft, back to front: the rock's tan either side of the band, the land slid down
 //                                   by the scroll over it (pencil on parchment, the colour the seeds have brought back stamped into it, the rock
@@ -10,7 +10,7 @@
 // gives one picture (t only moves an eye). The screen row y is at = dist + SPAWN_Y - y of the course, which is what bandAt answers to
 // and what the collision asks (course-terrain.js), so the rock drawn is the rock that rams. Pi 4: no gradients per frame, no shadow
 // blur, a few hundred path operations at most (the rock's fill and edge are the bulk of them; its contours are baked into the strips).
-import { W, H, rgba } from './sprites.js';
+import { W, H } from './sprites.js';
 import { TAU } from '../core/math.js';
 import { bandAt } from '../core/course-terrain.js';
 import { SPAWN_Y } from '../core/course-kinds.js';
@@ -20,14 +20,14 @@ import { drawCourseLine } from './course-line-view.js';
 import { drawCoal } from './course-fire-view.js';
 import { createLand, drawLand } from './course-land.js';
 import { drawGusts } from './course-gust-view.js';
-import { PAL, SHADOW_DEEP } from './wander-kit.js';
-import { LAND_WOOD, LAND_KILNS } from '../core/levels-8-kit.js';
-import { drawNight } from './course-sprites-kilns.js';
+import { PAL, SHADOW_DEEP, pencil } from './wander-kit.js';
+import { edgeOf, SIDES } from './course-land-rock.js';
+import { LINE_INK, LINE_WIDTH } from './course-land-end.js';
+import { landOf } from './course-lands.js';
 
 export const WALL_STEP = 32; // px of the course (of `at`) between the rows the rock's edge is drawn through, besides one row on every keyframe
-export const SEED_DROP = 80; // px above the ground a seed starts its fall
-export const SIGHT_R = 30; // px: the dashed ring where the next seed would land
-const SIDES = [-1, 1]; // the left rock and the right rock
+const SEED_DROP = 80; // px above the ground a seed starts its fall
+const SIGHT_R = 30; // px: the dashed ring where the next seed would land
 const DASH = [6, 7];
 const SOLID = [];
 
@@ -50,7 +50,7 @@ function along(ctx, rows, side) {
   let on = false;
   ctx.beginPath();
   for (const r of rows) {
-    const x = side < 0 ? r.left : r.right;
+    const x = edgeOf(r, side);
     if (side < 0 ? x <= 0 : x >= W) {
       on = false;
       continue;
@@ -64,13 +64,13 @@ function along(ctx, rows, side) {
 
 // The rock on one side (side -1 the left, 1 the right): a filled polygon out to the screen's edge, drawn under the land, whose strips have the rock cut
 // out of them (course-land-rock.js) so the tan shows through, and its edge pencilled over the land. Only the sides with rock are drawn (drawCourse picks them).
-const open = (rows, side) => rows.every((r) => (side < 0 ? r.left : r.right) === (side < 0 ? 0 : W)); // the band is open on this side
+const open = (rows, side) => rows.every((r) => edgeOf(r, side) === (side < 0 ? 0 : W)); // the band is open on this side
 
 function rockFill(ctx, rows, side, fill) {
   const wall = side < 0 ? 0 : W;
   ctx.beginPath();
   ctx.moveTo(wall, rows[0].y);
-  for (const r of rows) ctx.lineTo(side < 0 ? r.left : r.right, r.y);
+  for (const r of rows) ctx.lineTo(edgeOf(r, side), r.y);
   ctx.lineTo(wall, rows[rows.length - 1].y);
   ctx.closePath();
   ctx.fillStyle = fill;
@@ -78,8 +78,8 @@ function rockFill(ctx, rows, side, fill) {
 }
 
 function rockEdge(ctx, rows, side) {
-  ctx.strokeStyle = rgba(PAL.pencil, 0.85);
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = pencil(LINE_INK);
+  ctx.lineWidth = LINE_WIDTH;
   along(ctx, rows, side);
 }
 
@@ -117,12 +117,12 @@ function sight(ctx, { ship, course }) {
 export function drawCourse(ctx, cv, world, t) {
   const { course } = world;
   const rows = wallRows(world.level.course, course.dist);
-  const fill = world.level.course.land === LAND_WOOD ? PAL.canopyEdge : PAL.rock; // view only: the core never reads the land key
+  const land = landOf(world.level.course.land); // view only: the core never reads the land key
   const sides = SIDES.filter((side) => !open(rows, side)); // the sides with rock
-  for (const side of sides) rockFill(ctx, rows, side, fill);
+  for (const side of sides) rockFill(ctx, rows, side, land.rock);
   drawLand(ctx, cv.land, world);
   for (const side of sides) rockEdge(ctx, rows, side);
-  if (world.level.course.land === LAND_KILNS) drawNight(ctx, course, t, world.ship); // Leg 6: the warm night, under every threat, and a few fireflies
+  land.back?.(ctx, course, t, world.ship); // Leg 6: the warm night, under every threat, and a few fireflies
   drawGusts(ctx, world, t);
   drawObjects(ctx, world, t);
   drawCourseLine(ctx, course);

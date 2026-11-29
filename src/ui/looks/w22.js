@@ -1,5 +1,5 @@
 // World 22, Wanderlight: a top-down scrolling course over a land that is only a pencil sketch on warm parchment (the owner's mockup, kept
-// that simple: his "the journey is more important to me right now than the glitter"). `ground: true` is what sets it apart: view.js draws
+// that simple: his "the journey is more important to me right now than the glitter"). A level's `course` is what sets it apart: view.js draws
 // the course (course-view.js) where the other worlds draw their sky and layers, so the sky body, the three layers and the ambient and
 // flourish lists below stand only for the registries and the tests that walk every look (the sky's top colour is the letterbox's, and
 // the lobby's cards take their gradient from it). The kites are grey, so everything that hurts is violet, and what the ship shoots is warm.
@@ -7,7 +7,6 @@ import { PAL } from '../wander-kit.js';
 import { TROPHY_COLOURS } from '../trophy-kit.js';
 
 export default {
-  ground: true,
   sky: [[0, PAL.parchment], [1, PAL.rock]],
   body: 'arcade',
   haze: PAL.rock,

@@ -4,12 +4,20 @@
 //                                           is false to drop it, else [half, reach, gap] for clear() (course-land-valley.js); `seed` is the dice's seed
 //   pieceOf(margin, shares, last) -> make   a scenery piece { x, y, kind, turn }: kind by the cumulative `shares` of one roll, `last` when none holds
 //   paintPieces(g, painted, pieces, order)  draws each kind of `order` ([kind, draw] pairs) that has pieces, in that order
+//   paintRibbon(g, painted, k, end, { centreAt, step, fill, edge, ink })   the valley's river and the wood's path: one ribbon of strip k
+//   keepOff(REACH, gap, blocked) -> fit      the `fit` of a scenery leg: [reach, reach, gap] for a piece nothing blocks (reach from the REACH table by kind)
 import { W } from './sprites.js';
 import { pencil } from './wander-kit.js';
 import { STRIP_SPAN, dice, clear } from './course-land-valley.js';
 
 export const SKETCH_INK = { line: 0.4, width: 1.2 }; // the scenery's sketch pencil: alpha and px
-export const NO_CENTRE = () => ({ x: -1e6, w: 0 }); // a floor with no river or path to keep off
+const NO_CENTRE = () => ({ x: -1e6, w: 0 }); // a floor with no river or path to keep off
+
+// A scenery leg's `fit`: the piece's reach comes from the leg's REACH table (by kind); blocked(piece, reach) is true when something of the leg lies in its way.
+export const keepOff = (reachOf, gap, blocked) => (p) => {
+  const reach = reachOf[p.kind];
+  return !blocked(p, reach) && [reach, reach, gap];
+};
 
 export const ink = (g, painted, colour, width) => { g.strokeStyle = painted ? colour : pencil(SKETCH_INK.line); g.lineWidth = painted ? width : SKETCH_INK.width; };
 
@@ -32,6 +40,34 @@ export const pieceOf = (margin, shares, last) => (r) => {
   const turn = r();
   return { x, y, kind: (shares.find(([, share]) => roll < share) || [last])[0], turn };
 };
+
+// A ribbon down strip k (the valley's river, the wood's path): its middle ({ x, w } on a row) from centreAt, sampled every `step` from one step past each end of the
+// strip so no bank breaks and no fill closes inside it, and stopping on the row `end`; the colour fill, then each bank pencilled. ink is { alpha, width }.
+export function paintRibbon(g, painted, k, end, { centreAt, step, fill, edge, ink: bank }) {
+  const lo = k * STRIP_SPAN;
+  const hi = lo + STRIP_SPAN;
+  const pts = [];
+  for (let at = lo - step; at <= hi + step; at += step) {
+    const row = Math.min(at, end);
+    pts.push({ ...centreAt(row), y: hi - row });
+    if (row === end) break;
+  }
+  if (painted) {
+    g.beginPath();
+    for (const p of pts) g.lineTo(p.x - p.w, p.y);
+    for (let i = pts.length - 1; i >= 0; i--) g.lineTo(pts[i].x + pts[i].w, pts[i].y);
+    g.closePath();
+    g.fillStyle = fill;
+    g.fill();
+  }
+  g.strokeStyle = painted ? edge : pencil(bank.alpha);
+  g.lineWidth = bank.width;
+  for (const side of [-1, 1]) {
+    g.beginPath();
+    for (const p of pts) g.lineTo(p.x + side * p.w, p.y);
+    g.stroke();
+  }
+}
 
 export function paintPieces(g, painted, pieces, order) {
   for (const [kind, draw] of order) {

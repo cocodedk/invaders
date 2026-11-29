@@ -10,12 +10,13 @@ import { bandAt } from '../core/course-terrain.js';
 import { PAL, pencil } from './wander-kit.js';
 import { landEnd } from './course-land-end.js';
 import { paintValleyScenery } from './course-land-valley-scenery.js';
+import { paintRibbon } from './course-land-kit.js';
 
 export const STRIP_SPAN = 360; // px of `at` a strip covers
 export const SCENERY_MIN = 12; // pieces every whole strip of a leg's land holds, at least (the scenery of every leg)
 export const BAKE_OPS_MAX = 640; // draw calls a strip's whole bake may make: its 500 flecks plus the scenery, the rock and the run-out, with room, none of it per frame
-export const TREE_TRIES = 50; // spots tried for trees on a strip: the ones in the band and off the river stay
-export const FIELD_TRIES = 2;
+const TREE_TRIES = 50; // spots tried for trees on a strip: the ones in the band and off the river stay
+const FIELD_TRIES = 2;
 export const WOBBLES = 14; // points in a tree's wobble table (the wood's crowns use as many)
 export const TREE_MARGIN = 30; // px a tree keeps from its strip's edges (its poppies reach furthest)
 export const FIELD_MARGIN = 80; // and a tilted field
@@ -26,6 +27,7 @@ const FIELD = { w: 130, wVar: 45, h: 80, hVar: 25, tilt: 0.5 }; // px, and the t
 // of `at` between the points its banks are drawn through (it divides STRIP_SPAN, so every strip has a point on each seam).
 const RIVER = { sway: 132, wave: 252, width: 41, swell: 10, swellWave: 108 };
 const RIVER_STEP = 6;
+const RIVER_INK = { alpha: 0.8, width: 2.2 }; // the river's two banks on the sketch
 const RIPPLE_STEP = 11;
 const RIPPLE_RISE = 8; // px a ripple's stroke rises
 
@@ -85,31 +87,11 @@ function field(g, f, painted) {
   g.restore();
 }
 
-// The river through strip k, drawn from one step past each end so that no bank breaks and no fill closes inside the strip, and stopping on the row `end`.
+// The river through strip k (course-land-kit.js's ribbon), stopping on the row `end`, and its ripples.
 function river(g, k, painted, end) {
   const lo = k * STRIP_SPAN;
   const hi = lo + STRIP_SPAN;
-  const pts = [];
-  for (let at = lo - RIVER_STEP; at <= hi + RIVER_STEP; at += RIVER_STEP) {
-    const row = Math.min(at, end);
-    pts.push({ ...riverAt(row), y: hi - row });
-    if (row === end) break;
-  }
-  if (painted) {
-    g.beginPath();
-    for (const p of pts) g.lineTo(p.x - p.w, p.y);
-    for (let i = pts.length - 1; i >= 0; i--) g.lineTo(pts[i].x + pts[i].w, pts[i].y);
-    g.closePath();
-    g.fillStyle = PAL.river;
-    g.fill();
-  }
-  g.strokeStyle = painted ? PAL.riverDeep : pencil(0.8);
-  g.lineWidth = 2.2;
-  for (const side of [-1, 1]) {
-    g.beginPath();
-    for (const p of pts) g.lineTo(p.x + side * p.w, p.y);
-    g.stroke();
-  }
+  paintRibbon(g, painted, k, end, { centreAt: riverAt, step: RIVER_STEP, fill: PAL.river, edge: PAL.riverDeep, ink: RIVER_INK });
   g.strokeStyle = painted ? 'rgba(220,250,245,0.5)' : pencil(0.3);
   g.lineWidth = 1.2;
   g.beginPath();

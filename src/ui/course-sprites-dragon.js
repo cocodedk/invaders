@@ -10,8 +10,8 @@ import { DRAGON_N, ELDER_N } from '../core/course-dragon.js';
 
 export const DRAGON_SIZE = 96; // px, a sprite canvas's edge: every part lies within half of it of the middle
 export const JAW_STEPS = 4; // jaw frames, from shut (0) to wide open (JAW_STEPS - 1)
-export const JAW_OPEN = 0.5; // rad each jaw has turned from the line at the widest
-export const CLAW_PARTS = [3, 8]; // the body parts that have claws
+const JAW_OPEN = 0.5; // rad each jaw has turned from the line at the widest
+const CLAW_PARTS = [3, 8]; // the body parts that have claws
 const HINGE = 8; // px: where the jaws turn
 const JAW = [[0, 0], [0, 8], [14, 8], [28, 4], [32, 0]]; // one jaw (the lower half-plane's, mirrored for the other), from the hinge
 const TOOTH_X = [12, 20, 27]; // px along a jaw from the hinge

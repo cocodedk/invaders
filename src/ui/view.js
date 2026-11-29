@@ -7,7 +7,7 @@
 //     field are drawn higher (the trailer frames the ship above its letterbox bar; 0 in play)
 //   drawFrame(view, world, fx, t, film?)   t: seconds, any monotonic clock (animation only)
 // The canvas is sized to its CSS box; the 1920 x 1080 world is letterboxed into it, and the backing
-// store never exceeds 1:1 with the world (Pi 4 fill rate). No camera: only fx shake moves the field. A course world (look.ground, world 22)
+// store never exceeds 1:1 with the world (Pi 4 fill rate). No camera: only fx shake moves the field. A course world (a level with a course, world 22)
 // has view.ground in place of view.sky and view.layers, and its course draws where the layers would (course-view.js).
 import { W, H } from './sprites.js';
 import { clamp } from '../core/math.js';
@@ -63,7 +63,7 @@ export function createView(canvas, level, warm = true) {
   const heal = look.heal ? createHeal() : null; // world 17: the healing city, a smog and a clean twin of the sky and layers (heal.js)
   const skies = heal && healSkies(look, level); // the smog sky and the clean one, baked once per look (heal-view.js)
   if (heal) heal.sky = skies.clean;
-  const ground = look.ground && level.course ? buildCourseView(level.seed) : null; // world 22: the course's parchment, in place of the sky and layers (course-view.js)
+  const ground = level.course ? buildCourseView(level.seed) : null; // world 22: the course's parchment, in place of the sky and layers (course-view.js)
   return {
     canvas, ctx: canvas.getContext('2d'), level, look,
     sky: ground ? null : skies ? skies.smog : buildSky(look, level), layers: ground ? [] : heal ? buildHealLayers(look, level.seed ?? 1, heal) : buildLayers(look, level.seed ?? 1), heal, ground,
@@ -104,7 +104,7 @@ function field(ctx, v, world, fx, t, env, amb) {
   const q = v.quality.level;
   ctx.save();
   ctx.translate(fx.shakeX, fx.shakeY);
-  if (v.ground && world.course) drawCourse(ctx, v.ground, world, t); // world 22: the course's parchment, rock and things on the ground, scrolled by the course (course-view.js)
+  if (v.ground) drawCourse(ctx, v.ground, world, t); // world 22: the course's parchment, rock and things on the ground, scrolled by the course (course-view.js)
   else drawLayers(ctx, v.layers, world.ship.x, t, q, (i, x0, top) => {
     if (i === 0) {
       drawFlourishes(ctx, env, 'far', x0, top);

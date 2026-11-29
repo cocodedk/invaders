@@ -10,19 +10,19 @@ import { landEnd } from './course-land-end.js';
 import { STRIP_SPAN, riverAt } from './course-land-valley.js';
 import { SKETCH_INK, ink, scatterPieces, pieceOf, paintPieces } from './course-land-kit.js';
 
-export const VALLEY_TRIES = 60; // pieces tried on a strip: the ones in the band, off the river and before the end stay
-export const VALLEY_MARGIN = 40; // px one keeps from its strip's edges
-export const HOUSE_SHARE = 0.15; // shares of the tries: a house, a hedge, a lane; the rest are haystacks
-export const HEDGE_SHARE = 0.3;
-export const LANE_SHARE = 0.2;
+const VALLEY_TRIES = 60; // pieces tried on a strip: the ones in the band, off the river and before the end stay
+const VALLEY_MARGIN = 40; // px one keeps from its strip's edges
+const HOUSE_SHARE = 0.15; // shares of the tries: a house, a hedge, a lane; the rest are haystacks
+const HEDGE_SHARE = 0.3;
+const LANE_SHARE = 0.2;
 export const HOUSE = { w: 11, h: 8, roof: 9 }; // px: a house's half width, its wall's height, and how high its roof peaks
 export const HEDGE_LEN = 60; // px: a hedgerow's length, made of bumps of HEDGE_BUMP px radius
-export const HEDGE_BUMP = 5;
+const HEDGE_BUMP = 5;
 export const LANE_LEN = 70; // px: a lane's length along the course; its edge wanders LANE_SWAY px
-export const LANE_SWAY = 6;
-export const LANE_STEP = 7;
+const LANE_SWAY = 6;
+const LANE_STEP = 7;
 export const STACK_R = 9; // px: a haystack's radius
-export const VALLEY_GAP = 12; // px a piece keeps from the band's edge and the river
+const VALLEY_GAP = 12; // px a piece keeps from the band's edge and the river
 const REACH = Math.max(HOUSE.w + 2, HEDGE_LEN / 2, LANE_LEN / 2, STACK_R);
 
 const SHARES = [['house', HOUSE_SHARE], ['hedge', HOUSE_SHARE + HEDGE_SHARE], ['lane', HOUSE_SHARE + HEDGE_SHARE + LANE_SHARE]];

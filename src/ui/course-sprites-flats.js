@@ -6,10 +6,10 @@ import { GROUND_R } from '../core/course-ground.js';
 import { round, SHADOW_DX, SHADOW_DY } from './course-sprites.js';
 import { path } from './aliens/kit.js';
 
-export const SHARD_GLASS = '#cfe6ea'; // the pale glass
-export const SHARD_FACET = '#9cc3cb'; // the shaded lower facet
-export const SHARD_STREAK = 'rgba(255,255,255,0.85)'; // a bright streak across it
-export const SHARD_OUTLINE = 2.5; // px: the pencil outline
+const SHARD_GLASS = '#cfe6ea'; // the pale glass
+const SHARD_FACET = '#9cc3cb'; // the shaded lower facet
+const SHARD_STREAK = 'rgba(255,255,255,0.85)'; // a bright streak across it
+const SHARD_OUTLINE = 2.5; // px: the pencil outline
 // The crystal's corners, each a share of GROUND_R from its centre (x right, y down): a point on top, a point below, wide in the middle and slanted.
 export const SHARD_POINTS = [[-0.1, -1], [0.55, -0.35], [0.45, 0.55], [0.05, 1], [-0.5, 0.4], [-0.55, -0.4]]
   .map(([x, y]) => [x * (GROUND_R - SHARD_OUTLINE), y * (GROUND_R - SHARD_OUTLINE)]);

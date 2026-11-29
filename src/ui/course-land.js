@@ -12,7 +12,7 @@
 // MAX_STRIPS strips, each two W x STRIP_SPAN canvases, and recycles them as the scroll moves. The rock is cut out of both canvases of a strip (a transparent
 // hole, course-land-rock.js) so the live rock's tan, drawn under the strips, shows through, and no seed's colour is stamped into it; the sketch carries the
 // rock's contour lines.
-import { W, H, makeCanvas } from './sprites.js';
+import { W, H, makeCanvas, rad } from './sprites.js';
 import { SPAWN_Y } from '../core/course-kinds.js';
 import { SOFT_CORE } from '../core/course-seed.js';
 import { STRIP_SPAN, paintStrip } from './course-land-art.js';
@@ -41,10 +41,7 @@ function softCircle() {
   const c = makeCanvas(SOFT_PX, SOFT_PX);
   const g = c.getContext('2d');
   const m = SOFT_PX / 2;
-  const grad = g.createRadialGradient(m, m, m * SOFT_CORE, m, m, m);
-  grad.addColorStop(0, '#fff');
-  grad.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = grad;
+  g.fillStyle = rad(g, m, m, m * SOFT_CORE, m, [[0, '#fff'], [1, 'rgba(255,255,255,0)']]);
   g.fillRect(0, 0, SOFT_PX, SOFT_PX);
   return c;
 }

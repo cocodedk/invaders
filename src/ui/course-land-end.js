@@ -11,16 +11,16 @@
 //                                                     that lie at or past `end`; lineX(at) is the x of the line on a row
 // Everything is a function of `at`, so a strip bakes the same every time and the line runs on through every seam: it is drawn from one step past each
 // end of the strip, and a guide that lies on a seam is drawn by both strips.
-import { W, rgba } from './sprites.js';
+import { W } from './sprites.js';
 import { MID_X } from '../core/kinds.js';
 import { SEED_R } from '../core/course-seed.js';
 import { HOLD_Y } from '../core/course-hold.js';
-import { PAL } from './wander-kit.js';
+import { pencil } from './wander-kit.js';
 
 export const END_MARGIN = SEED_R; // rows the land runs on past the hold's highest target, if the screen's top at the stop is not further
-export const GUIDE_GAP = 180; // rows between two guide lines (and the one down the middle): the paper's ruling, faint
+const GUIDE_GAP = 180; // rows between two guide lines (and the one down the middle): the paper's ruling, faint
 export const GUIDE_INK = 0.16;
-export const GUIDE_WIDTH = 1.2;
+const GUIDE_WIDTH = 1.2;
 export const LINE_INK = 0.85; // the one line leading on, drawn as the rock's edge is
 export const LINE_WIDTH = 3;
 export const LINE_STEP = 6; // rows between the points the line is drawn through (it divides the strips' span, so every seam has a point on it)
@@ -32,7 +32,7 @@ export function landEnd(course) {
 
 export function paintRunout(g, lo, hi, end, lineX) {
   const first = Math.max(lo, end);
-  g.strokeStyle = rgba(PAL.pencil, GUIDE_INK);
+  g.strokeStyle = pencil(GUIDE_INK);
   g.lineWidth = GUIDE_WIDTH;
   g.beginPath();
   for (let at = Math.ceil(first / GUIDE_GAP) * GUIDE_GAP; at <= hi; at += GUIDE_GAP) {
@@ -43,7 +43,7 @@ export function paintRunout(g, lo, hi, end, lineX) {
   g.lineTo(MID_X, hi - first);
   g.stroke();
   const from = Math.max(lo - LINE_STEP, end);
-  g.strokeStyle = rgba(PAL.pencil, LINE_INK);
+  g.strokeStyle = pencil(LINE_INK);
   g.lineWidth = LINE_WIDTH;
   g.beginPath();
   g.moveTo(lineX(from), hi - from);

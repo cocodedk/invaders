@@ -15,7 +15,7 @@ export const SHADOW_DX = 10; // px: the shadow lies this far to the right of the
 export const SHADOW_DY = 14; // this far below it, so it is in the air above its shadow
 export const ROUND_HALF = GROUND_R + SHADOW_DX + 2; // px: half the edge of a round thing's sprite: its body and its shadow lie in it
 export const PILLAR_PAD = 4; // px round a pillar's box in its sprite (its outline), besides the shadow on two sides
-export const SLAT = 20; // px between a pillar's slats, the mockup's
+const SLAT = 20; // px between a pillar's slats, the mockup's
 export const LANTERN_SCALE = 1.4; // the lantern stands this much bigger than its mockup, so that a checkpoint is seen from afar
 export const LANTERN = { w: 40, h: 100, ox: 20, oy: 84 }; // px, a lantern sprite and where its foot is in it
 export const PUPIL = { mid: 4, swell: 1 }; // an awake eye's pupil in the mockup's px: its radius breathes by swell about mid (the mockup's is 4 + sin t)
@@ -94,13 +94,19 @@ export const crateSprite = () => round('wanderCrate', (g) => {
   g.stroke();
 });
 
-// A pillar w x h: its box is exactly that, centred at (PILLAR_PAD + w / 2, PILLAR_PAD + h / 2) in a sprite that holds its outline and its shadow.
-export const pillarSprite = (w, h) => cached(`wanderPillar${w}x${h}`, w + 2 * PILLAR_PAD + SHADOW_DX, h + 2 * PILLAR_PAD + SHADOW_DY, (g) => {
+// A box w x h (a pillar, a thorn piece, a stack): its box is exactly that, centred at (PILLAR_PAD + w / 2, PILLAR_PAD + h / 2) in a sprite that holds
+// its outline and its shadow. The shadow and the fill are laid here; paint(g, w, h) then draws the rest, with g at the box's centre.
+export const boxSprite = (key, w, h, fill, paint) => cached(key, w + 2 * PILLAR_PAD + SHADOW_DX, h + 2 * PILLAR_PAD + SHADOW_DY, (g) => {
   g.translate(PILLAR_PAD + w / 2, PILLAR_PAD + h / 2);
   g.fillStyle = SHADOW;
   g.fillRect(-w / 2 + SHADOW_DX, -h / 2 + SHADOW_DY, w, h);
-  g.fillStyle = PAL.bridge;
+  g.fillStyle = fill;
   g.fillRect(-w / 2, -h / 2, w, h);
+  paint(g, w, h);
+});
+
+// A pillar w x h: a pale slatted box, the mockup's bridge.
+export const pillarSprite = (w, h) => boxSprite(`wanderPillar${w}x${h}`, w, h, PAL.bridge, (g) => {
   g.strokeStyle = PAL.bridgeLine;
   g.lineWidth = 2;
   g.strokeRect(-w / 2, -h / 2, w, h);

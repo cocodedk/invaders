@@ -13,20 +13,20 @@ import { heading, LOCK_T, STOOP_WARN } from '../core/course-phoenix.js';
 import { elderPos } from '../core/course-elder-phoenix.js';
 import { TAU, clamp } from '../core/math.js';
 import { PAL } from './wander-kit.js';
-import { makeKick } from './course-creature-kit.js';
+import { wrap } from './sprites.js';
+import { makeKick, place } from './course-creature-kit.js';
 import { CREST_STEPS, WING_STEPS, PHOENIX_SIZE, partKind, bodySprite, wingSprite, plumeSprite } from './course-sprites-phoenix.js';
 
 export const SWAY_PX = 4; // px: how far a part slides across its way
-export const SWAY_RATE = 1.8; // rad/s of the slide
-export const SWAY_PHASE = 0.6; // rad between one part's slide and the next's
+const SWAY = { px: SWAY_PX, rate: 1.8, phase: 0.6 }; // the slide: its px, its rad/s and the rad between one part's slide and the next's
 export const FLINCH_PX = 7; // px: a hit's kick, at its first moment
 export const FLINCH_SECS = 0.25; // s: its time constant
 export const FLAP_RATE = 1.4; // strokes a second
 export const FLAP_LIFT_SHARE = 0.75; // the share of a stroke that is the slow lift; the rest is the downbeat
-export const ELDER_SPAN = 0.05; // s either side of now that the elder's heading is taken over
+const ELDER_SPAN = 0.05; // s either side of now that the elder's heading is taken over
 export const PLUME_TAPER = 0.85; // how much smaller the second plume is than the first
 export const TAIL_RIBBON = { widths: [20, 12], edge: 2.5 }; // px: the streaming tail's width where it leaves the body and where it leaves the first plume, and its pencil edge
-export const STOOP_LINE = { alpha: 0.45, width: 2.5, dash: [14, 10], mark: 26 }; // the stoop's pencil line, and the ring round where it lands
+const STOOP_LINE = { alpha: 0.45, width: 2.5, dash: [14, 10], mark: 26 }; // the stoop's pencil line, and the ring round where it lands
 
 const kickOf = makeKick(FLINCH_PX, FLINCH_SECS);
 
@@ -42,7 +42,7 @@ function headingOf(a) {
 // The wing's lift at its clock: 0 flat to 1 lifted, rising for FLAP_LIFT_SHARE of a stroke and falling at the downbeat; held at 1 through the rear.
 function liftOf(a, t) {
   if (a.aim && a.t < LOCK_T + STOOP_WARN) return 1;
-  const phase = (((t * FLAP_RATE + a.group * 0.37) % 1) + 1) % 1;
+  const phase = wrap(t * FLAP_RATE + a.group * 0.37, 0, 1);
   return phase < FLAP_LIFT_SHARE ? phase / FLAP_LIFT_SHARE : 1 - (phase - FLAP_LIFT_SHARE) / (1 - FLAP_LIFT_SHARE);
 }
 
@@ -55,10 +55,7 @@ const crestStep = (flare) => Math.round(flare * (CREST_STEPS - 1));
 // Where and how a part is drawn at time t: { x, y, heading, lift, flare }. Exported for tests.
 export function phoenixPose(a, t) {
   const heading = headingOf(a);
-  const [dx, dy] = [Math.cos(heading), Math.sin(heading)];
-  const sway = SWAY_PX * Math.sin(t * SWAY_RATE - a.i * SWAY_PHASE + a.group);
-  const back = kickOf(a, t);
-  return { x: a.x - dy * sway - dx * back, y: a.y + dx * sway - dy * back, heading, lift: liftOf(a, t), flare: flareOf(a) };
+  return { ...place(a, t, heading, SWAY, kickOf), heading, lift: liftOf(a, t), flare: flareOf(a) };
 }
 
 function drawPart(ctx, a, p) {

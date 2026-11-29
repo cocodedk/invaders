@@ -4,7 +4,7 @@ import { LOOKS, ROLES, recorder, tracker, lit, text, fileRules } from './aliens-
 
 // What world 22 (Wanderlight) is registered with: a look that says it is a course, the style that look is played in, the five kites the
 // alien art holds for it (aliens/w22.js, slot 22 of bake.js) and the pickup rim (pickup-wander.js). The course itself is course-view.test.js's.
-const { WORLDS, levelById } = await import('../../src/core/levels.js');
+const { WORLDS, LEVELS, levelById } = await import('../../src/core/levels.js');
 const { lookFor } = await import('../../src/ui/looks/index.js');
 const { kitFor, STYLES } = await import('../../src/ui/sound-data.js');
 const { art, roleSprites } = await import('../../src/ui/aliens/bake.js');
@@ -18,10 +18,10 @@ const luminance = (hex) => rgb(hex).map((v) => ((v /= 255) <= 0.03928 ? v / 12.9
 const contrast = (a, b) => (Math.max(luminance(a), luminance(b)) + 0.05) / (Math.min(luminance(a), luminance(b)) + 0.05);
 const MIN_CONTRAST = 3; // what hurts must stand out of the parchment and the rock at least this much
 
-test("world 22's look is the course's: parchment for a sky, the only one with a ground, its levels get it, and it is played in a style of its own", () => {
+test("world 22's look is the course's: parchment for a sky, its levels are the only courses, its levels get it, and it is played in a style of its own", () => {
   assert.equal(look.world, 22);
-  assert.equal(look.ground, true);
-  assert.equal(LOOKS.filter((l) => l.ground).length, 1, 'no other world has a ground');
+  assert.ok(LEVELS.filter((l) => l.world === 22).every((l) => l.course), 'every level of it is a course');
+  assert.ok(LEVELS.filter((l) => l.world !== 22).every((l) => !l.course), 'no other world has a course');
   assert.equal(lookFor(levelById('w22-1')), look);
   assert.equal(look.sky[0][1], PAL.parchment, 'the letterbox and the lobby take the parchment from the sky');
   const kit = kitFor(look.music);

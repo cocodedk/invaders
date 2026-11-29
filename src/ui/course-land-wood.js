@@ -5,35 +5,36 @@
 //   pathAt(at) -> { x, w }                          the path's middle and half width on a row
 //   scatterWood(seed, k, course) -> { crowns, clearings }   { x, y, s, ... } in the strip: only in the band, off the path, before the land's end
 //   paintWood(g, painted, k, seed, course, end)     strip k's clearings, path and the fallen pencil (course-land-trace.js, it lies on the ground), then the canopies over them, the path stopping on the row `end`
-import { W, rgba } from './sprites.js';
+import { W } from './sprites.js';
 import { MID_X } from '../core/kinds.js';
 import { PAL, pencil } from './wander-kit.js';
 import { STRIP_SPAN, dice, clear, WOBBLES } from './course-land-valley.js';
 import { landEnd } from './course-land-end.js';
 import { paintTrace } from './course-land-trace.js';
 import { paintWoodScenery } from './course-land-wood-scenery.js';
+import { paintRibbon } from './course-land-kit.js';
 import { TAU } from '../core/math.js';
 
-export const CROWN_TRIES = 22; // spots tried for canopies on a strip: the ones in the band and off the path stay
-export const CLEARING_TRIES = 2;
-export const WOOD_MARGIN = 60; // px a thing keeps from its strip's edges (a clearing's reach, a crown's shadow)
-export const CROWN_R = 22; // px: radius of the smallest crown, and CROWN_VAR the most it grows
-export const CROWN_VAR = 16;
-export const CROWN_GAP = 24; // px a crown keeps from the path and the band's edge
+const CROWN_TRIES = 22; // spots tried for canopies on a strip: the ones in the band and off the path stay
+const CLEARING_TRIES = 2;
+const WOOD_MARGIN = 60; // px a thing keeps from its strip's edges (a clearing's reach, a crown's shadow)
+const CROWN_R = 22; // px: radius of the smallest crown, and CROWN_VAR the most it grows
+const CROWN_VAR = 16;
+const CROWN_GAP = 24; // px a crown keeps from the path and the band's edge
 export const SHADOW = { dx: 7, dy: 5, ink: 0.2 }; // the hard noon shadow: its offset in px and the pencil's alpha
-export const CROWN_BUMPS = 9; // bumps round a canopy's ring
-export const BELLS = 7; // bluebell dots by a crown
+const CROWN_BUMPS = 9; // bumps round a canopy's ring
+const BELLS = 7; // bluebell dots by a crown
 export const BELL = { gap: 6, rise: 12, spread: 24, size: 3 }; // a bell dot: px right of the crown's edge, px above its middle, the px the dice spread it over, its size
-export const HIGHLIGHT = { off: 0.3, r: 0.4 }; // the crown's light patch, as shares of its radius: how far up and left of the middle, and its own radius
+const HIGHLIGHT = { off: 0.3, r: 0.4 }; // the crown's light patch, as shares of its radius: how far up and left of the middle, and its own radius
 export const BUMP = { swell: 0.1, wobble: 0.05 }; // a canopy ring's radius, as shares of it: the scallops' swell and the wobble the dice add
-export const CROWN_INK = { line: 0.6, width: 1.3 }; // a canopy's pencil outline: alpha and px
-export const PATH_INK = { alpha: 0.7, width: 2 }; // the path's two edges on the sketch
-export const CLEARING_INK = { painted: 0.15, sketch: 0.3, width: 1.2 }; // a clearing's outline: alpha on the colour bake and on the sketch, px
-export const CLEARING = { rx: 90, rxVar: 40, ry: 50, ryVar: 20, gap: 30 };
+const CROWN_INK = { line: 0.6, width: 1.3 }; // a canopy's pencil outline: alpha and px
+const PATH_INK = { alpha: 0.7, width: 2 }; // the path's two edges on the sketch
+const CLEARING_INK = { painted: 0.15, sketch: 0.3, width: 1.2 }; // a clearing's outline: alpha on the colour bake and on the sketch, px
+const CLEARING = { rx: 90, rxVar: 40, ry: 50, ryVar: 20, gap: 30 };
 export const PATH = { sway: 110, wave: 300, phase: 1.1, width: 34, swell: 8, swellWave: 130 };
-export const PATH_STEP = 6; // px of `at` between the points the path is drawn through (it divides STRIP_SPAN, so every strip has a point on each seam)
+const PATH_STEP = 6; // px of `at` between the points the path is drawn through (it divides STRIP_SPAN, so every strip has a point on each seam)
 const WOB = WOBBLES; // the valley's wobble table length
-export const RING_POINTS = 48; // points a canopy's ring is drawn through (enough that its scallops read as round bumps)
+const RING_POINTS = 48; // points a canopy's ring is drawn through (enough that its scallops read as round bumps)
 
 export const pathAt = (at) => ({ x: MID_X + PATH.sway * Math.sin(at / PATH.wave + PATH.phase), w: PATH.width + PATH.swell * Math.sin(at / PATH.swellWave) });
 
@@ -55,32 +56,8 @@ export function scatterWood(seed, k, course) {
   return { crowns, clearings };
 }
 
-// The path through strip k, from one step past each end so no edge breaks, stopping on the row `end`.
-function path(g, k, painted, end) {
-  const lo = k * STRIP_SPAN;
-  const hi = lo + STRIP_SPAN;
-  const pts = [];
-  for (let at = lo - PATH_STEP; at <= hi + PATH_STEP; at += PATH_STEP) {
-    const row = Math.min(at, end);
-    pts.push({ ...pathAt(row), y: hi - row });
-    if (row === end) break;
-  }
-  if (painted) {
-    g.beginPath();
-    for (const p of pts) g.lineTo(p.x - p.w, p.y);
-    for (let i = pts.length - 1; i >= 0; i--) g.lineTo(pts[i].x + pts[i].w, pts[i].y);
-    g.closePath();
-    g.fillStyle = PAL.sand;
-    g.fill();
-  }
-  g.strokeStyle = painted ? PAL.sandLine : pencil(PATH_INK.alpha);
-  g.lineWidth = PATH_INK.width;
-  for (const side of [-1, 1]) {
-    g.beginPath();
-    for (const p of pts) g.lineTo(p.x + side * p.w, p.y);
-    g.stroke();
-  }
-}
+// The path through strip k (course-land-kit.js's ribbon), stopping on the row `end`.
+const path = (g, k, painted, end) => paintRibbon(g, painted, k, end, { centreAt: pathAt, step: PATH_STEP, fill: PAL.sand, edge: PAL.sandLine, ink: PATH_INK });
 
 function clearing(g, c, painted) {
   g.beginPath();
@@ -107,7 +84,7 @@ function ring(g, t, x, y) {
 
 function crown(g, t, painted) {
   const { x, y, s } = t;
-  g.fillStyle = rgba(PAL.pencil, SHADOW.ink);
+  g.fillStyle = pencil(SHADOW.ink);
   ring(g, t, x + SHADOW.dx, y + SHADOW.dy);
   g.fill();
   if (painted) {

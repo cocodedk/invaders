@@ -11,14 +11,14 @@ import { PAL, SHADOW } from './wander-kit.js';
 import { round, SHADOW_DX, SHADOW_DY } from './course-sprites.js';
 
 export const ARM_PAD = 3; // px of outline above and below the arm's bar in its sprite
-export const ARM_STEP = 22; // px between the lattice's struts
-export const BELL_R = 15; // px: the crane's bell
-export const BELL_SWAY = 0.35; // rad: how far the bell swings either side of hanging
-export const BELL_RATE = 5; // rad/s: how fast
+const ARM_STEP = 22; // px between the lattice's struts
+const BELL_R = 15; // px: the crane's bell
+const BELL_SWAY = 0.35; // rad: how far the bell swings either side of hanging
+const BELL_RATE = 5; // rad/s: how fast
 export const DROPPED = 0.35; // a broken crane's arm lies level at this share of its length
-export const SWEEP_PAD = 8; // px round the sweep's arc in its sprite
-export const SWEEP_DASH = [14, 10]; // px drawn, px gap
-export const SWEEP_INK = 'rgba(84,74,62,0.5)'; // the pencil
+const SWEEP_PAD = 8; // px round the sweep's arc in its sprite
+const SWEEP_DASH = [14, 10]; // px drawn, px gap
+const SWEEP_INK = 'rgba(84,74,62,0.5)'; // the pencil
 const SWEEP_H = Math.ceil(2 * CRANE_L * Math.sin(CRANE_SWING)) + 2 * SWEEP_PAD;
 
 const disc = (g, x, y, r, fill, line) => {
@@ -131,7 +131,8 @@ export function drawCrane(ctx, g, course, t) {
     ctx.drawImage(sweep, -sweep.width + SWEEP_PAD, -sweep.height / 2);
     ctx.restore();
   }
-  ctx.drawImage(craneBaseSprite(), -craneBaseSprite().width / 2, -craneBaseSprite().height / 2);
+  const base = craneBaseSprite();
+  ctx.drawImage(base, -base.width / 2, -base.height / 2);
   const a = standing ? armOf(course, g) : { x1: 0, y1: 0, x2: -g.side * CRANE_L * DROPPED, y2: 0 };
   ctx.save();
   ctx.rotate(Math.atan2(a.y2 - a.y1, a.x2 - a.x1));
