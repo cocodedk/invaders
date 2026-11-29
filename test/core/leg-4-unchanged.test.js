@@ -16,8 +16,9 @@ import { stateHash } from '../../src/core/state-hash.js';
 // ground objects that fill the quiet and bare stretches), so the fold, the end state, the score and the hash moved (before: kill 58, shipHit 0; after: kill 58,
 // shipHit 0; the clear tick is the same, 7627). Re-taken again the same day, when the final review's rule (no live air craft in view) added one turret before its lantern.
 // Re-taken again on purpose on the owner's word (2026-11-29): the lantern's calm was cut to the respawn's own window, so flights fill the freed rows (five flights; kill 58 to 63; the clear tick moved from 7627 to 7640).
-const LEG_4_FINGERPRINT = {fold: 314077672, end: '3600:59910:abd580a3976ea629', pickup: 7, power: 9, kill: 63, shipHit: 0, fire: 466};
-const LEG_4_CLEAR = {state: 'cleared', tick: 7640, score: 172140, hash: '7640:172140:a87d53d89e5d8d0a'};
+// Re-taken again on purpose (2026-11-29, task 0b): the ground wakes green wherever an enemy dies, one more mark in course.marks per kill, and the marks count is in the state hash (only the fold, the end state and the hash moved; the tick, score and every count did not).
+const LEG_4_FINGERPRINT = {fold: -1884374751, end: '3600:59910:1eaee741722b07af', pickup: 7, power: 9, kill: 63, shipHit: 0, fire: 466};
+const LEG_4_CLEAR = {state: 'cleared', tick: 7640, score: 172140, hash: '7640:172140:c0bac83ace33649b'};
 
 test('w22-4 plays out exactly as it did before Leg 5, flown by the autopilot', () => {
   assert.deepEqual(fingerprint('w22-4'), LEG_4_FINGERPRINT);

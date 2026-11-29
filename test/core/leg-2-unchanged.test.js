@@ -15,8 +15,9 @@ import { stateHash } from '../../src/core/state-hash.js';
 // tick, the score and stateHash(world)). Re-take them only on purpose: if a change to the course core moves them, it leaked into Leg 2.
 // Re-taken on purpose for the pacing design (2026-11-29): Leg 2's data gained stones at its start and lanterns (harmless, shootable ground
 // objects that fill the quiet stretches), so the fold, the end state, the score, the clear tick and the hash moved (kill 20 and shipHit 5 did not).
-const LEG_2_FINGERPRINT = {fold: 1365626484, end: '3600:6450:d697ed3c8a09140a', pickup: 3, power: 4, kill: 20, shipHit: 5, fire: 422};
-const LEG_2_CLEAR = {state: 'cleared', tick: 8277, score: 91580, hash: '8277:91580:266ec8e9961876f7'};
+// Re-taken again on purpose (2026-11-29, task 0b): the ground wakes green wherever an enemy dies, one more mark in course.marks per kill, and the marks count is in the state hash (only the fold, the end state and the hash moved; the tick, score and every count did not).
+const LEG_2_FINGERPRINT = {fold: -1747820900, end: '3600:6450:eae239a6629f89a5', pickup: 3, power: 4, kill: 20, shipHit: 5, fire: 422};
+const LEG_2_CLEAR = {state: 'cleared', tick: 8277, score: 91580, hash: '8277:91580:5456b7133c341c76'};
 
 test('w22-2 plays out exactly as it did before Leg 3, flown by the autopilot', () => {
   assert.deepEqual(fingerprint('w22-2'), LEG_2_FINGERPRINT);

@@ -3,6 +3,7 @@ import { MAX_BULLETS, addBullets } from './aliens.js';
 import { emitPattern } from './patterns.js';
 import { makePickup, dropPickup } from './powerups.js';
 import { awardPoints } from './scoring.js';
+import { bloomAt } from './course-bloom.js';
 import { emit } from './util.js';
 import { inView, hpFor, BOXES, THORN, SHARD, CRANE, ASH, STACK } from './course-kinds.js';
 import { endsOf } from './course-crane.js';
@@ -66,6 +67,7 @@ export function hurtGround(world, g, dmg) {
     emit(world, 'groundHit', { kind: g.kind, x: g.x, y: g.y });
     return;
   }
+  bloomAt(world, g.x, g.y);
   const score = awardPoints(world, GROUND_SCORE[g.kind]);
   emit(world, 'groundKill', { kind: g.kind, x: g.x, y: g.y, score, mult: world.combo.mult }); // as a kill says them: the pop-up and the sound read them
   if (g.kind !== 'crate') return;
