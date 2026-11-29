@@ -5,6 +5,7 @@
 import { W, rgba } from './sprites.js';
 import { PAL } from './wander-kit.js';
 import { STRIP_SPAN, dice, clear } from './course-land-valley.js';
+import { paintKilnsScenery } from './course-land-kilns-scenery.js';
 
 export const DOWN_TRIES = 18; // marks tried on a strip: the ones in the band and before the end stay
 export const DOWN_MARGIN = 50; // px one keeps from its strip's edges
@@ -60,4 +61,5 @@ function dot(g, p, painted) {
 
 export function paintKilns(g, painted, k, seed, course, end) {
   for (const p of scatterDowns(seed, k, course, end)) (p.heap ? heap : dot)(g, p, painted);
+  paintKilnsScenery(g, painted, k, seed, course, end); // meadows, ricks, hedges, kilns and a stream between the dots and heaps
 }

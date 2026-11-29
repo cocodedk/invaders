@@ -152,18 +152,11 @@ test('the other lands are unchanged by the Dawn Valley branch', () => {
   };
   for (const [id, want] of Object.entries(OTHERS_BEFORE)) assert.deepEqual([3, 20].flatMap((k) => [false, true].map((p) => hash(id, p, k))), want, id);
 });
-// taken before the Dawn Valley branch existed (Legs 3 and 6's lands; Leg 2's changed with the Pencil Wood branch, see course-land-wood-scenery.test.js, Leg 4's with the Kite Highlands, course-land-moor-scenery.test.js, Leg 5's with the Harbour of Bells, course-land-harbour-scenery.test.js)
+// taken before the Dawn Valley branch existed (Leg 3's land; Leg 2's changed with the Pencil Wood branch, see course-land-wood-scenery.test.js, Leg 4's with the Kite Highlands, course-land-moor-scenery.test.js, Leg 5's with the Harbour of Bells, course-land-harbour-scenery.test.js, Leg 6's with the Kiln Downs, course-land-kilns-scenery.test.js)
 const OTHERS_BEFORE = {
   "w22-3": [
     "3b4c51c4632c7d0d5d81fcf3f729699e6006d3ab",
     "8777dd3d08cd1133eca1a91b04191937e7391d1d",
     "4fe3465dbf3ed7a02d78379cd62962b37fcf2c88",
     "caac08ea081c59b94526352154ffda9f09aa3167"
-  ],
-  "w22-6": [
-    "a2a10236e3b9c7362fdd8554be9d88681f4a7526",
-    "f0182f885ba715866e8b48ce2073e3cb63d29d57",
-    "bb6b9fa292a6898618eb9470907526d050262902",
-    "57dd75f1851550ec12a1557ad37275728498a0af"
-  ]
-};
+  ]};
