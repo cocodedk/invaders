@@ -5,6 +5,7 @@
 import { W, rgba } from './sprites.js';
 import { PAL } from './wander-kit.js';
 import { STRIP_SPAN, dice, clear } from './course-land-valley.js';
+import { paintHarbourScenery } from './course-land-harbour-scenery.js';
 
 export const WATER_TRIES = 16; // buoys and ripples tried on a strip: the ones in the band and before the end stay
 export const WATER_MARGIN = 60; // px one keeps from its strip's edges
@@ -55,4 +56,5 @@ function buoy(g, p, painted) {
 
 export function paintHarbour(g, painted, k, seed, course, end) {
   for (const p of scatterWater(seed, k, course, end)) (p.buoy ? buoy : ripple)(g, p, painted);
+  paintHarbourScenery(g, painted, k, seed, course, end); // quays, boats, piers, coils and water lines between the buoys and ripples
 }
