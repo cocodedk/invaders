@@ -120,3 +120,16 @@
 - [ ] **Step 1: Failing tests:** the motes' colour has a contrast ratio of at least 3 against the parchment (`PAL`'s paper colour) and is outside the enemy fire's hue; the `R SUPER` hint is not drawn while the super runs; a caught Rebirth plays its own patch (`TROPHY_ON.rebirth`), not the spread's; `stateHash` changes when `course.hedgesPaid` changes, and adds nothing where it is absent.
 - [ ] **Step 2:** Run: fail. **Step 3:** Implement. Also: rename the trophy's `COIL_R` (`trophy-coil.js`) so it no longer shares a name with `course-dragon.js`'s; name the puff values in `react-trophy.js`; correct the "a screen of scroll" comments in `levels-8-harbour-open.js`, `levels-8-highlands-open.js`, `levels-8-kilns-open.js` to the halved alone time; put the Leg 5 pin's re-take comments in order. Re-take a Leg pin only if the hash moves it, with a comment.
 - [ ] **Step 4:** `npm test` passes. Commit `fix(world-22): motes that read, the super's hint, Rebirth's sound, the hedges in the hash`.
+
+### Task 10: Flights really do come sooner after a new creature
+
+The owner approved halving a new creature's alone time so other enemies arrive about 2.5 s after it; Task 0 only loosened the rule and moved no spawn, so in play each lone creature still has about a screen (about 5 s) to itself.
+
+**Files:** `test/core/course-lively-hunt.js` (`FOLLOW_SLACK`, `followGaps`), `test/core/course-lively.test.js`, the data of Legs 3-6 (`src/core/levels-8-flats*.js`, `-highlands*.js`, `-harbour*.js`, `-kilns*.js`), the Leg 3-5 pins, the spawn-count tests.
+
+**Interfaces:** Consumes `lonely(level)`, `LONE`, `LONE_GAP` (`course-fair-flats.js`). Produces `FOLLOW_SLACK = 120` (rows: how far past the alone time the first flight after a new creature may come) and `followGaps(level) -> string[]`.
+
+- [ ] **Step 1: Failing test:** for every leg in `LONE`, for each row from `lonely(level)`, the first air craft or turret spawn after it comes at a row in `[at + LONE_GAP, at + LONE_GAP + FOLLOW_SLACK]`; `followGaps` returns one line per lone creature that breaks it. Today it fails for the eight lone creatures (w22-3 7700/9400, w22-4 5200/10800, w22-5 5360/8720, w22-6 5700/8800).
+- [ ] **Step 2:** Run: fails.
+- [ ] **Step 3:** Move the nearest later flight, or add one of the leg's own Hush or a turret, to fit, with `unfair()` (the lone rules), `stoneless`, `bareGround`, `pacing`, `hunt` and `respawnCalms` still passing.
+- [ ] **Step 4:** Re-take the Leg 3-5 pins (comment: flights moved to half a screen after each new creature, the owner's halved alone time, 2026-11-29) and the spawn counts. `npm test` passes. Commit `feat(world-22): other enemies come half a screen after each new creature`.
