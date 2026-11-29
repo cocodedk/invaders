@@ -61,7 +61,7 @@ function firstBullet(world, s, start, dt, slow) {
 
 function shotsVsBullets(world, dt, slow) {
   for (const s of world.shots) {
-    if (s.life <= 0 || s.pattern === 'sonic' || s.pattern === 'missile') continue; // the sound wave breaks bullets its own way (sonic.js); a missile flies on to its target
+    if (s.life <= 0 || s.pattern === 'sonic' || s.pattern === 'missile' || s.pattern === 'mote') continue; // the sound wave breaks bullets its own way (sonic.js); a missile or a mote flies on to its target
     const start = { x: s.x - s.vx * dt, y: s.y - s.vy * dt };
     const hit = firstBullet(world, s, start, dt, slow);
     if (!hit) continue;

@@ -1,6 +1,7 @@
 import { emit } from './util.js';
 import { SONIC } from './kinds.js';
 import { SONIC_COOLDOWN, sonicArc } from './sonic.js';
+import { kitesOf } from './trophy-kites.js';
 import { superOn } from './super-meter.js';
 import { COOLDOWN, RAPID_COOLDOWN, MUZZLE, SHOT_SPEED, TRIDENT_R, HOMING_TURN, HOMING_SPEED, bolt, shotSpeed, escortsOf, twinOf } from './ship.js';
 
@@ -35,6 +36,7 @@ export function shoot(world) {
     world.shots.push(shot);
   }
   for (const e of escortsOf(s)) world.shots.push(bolt(e.x, e.y - MUZZLE, 0, -speed));
+  for (const k of kitesOf(s)) world.shots.push(bolt(k.x, k.y - MUZZLE, 0, -speed)); // the Kite Train's kites, one base bolt each
   for (const t of twinOf(s)) world.shots.push({ ...bolt(t.x, t.y - MUZZLE, 0, -speed), mirror: true });
   if (s.broadside > 0) sideGuns(world);
   emit(world, 'fire', { side: 'ship', x: at.x, y: at.y, power });

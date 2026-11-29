@@ -18,7 +18,7 @@ export const STRETCH_1 = [
   stone(2700, 1240), train(2800, 960), // the first Kite Train, alone: nothing else comes up for a screen of scroll on either side of it
   crane(4100, QUAY_L, -1), air(4200, 'g', 'swoop', 1300, 'aimed'), // the first bell crane, alone
   dragon(5360, 960), // the first dragon, alone: it coils round the glider, loops slip off it, the gun plinks its body
-  stone(5800, 700), turret(6560, 700), air(6600, 'g', 'swoop', 640, 'aimed'),
+  stone(5800, 700), air(5950, 'g', 'swoop', 1300, 'aimed'), turret(6560, 700), air(6600, 'g', 'swoop', 640, 'aimed'),
   stone(6900, 700), air(7000, 'g', 'swoop', 1000, 'aimed'), stone(7200, 1240), lantern(LANTERN_1, 'voice'), // the lantern's quiet stretch: a stone on the screen from its arrival
   air(7350, 'g', 'swoop', 600, 'aimed'), air(7550, 'g', 'cross', RIGHT, 'aimed'), // the freed rows (the record is 8180): a respawn skips these
   stone(7800, 700), stone(8200, 1240), // the quiet stretch goes on: the stones a respawn at the lantern rebuilds

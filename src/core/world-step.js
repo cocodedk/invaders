@@ -14,6 +14,8 @@ import { sonicHits } from './sonic-hit.js';
 import { stepCourse } from './course.js';
 import { cutBullets } from './course-cut.js';
 import { stepCurtain } from './trophy-curtain.js';
+import { stepMotes } from './trophy-motes.js';
+import { stepKites } from './trophy-kites.js';
 import { stepThorns } from './trophy-thorns.js';
 import { drawLine, lineStops } from './course-line.js';
 import { stepRun } from './course-run.js';
@@ -109,6 +111,8 @@ export function stepPlay(world, dt, input) {
   stepBeam(world, dt, input);
   stepFlame(world, dt, input);
   stepMissiles(world, dt, input);
+  stepMotes(world, dt); // the Flock's trophy (trophy-motes.js)
+  stepKites(world); // the Kite Train's: where the glider is, for its kites to trail (trophy-kites.js)
   if (world.course) {
     lineStops(world, slow); // the ink laid before this tick stops what flew into it, then this tick's move is drawn: it never shields itself
     drawLine(world, dt);
