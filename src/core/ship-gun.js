@@ -1,7 +1,8 @@
 import { emit } from './util.js';
 import { SONIC } from './kinds.js';
 import { SONIC_COOLDOWN, sonicArc } from './sonic.js';
-import { COOLDOWN, RAPID_COOLDOWN, MUZZLE, SHOT_SPEED, TRIDENT_R, HOMING_TURN, bolt, shotSpeed, escortsOf, twinOf } from './ship.js';
+import { superOn } from './super-meter.js';
+import { COOLDOWN, RAPID_COOLDOWN, MUZZLE, SHOT_SPEED, TRIDENT_R, HOMING_TURN, HOMING_SPEED, bolt, shotSpeed, escortsOf, twinOf } from './ship.js';
 
 // The ship's gun, moved out of ship.js unchanged: one trigger pull (shoot) and the broadside's pair (sideGuns).
 
@@ -20,16 +21,17 @@ const trident = (x, y, vx, vy) => ({ ...bolt(x, y, vx, vy), r: TRIDENT_R, triden
 // where, for the sound and the flash. The sound wave sends its one arc instead of the bolt (sonic.js).
 export function shoot(world) {
   const s = world.ship;
+  const sup = superOn(s); // the super's gun: the spread at the rapid rate, every bolt homing (super.js)
   const power = s.power?.kind ?? null;
-  s.cooldown = power === 'rapid' ? RAPID_COOLDOWN : power === SONIC ? SONIC_COOLDOWN : COOLDOWN;
+  s.cooldown = power === 'rapid' || sup ? RAPID_COOLDOWN : power === SONIC ? SONIC_COOLDOWN : COOLDOWN;
   s.shotAt = world.tick; // the tick of the last trigger pull, for the echo (echo.js)
   const at = { x: s.x, y: s.y - MUZZLE };
-  const speed = shotSpeed(power);
+  const speed = sup ? HOMING_SPEED : shotSpeed(power);
   if (power === SONIC) world.shots.push(sonicArc(at)); // one arc in place of the bolt (sonic.js)
-  else for (const deg of power === 'spread' ? SPREAD : [0]) {
+  else for (const deg of power === 'spread' || sup ? SPREAD : [0]) {
     const a = (deg * Math.PI) / 180;
     const shot = (power === 'trident' ? trident : bolt)(at.x, at.y, Math.sin(a) * speed, -Math.cos(a) * speed);
-    if (power === 'homing') shot.seek = HOMING_TURN;
+    if (power === 'homing' || sup) shot.seek = HOMING_TURN;
     world.shots.push(shot);
   }
   for (const e of escortsOf(s)) world.shots.push(bolt(e.x, e.y - MUZZLE, 0, -speed));

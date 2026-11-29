@@ -30,7 +30,7 @@ test('no event world 22 emits is silent: each makes a sound that exists, and onl
     assert.ok(played.length > 0, `${type} makes no sound`);
     for (const { name } of played) assert.equal(typeof SFX[name], 'function', `${type} -> ${name}`);
   }
-  assert.deepEqual(Object.keys(SILENT).sort(), ['cleared', 'failed', 'stealthOn', 'stealthOff', 'lockOn', 'missileLaunch', ...PENDING].sort()); // the arsenal's stealth and missile events are silent until the owner's flight
+  assert.deepEqual(Object.keys(SILENT).sort(), ['cleared', 'failed', 'stealthOn', 'stealthOff', 'lockOn', 'missileLaunch', 'superReady', 'superOn', ...PENDING].sort()); // the arsenal's stealth and missile events are silent until the owner's flight
 });
 
 test('a lantern, a seed, a struck bullet and a respawn sound where they happen; the ability at the ship, the gate over the whole field', () => {

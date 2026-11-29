@@ -5,6 +5,7 @@ import { hurtGround } from './course-ground.js';
 import { hurtable } from './course-shots.js';
 import { FLAME, EPS } from './kinds.js';
 import { emit } from './util.js';
+import { superOn } from './super-meter.js';
 
 // World 22's flame thrower: while the 'flame' power is active and fire is held there is no bolt, a cone of fire from the muzzle
 // instead. Every target whose centre lies within FLAME_RANGE of the muzzle and within FLAME_HALF of straight up collects FLAME_DPS a
@@ -23,7 +24,7 @@ export function inCone(t, from) {
 
 export function stepFlame(world, dt, input) {
   const s = world.ship;
-  const on = s.alive && s.power?.kind === FLAME && Boolean(input.fire);
+  const on = s.alive && (s.power?.kind === FLAME || superOn(s)) && Boolean(input.fire);
   if (on && !s.flame) emit(world, 'fire', { side: 'ship', x: s.x, y: s.y - MUZZLE, power: FLAME });
   s.flame = on;
   if (!on) return;

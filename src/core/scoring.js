@@ -3,6 +3,7 @@ import { emit } from './util.js';
 import { clamp } from './math.js';
 import { parOf } from './pars.js';
 import { bloomAt } from './course-bloom.js';
+import { fillMeter } from './super-meter.js';
 
 // Points, the combo and stars: every point the score gets is awarded here, by the same rules in every
 // level of every world. world.combo = { mult, timer }: every kill within COMBO_WINDOW of the last
@@ -46,6 +47,7 @@ export function awardKill(world, alien, scored = true) {
   emit(world, 'kill', { id, role, x, y, score: points, mult: c.mult, scored });
   emit(world, 'explode', { x, y, size: 1 });
   bloomAt(world, x, y); // world 22: the ground there wakes green
+  if (scored) fillMeter(world); // world 22: the super's meter
 }
 
 // `points` on the score and nothing else moved: no combo. A broken bullet's (world 22, course-cut.js).

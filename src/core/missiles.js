@@ -29,7 +29,7 @@ export const LAUNCH_FAN = 0.3; // rad between two missiles as they leave the muz
 const isMissile = (s) => s.pattern === 'missile';
 
 // What can be locked, in a fixed order: { key, x, y, rx }, rx how far it reaches sideways from its centre.
-function lockables(world) {
+export function lockables(world) {
   const list = [];
   for (const a of world.aliens) if (a.hp > 0 && inView(a)) list.push({ key: `a${a.id}`, x: a.x, y: a.y, rx: ALIEN_R });
   for (const p of liveParts(world)) if ((p.weak || p.armor) && inView(p)) list.push({ key: `p${p.id}`, x: p.x, y: p.y, rx: p.w / 2 });
@@ -48,16 +48,21 @@ function pick(world, ids) {
   return best;
 }
 
-function launch(world) {
+// One missile at each of the target keys `ids`, fanned about straight up from the muzzle.
+export function launchAt(world, ids) {
   const s = world.ship;
-  const n = s.lock.ids.length;
-  s.lock.ids.forEach((targetId, i) => {
+  const n = ids.length;
+  ids.forEach((targetId, i) => {
     const a = -Math.PI / 2 + (i - (n - 1) / 2) * LAUNCH_FAN;
     const at = { x: s.x, y: s.y - MUZZLE };
     world.shots.push({ pattern: 'missile', ...at, vx: Math.cos(a) * MISSILE_SPEED, vy: Math.sin(a) * MISSILE_SPEED, r: MISSILE_R, life: MISSILE_LIFE, dmg: MISSILE_DMG, targetId });
     emit(world, 'missileLaunch', { ...at, n: i });
   });
-  s.lock = null;
+}
+
+function launch(world) {
+  launchAt(world, world.ship.lock.ids);
+  world.ship.lock = null;
 }
 
 function sweep(world, dt, tapped) {

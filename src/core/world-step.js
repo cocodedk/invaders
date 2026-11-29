@@ -1,5 +1,6 @@
 import { stepShip } from './ship.js';
 import { stepStealth } from './stealth.js';
+import { stepSuper } from './super.js';
 import { stepAliens, spawnWave } from './aliens.js';
 import { stepBoss } from './boss.js';
 import { applyTwist } from './twists.js';
@@ -97,6 +98,7 @@ export function stepPlay(world, dt, input) {
   for (const b of world.bullets) stepBullet(b, slow, world);
   stepShip(world, dt, input);
   stepStealth(world, dt, input);
+  stepSuper(world, dt, input);
   stepAliens(world, slow);
   stepBoss(world, slow);
   tickPower(world, dt);

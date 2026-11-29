@@ -45,6 +45,8 @@ export const SILENT = {
   stealthOff: 'the arsenal: stealth ends; likewise',
   lockOn: 'the arsenal: a missile locks; the view draws the mark and the sounds leave it to it until the owner\'s flight',
   missileLaunch: 'the arsenal: a missile leaves; likewise',
+  superReady: 'the arsenal: the meter fills; the HUD flashes it and the sounds leave it to it until the owner\'s flight',
+  superOn: 'the arsenal: the super begins; likewise',
 };
 
 const at = (e) => ({ x: e.x });

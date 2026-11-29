@@ -4,6 +4,7 @@ import { restoreScore } from './scoring.js';
 import { emit } from './util.js';
 import { lastHoldBroken } from './course-hold.js';
 import { endStealth } from './stealth.js';
+import { endSuper } from './super.js';
 
 // Checkpoints and death in a course (world 22). A checkpoint is a ground object (course-ground.js); the tick its y
 // reaches RESPAWN_Y it is reached: the course keeps a small record of that moment, course.check, never a copy of the world:
@@ -63,6 +64,7 @@ function respawn(world) {
     lives: Math.max(LIVES, c.lives), bombs: c.bombs, invuln: INVULN, power: null, reserve: null, broadside: 0,
   });
   endStealth(world); // the charges stay, the stealth does not
+  endSuper(world); // the meter stays, the super does not
   emit(world, 'respawn', { x: c.x, y: RESPAWN_Y });
 }
 
