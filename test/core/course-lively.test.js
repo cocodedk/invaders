@@ -1,10 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { HEIGHT } from '../../src/core/kinds.js';
-import { RESPAWN_Y } from '../../src/core/course-check.js';
 import { SPAWN_Y } from '../../src/core/course-kinds.js';
 import { quietStretches } from './course-fair-kit.js';
-import { stoneless, LIVELY } from './course-lively-kit.js';
+import { stoneless, LIVELY, ON_LINE, ENTRY_GAP } from './course-lively-kit.js';
 import { levelById } from '../../src/core/levels.js';
 import { courseLevel, FAIR_COURSE } from './course-kit.js';
 
@@ -21,9 +20,9 @@ const bare = () => { // the fair course less every stone
   data.spawns = data.spawns.filter((e) => e.kind !== 'stone');
   return courseLevel(data);
 };
-const covering = (lo, hi) => { // stones so that one is on the screen at every dist the ship spends in the stretch
-  const ats = [];
-  for (let at = lo + RESPAWN_Y - SPAWN_Y + SPAWN_Y; at < hi + SPAWN_Y + HEIGHT && ats.length < MAX_STONES; at += HEIGHT) ats.push(at);
+const covering = (lo, hi) => { // stones so that one is on the screen from the lantern's arrival at lo, and after a respawn too
+  const ats = [lo - ENTRY_GAP]; // on the screen from the arrival (dist lo) on
+  for (let at = lo + ON_LINE + 1; at < hi + SPAWN_Y + HEIGHT && ats.length < MAX_STONES; at += HEIGHT - ENTRY_GAP) ats.push(at);
   return ats;
 };
 
@@ -44,6 +43,22 @@ test('stoneless fails a stretch whose stones leave a dist with none on the scree
   const ats = quietStretches(level).flatMap(([lo, hi]) => covering(lo, hi));
   assert.deepEqual(stoneless(withStones(ats)), []);
   assert.equal(stoneless(withStones(ats.slice(1))).length, 1);
+});
+
+test('stoneless fails a stretch whose only cover is a stone a respawn does not bring back', () => {
+  const level = bare();
+  const stretches = quietStretches(level);
+  const ats = stretches.flatMap(([lo, hi]) => covering(lo, hi));
+  const [lo] = stretches[1];
+  const old = lo + ON_LINE - HEIGHT / 2; // spawned before the record's dist, so gone after a respawn
+  const swapped = ats.filter((at) => at < lo || at > lo + ON_LINE + HEIGHT).concat(old, lo + ON_LINE + HEIGHT * 3);
+  assert.equal(stoneless(withStones(swapped)).length, 1);
+});
+
+test('stoneless fails a checkpoint whose lantern comes down over bare ground', () => {
+  const level = bare();
+  const ats = quietStretches(level).flatMap(([lo, hi], i) => covering(lo, hi).filter((at) => i === 0 || at > lo + ENTRY_GAP));
+  assert.equal(stoneless(withStones(ats)).length, 1);
 });
 
 test('every lively leg has a stone on the screen all through its quiet stretches', () => {
