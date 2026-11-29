@@ -130,3 +130,12 @@ test('pacing finds none when the air craft come closer than ACTION_GAP_MAX', () 
   const close = Array.from({ length: 12 }, (_, i) => PACE_START + (i * GAP_ROWS) / 3);
   assert.deepEqual(pacing(flights(close)), []);
 });
+
+test('pacing counts a live turret in view as something to fight', () => {
+  const last = PACE_START + 8 * GAP_ROWS;
+  const level = flights([PACE_START, last]);
+  const turrets = Array.from({ length: 4 }, (_, i) => ({ kind: 'turret', at: SPAWN_Y + PACE_START + i * HEIGHT * 0.9, x: col(0.5), hp: 999 }));
+  level.course.spawns = [...level.course.spawns, ...turrets].sort((a, b) => a.at - b.at);
+  assert.deepEqual(pacing(level), []);
+  assert.equal(pacing(flights([PACE_START, last])).length, 1);
+});
