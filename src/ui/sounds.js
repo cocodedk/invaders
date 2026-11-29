@@ -25,7 +25,7 @@
 // a hit. A pillar and a gate, the big ones, sound as an armored alien, the rest as a grunt. The rest of its events have sounds of their own
 // (sfx-road.js): a lantern chime at a `checkpoint`, a glow at an `ability` (at the ship, the event has no x), a pop at a `seedBurst`, a crack
 // at a struck bullet (`chip`) and at a broken one (`cut`, which the road's style cracks), a swell at a `respawn`, a pencil scratch at a `lineStop`, a twig's snap after a thorn's break, a flood and a chord at a
-// `holdBreak`; Leg 3's `lasso` (a climbing chime, a bell for each thing caught), `shardBounce` (a glassy ping) and `flockScatter` (a soft flutter of wings), sfx-flats.js; Leg 4's `runBurst` (a falling brush stroke), `brushCut` (a string's snap) and `gustIn` (a soft breath), sfx-highlands.js; and a kite shot down (a `kill` in this world: the ground's breaks are `groundKill`s) flutters, a paper rustle over the kill's stab.
+// `holdBreak`; Leg 3's `lasso` (a climbing chime, a bell for each thing caught), `shardBounce` (a glassy ping) and `flockScatter` (a soft flutter of wings), sfx-flats.js; Leg 4's `runBurst` (a falling brush stroke), `brushCut` (a string's snap) and `gustIn` (a soft breath), sfx-highlands.js; and a kite shot down (a `kill` in this world: the ground's breaks are `groundKill`s) flutters, a paper rustle over the kill's stab. The arsenal's events (sfx-arsenal.js): stealth's shimmer sinking and lifting, a tick for each lock, a whoosh for each missile, a chime when the meter fills and a drop under a chord when the super begins.
 import { THORN } from '../core/course-kinds.js';
 import { CHAIN } from '../core/boss-phase.js';
 import { MID_X, WIDTH } from '../core/kinds.js';
@@ -41,12 +41,6 @@ export const SILENT = {
   phoenixRise: 'Leg 6: a phoenix rises again; left silent on purpose until the owner\'s flight',
   singe: 'Leg 6: a phoenix sets the line alight; left silent on purpose until the owner\'s flight',
   emberPen: 'Leg 6: the coal reaches the pen; left silent on purpose until the owner\'s flight',
-  stealthOn: 'the arsenal: stealth begins; the view draws the shimmer and the sounds leave it to it until the owner\'s flight',
-  stealthOff: 'the arsenal: stealth ends; likewise',
-  lockOn: 'the arsenal: a missile locks; the view draws the mark and the sounds leave it to it until the owner\'s flight',
-  missileLaunch: 'the arsenal: a missile leaves; likewise',
-  superReady: 'the arsenal: the meter fills; the HUD flashes it and the sounds leave it to it until the owner\'s flight',
-  superOn: 'the arsenal: the super begins; likewise',
 };
 
 const at = (e) => ({ x: e.x });
@@ -156,6 +150,12 @@ export function eventSounds(events, world, play) {
       case 'phoenixFold': play('phoenixFold', at(e)); break; // a whoosh
       case 'emberOut': play('emberOut', at(e)); break; // the coal's hiss
       case 'stackPuff': play('stackPuff', at(e)); break; // the stack's pop
+      case 'stealthOn': play('stealthOn', at(e)); break; // the arsenal (sfx-arsenal.js): a shimmer sinking
+      case 'stealthOff': play('stealthOff', at(e)); break; // lifting
+      case 'lockOn': play('lockOn', { x: e.x, n: e.n }); break; // a tick a step higher for each target
+      case 'missileLaunch': play('missileLaunch', { x: e.x, n: e.n }); break; // a whoosh
+      case 'superReady': play('superReady', at(e)); break; // a climbing chime
+      case 'superOn': play('superOn', at(e)); break; // a drop under a chord
       default: break; // SILENT
     }
   }

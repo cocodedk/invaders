@@ -3,7 +3,7 @@ import { MAX_BULLETS, addBullets } from './aliens.js';
 import { emitPattern } from './patterns.js';
 import { makePickup, dropPickup } from './powerups.js';
 import { awardPoints } from './scoring.js';
-import { fillMeter } from './super-meter.js';
+import { fillMeter, superOn, SUPER_GATE_SHARE } from './super-meter.js';
 import { bloomAt } from './course-bloom.js';
 import { emit } from './util.js';
 import { inView, hpFor, BOXES, THORN, SHARD, CRANE, ASH, STACK } from './course-kinds.js';
@@ -64,7 +64,7 @@ export function stepGround(world, dt) {
 // it paid and the multiplier they came at, as a 'kill' does), and a crate drops what it holds. Anything that has no hp to lose (a checkpoint) or has broken already ignores the call.
 export function hurtGround(world, g, dmg) {
   if (!Object.hasOwn(GROUND_SCORE, g.kind) || !(g.hp > 0)) return;
-  g.hp = Math.max(0, g.hp - dmg);
+  g.hp = Math.max(0, g.hp - (g.kind === 'gate' && superOn(world.ship) ? dmg * SUPER_GATE_SHARE : dmg)); // a hold's gates stand against the super (super-meter.js)
   if (g.hp > 0) {
     emit(world, 'groundHit', { kind: g.kind, x: g.x, y: g.y });
     return;

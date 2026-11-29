@@ -4,6 +4,7 @@ import { emit } from './util.js';
 // It lives apart from super.js, which imports the heavy weapons, so scoring.js can take it without a cycle.
 export const SUPER_KILLS = 40; // scoring deaths that fill the meter
 export const SUPER_SECS = 5; // s the super runs
+export const SUPER_GATE_SHARE = 0.25; // the share of a hit that a hold's gate takes while the super runs: the Great Kiln still stands a good part of its plain hold (course-arsenal-flight.test.js)
 
 export const superOn = (ship) => ship.super > 0;
 
