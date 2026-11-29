@@ -152,14 +152,8 @@ test('the other lands are unchanged by the Dawn Valley branch', () => {
   };
   for (const [id, want] of Object.entries(OTHERS_BEFORE)) assert.deepEqual([3, 20].flatMap((k) => [false, true].map((p) => hash(id, p, k))), want, id);
 });
-// taken before the Dawn Valley branch existed (Legs 2 to 6's lands)
+// taken before the Dawn Valley branch existed (Legs 3 to 6's lands; Leg 2's changed with the Pencil Wood branch, see course-land-wood-scenery.test.js)
 const OTHERS_BEFORE = {
-  "w22-2": [
-    "8c0db4aa2dd3fedd88d7c164f033abfdf21204cf",
-    "23b75c9b5f17304edab9dcc6784440657626b563",
-    "5959e6d819d0ecc24157ee85a6d1294182eba058",
-    "e3db62880b09de659fb3b8edb5dc5e17bd85c36d"
-  ],
   "w22-3": [
     "3b4c51c4632c7d0d5d81fcf3f729699e6006d3ab",
     "8777dd3d08cd1133eca1a91b04191937e7391d1d",

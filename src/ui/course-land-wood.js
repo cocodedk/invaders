@@ -11,6 +11,7 @@ import { PAL } from './wander-kit.js';
 import { STRIP_SPAN, dice, clear, WOBBLES } from './course-land-valley.js';
 import { landEnd } from './course-land-end.js';
 import { paintTrace } from './course-land-trace.js';
+import { paintWoodScenery } from './course-land-wood-scenery.js';
 
 export const CROWN_TRIES = 22; // spots tried for canopies on a strip: the ones in the band and off the path stay
 export const CLEARING_TRIES = 2;
@@ -131,5 +132,6 @@ export function paintWood(g, painted, k, seed, course, end) {
   for (const c of clearings) clearing(g, c, painted);
   path(g, k, painted, end);
   paintTrace(g, painted, k, course);
+  paintWoodScenery(g, painted, k, seed, course, end); // lies on the ground, under the canopies
   for (const t of crowns) crown(g, t, painted);
 }
