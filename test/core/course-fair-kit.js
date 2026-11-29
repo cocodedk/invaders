@@ -27,8 +27,8 @@ import { rowsOf, courseRows, blocksOf, widestGap } from './course-fair-rows.js';
 //   walls    the keyframes are in order of `at`; slope: no edge moves faster than WALL_SLOPE_MAX px a px of scroll (R21)
 //   band     at every row the widest gap the walls, the pillars and the hedges that leave a way round leave is at least BAND_MIN
 //   buried   no turret, crate, stone, checkpoint, pillar or thorn piece stands in rock (a ground object counts from its edge, GROUND_R)
-//   quiet    nothing but a stone (HARMLESS) comes up in the stretch of the start and of every checkpoint: from the row the ship is put on to the top of the
-//            screen the checkpoint was reached on, and RESPAWN_SAFE s of scroll more; open: the walls leave the whole width open
+//   quiet    nothing but a stone (HARMLESS) comes up in the stretch of the start and of every checkpoint: the respawn's window, the rows after the record's
+//            dist up to RESPAWN_SAFE s of scroll more; open: the walls leave the whole width open
 //            along it (R20)
 //   length   the course is at least as long as every hold's stop, and exactly that plus END_RUN when the last entry is a hold: the leg ends on it,
 //            runs on END_RUN px of scroll past its stop once the gates have fallen, and clears there
