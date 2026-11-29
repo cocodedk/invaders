@@ -69,6 +69,7 @@ function rams(world) {
     if (a.hp <= 0 || !(free || isSwooping(a))) continue;
     if (pathDist2(world.ship, a) <= reach && hitShip(world, 'ram')) {
       a.hp = 0;
+      a.rammed = true; // not downed: a creature it kills drops no trophy (trophy.js dropFor)
       awardKill(world, a, false);
       if (a.shell) lightFuse(world, a);
     }

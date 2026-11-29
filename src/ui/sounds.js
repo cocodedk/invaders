@@ -31,6 +31,7 @@ import { CHAIN } from '../core/boss-phase.js';
 import { MID_X, WIDTH } from '../core/kinds.js';
 import { BIG_GROUND } from '../fx/react-ground.js';
 import { WANDER_WORLD } from './wander-kit.js';
+import { CUT_BY } from './sfx-trophy.js';
 
 export const SILENT = {
   failed: 'the failed screen plays the stinger',
@@ -102,7 +103,7 @@ export function eventSounds(events, world, play) {
       case 'bossDeath': play('bossDeath', at(e)); break;
       case 'lightning': play('thunder', { strength: e.strength, x: e.x }); break;
       case 'gust': if (e.wind) play('gust', { wind: e.wind, x: MID_X }); break;
-      case 'cut': play('cut', at(e)); break;
+      case 'cut': play(CUT_BY[e.by] ?? 'cut', at(e)); break; // a trophy's own break sounds its own (sfx-trophy.js)
       case 'acid': play('acid', at(e)); break;
       case 'teleport': play('teleport', at(e)); break;
       case 'bulletTime': play(e.on ? 'bulletOn' : 'bulletOff'); break;

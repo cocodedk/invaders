@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TROPHY, TROPHY_GAP, REBIRTH_BURST, REBIRTH_CHIME } from '../../src/ui/sfx-trophy.js';
+import { TROPHY, TROPHY_ON, TROPHY_GAP, CUT_BY, REBIRTH_BURST, REBIRTH_CHIME } from '../../src/ui/sfx-trophy.js';
 import { SFX, ROAD_GAPS } from '../../src/ui/sfx.js';
 import { eventSounds, SILENT } from '../../src/ui/sounds.js';
 import { kitFor } from '../../src/ui/sound-data.js';
@@ -31,4 +31,23 @@ test('the rebirth event is no longer silent: it sounds at the glider\'s x', () =
   const out = [];
   eventSounds([{ type: 'rebirth', x: 640, y: 900 }], { boss: null }, (name, o) => out.push({ name, ...o }));
   assert.deepEqual(out, [{ name: 'rebirth', x: 640 }]);
+});
+
+test('each trophy has a caught sound of its own, not the spread\'s, and its bullet-break where it makes one', () => {
+  for (const kind of ['curtain', 'thorns', 'motes', 'kites', 'coil']) {
+    assert.equal(typeof TROPHY_ON[kind], 'function', kind);
+    const { a, nodes } = fakeVoice(KIT);
+    SFX.powerOn(a, { kind });
+    const own = fakeVoice(KIT);
+    TROPHY_ON[kind](own.a);
+    assert.ok(nodes.length > 0 && nodes.length === own.nodes.length, `${kind} plays its own patch, not the spread's`);
+  }
+  assert.deepEqual(Object.values(CUT_BY).sort(), ['coilCut', 'curtainCut']);
+  for (const name of Object.values(CUT_BY)) assert.ok(SFX[name] && TROPHY_GAP[name] > 0 && Object.hasOwn(ROAD_GAPS, name), name);
+});
+
+test('a cut a trophy made plays its own break, any other the plain cut', () => {
+  const out = [];
+  eventSounds([{ type: 'cut', x: 640, by: 'curtain' }, { type: 'cut', x: 640, by: 'coil' }, { type: 'cut', x: 640 }], { boss: null }, (name) => out.push(name));
+  assert.deepEqual(out, ['curtainCut', 'coilCut', 'cut']);
 });

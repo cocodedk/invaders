@@ -1,6 +1,6 @@
 import { clamp } from './math.js';
 import { ZONE } from './ship.js';
-import { makePickup } from './powerups.js';
+import { makePickup, dropPickup } from './powerups.js';
 
 export { CURTAIN_T, THORNS_T, MOTES_T, KITES_T, COIL_T, REBIRTH_T, TROPHIES } from './kinds.js'; // defined in kinds.js, so ship-gun.js can read them without a cycle
 // Trophies (world 22): the power a defeated creature leaves, one kind each. A trophy is a power like any other (powerups.js collect: it
@@ -9,4 +9,11 @@ export { CURTAIN_T, THORNS_T, MOTES_T, KITES_T, COIL_T, REBIRTH_T, TROPHIES } fr
 // A trophy of `kind` falls from (x, y), kept inside the player's zone as every drop is. It draws no rng.
 export function dropTrophy(world, kind, x, y) {
   world.pickups.push(makePickup(kind, clamp(x, ZONE.x0, ZONE.x1), y));
+}
+
+// A creature's death at `a` (a part of it): its trophy when the player downed it, the usual random pickup when it was rammed (collide.js sets a.rammed)
+// or is an elder (course-dragon.js), which drops nothing new.
+export function dropFor(world, kind, a) {
+  if (a.rammed === true || a.elder === true) dropPickup(world, a);
+  else dropTrophy(world, kind, a.x, a.y);
 }

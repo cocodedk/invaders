@@ -1,6 +1,6 @@
 import { ALIEN_R, EPS } from './kinds.js';
 import { ROLE } from './levels-2.js';
-import { dropTrophy, MOTES_T, KITES_T } from './trophy.js';
+import { dropFor, MOTES_T, KITES_T } from './trophy.js';
 import { emit } from './util.js';
 import { SPAWN_Y } from './course-kinds.js';
 
@@ -68,7 +68,7 @@ export function dropLast(world, all) {
     const mine = all.filter((a) => a.group === group);
     if (mine.some((a) => a.hp > 0)) continue;
     const dead = mine.filter((a) => !a.left);
-    if (dead.length > 0) dropTrophy(world, dead.at(-1).path === 'train' ? KITES_T : MOTES_T, dead.at(-1).x, dead.at(-1).y);
+    if (dead.length > 0) dropFor(world, dead.at(-1).path === 'train' ? KITES_T : MOTES_T, { ...dead.at(-1), rammed: dead.some((d) => d.rammed) }); // a rammed member means the group was not all downed
   }
 }
 

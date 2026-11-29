@@ -1,11 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CURTAIN_T, THORNS_T, MOTES_T, KITES_T, COIL_T, REBIRTH_T, dropTrophy } from '../../src/core/trophy.js';
+import { CURTAIN_T, THORNS_T, MOTES_T, KITES_T, COIL_T, REBIRTH_T, TROPHIES, dropTrophy } from '../../src/core/trophy.js';
 import { hurtAlien } from '../../src/core/aliens.js';
 import { hurtGround } from '../../src/core/course-ground.js';
 import { stepPickups, POWER_TIME } from '../../src/core/powerups.js';
 import { launched, col } from './course-kit.js';
 import { step, seconds } from './world-kit.js';
+import { hold, kite, gate, standing } from './course-kit.js';
 
 // Trophies (world 22): what a defeated creature drops, where it died (trophy.js). Each site is one creature's death.
 const entry = (path, o = {}) => ({ kind: 'air', at: 0, role: 'g', path, x: col(0.5), pattern: 'aimed', ...o });
@@ -115,4 +116,36 @@ test('a caught trophy takes the slot, sends the running power to the reserve and
   assert.deepEqual(w.ship.power, { kind: COIL_T, left: POWER_TIME });
   assert.deepEqual(w.ship.reserve, { kind: 'rapid', left: 4 });
   assert.equal(w.ship.powersUsed, before + 1);
+});
+
+// A creature the player did not down drops no new trophy (a random pickup may stay): a ram sets hp 0 and a.rammed, an elder drops nothing new.
+const ram = (w, a) => { w.ship.invuln = 0; w.ship.x = a.x; w.ship.y = a.y; step(w); };
+const noTrophy = (w) => w.pickups.every((p) => !TROPHIES.includes(p.kind));
+
+test('ramming a dragon head, a phoenix body or a train\'s last kite drops no trophy', () => {
+  for (const [path, role, pattern] of [['dragon', 'u', 'heavy'], ['phoenix', 'a', 'rain']]) {
+    const w = flown([entry(path, { role, pattern })], 0.5);
+    ram(w, w.aliens.find((a) => a.path === path && a.i === 0));
+    step(w);
+    assert.ok(noTrophy(w), path);
+  }
+  const w = flown([entry('train')]);
+  const all = w.aliens.filter((a) => a.path === 'train');
+  for (const a of all.slice(1)) hurtAlien(w, a, 99);
+  ram(w, all[0]);
+  step(w);
+  assert.ok(noTrophy(w), 'train');
+  assert.ok(w.ship.lives < 3 || w.ship.invuln > 0, 'the ram hit the glider');
+});
+
+test('the Bell Mole\'s elder dragon drops no coil when downed', () => {
+  const w = standing([hold({ elder: true, targets: [600, 960, 1320].map((x) => gate(x)), flights: [kite(0, { role: 'd', x: 500 })] })]);
+  w.ship.invuln = Infinity;
+  w.ship.cooldown = Infinity;
+  step(w);
+  const head = w.aliens.find((a) => a.elder && a.i === 0);
+  assert.ok(head);
+  hurtAlien(w, head, 1e6);
+  step(w);
+  assert.ok(noTrophy(w));
 });

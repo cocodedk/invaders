@@ -27,8 +27,8 @@ export const CUT_SCORE = 10; // points for breaking a bullet, the combo untouche
 
 const shootable = (b) => b.life > 0 && Object.hasOwn(BULLET_HP, b.pattern);
 
-// `dmg` hp off the bullet: a chip, or the break.
-export function hurtBullet(world, b, dmg) {
+// `dmg` hp off the bullet: a chip, or the break (`by` names a trophy that broke it, so its cut sounds its own).
+export function hurtBullet(world, b, dmg, by) {
   b.hp ??= BULLET_HP[b.pattern];
   b.hp -= dmg;
   if (b.hp > 0) {
@@ -38,7 +38,7 @@ export function hurtBullet(world, b, dmg) {
   b.life = 0;
   b.near = true; // settled: a cut is not a dodge, even inside the near band (R37)
   awardFlat(world, CUT_SCORE);
-  emit(world, 'cut', { x: b.x, y: b.y, pattern: b.pattern });
+  emit(world, 'cut', { x: b.x, y: b.y, pattern: b.pattern, ...(by ? { by } : {}) });
 }
 
 // The shootable bullet the shot `s` met first this tick (the nearest to where its path started, `start`) and how far off

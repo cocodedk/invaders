@@ -16,6 +16,6 @@ export function stepCurtain(world) {
   if (!s.alive || s.power?.kind !== CURTAIN_T) return;
   for (const b of world.bullets) {
     if (b.life <= 0) continue;
-    if (Math.abs(b.x - s.x) <= CURTAIN_W / 2 + b.r && Math.abs(b.y - curtainY(s)) <= CURTAIN_H / 2 + b.r) hurtBullet(world, b, Infinity);
+    if (Math.abs(b.x - s.x) <= CURTAIN_W / 2 + b.r && Math.abs(b.y - curtainY(s)) <= CURTAIN_H / 2 + b.r) hurtBullet(world, b, Infinity, CURTAIN_T);
   }
 }

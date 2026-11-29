@@ -53,7 +53,7 @@ export function stepCoil(world, dt) {
   s.coilA += COIL_SPIN * dt;
   const segs = coilSegments(s);
   for (const b of world.bullets) {
-    if (b.life > 0 && segs.some((p) => Math.hypot(b.x - p.x, b.y - p.y) <= COIL_SEG_R + b.r)) hurtBullet(world, b, Infinity);
+    if (b.life > 0 && segs.some((p) => Math.hypot(b.x - p.x, b.y - p.y) <= COIL_SEG_R + b.r)) hurtBullet(world, b, Infinity, COIL_T);
   }
   s.biteCool = Math.max(0, s.biteCool - dt);
   if (s.biteCool > 0) return;

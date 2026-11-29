@@ -3,7 +3,7 @@ import { SHIP_R, FREE_ZONE } from './ship.js';
 import { ROLE } from './levels-2.js';
 import { addBullets } from './aliens.js';
 import { emitPattern } from './patterns.js';
-import { dropTrophy, COIL_T } from './trophy.js';
+import { dropFor, COIL_T } from './trophy.js';
 import { clamp } from './math.js';
 import { emit } from './util.js';
 import { SPAWN_Y, SHOT_SECS, inView } from './course-kinds.js';
@@ -145,7 +145,7 @@ function breathe(world, head, dt) {
 function fold(world, head, all) {
   for (const a of all) if (a.group === head.group) a.hp = 0;
   emit(world, 'dragonFold', { x: head.x, y: head.y });
-  dropTrophy(world, COIL_T, head.x, head.y);
+  dropFor(world, COIL_T, head);
 }
 
 // One tick of every dragon, `dt` being the enemy time: a head that has just died folds its dragon, then the parts fly on, the head locks the coil
