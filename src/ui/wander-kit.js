@@ -15,5 +15,6 @@ export const PAL = {
   moor: '#c9d3a0', heather: '#8f5fb8', gorse: '#f0cf3c', // Leg 4's moor (course-land-moor.js; the brush's RUN_COLOURS, course-line-view.js, are heather and gorse)
   water: '#b5d3d1', waterLine: '#7fa9a8', vermilion: '#d8492b', // Leg 5's harbour: still water, its ripples, and the buoys' and belfry roofs' paint (course-land-harbour.js)
   downs: '#b9c488', fireflyGold: '#f6d860', kilnRose: '#e8707c', brick: '#b0674d', brickDark: '#6e3b2e', night: '#5a40c4', // Leg 6's Kiln Downs at firefly night (course-land-kilns.js, course-sprites-kilns.js)
+  salt: '#e6ebe4', saltLine: '#9aa8a2', pool: '#c4dfe8', poolSky: '#f4e3b8', // Leg 3's Mirror Flats: the salt, its cracks, a pool and the sky it holds, a cone's snow (course-land-flats.js)
   lacquer: '#e8c23a', woodBare: '#ecd3a0', // the fallen pencil (course-land-trace.js)
 };
