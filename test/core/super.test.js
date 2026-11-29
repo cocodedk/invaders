@@ -172,6 +172,9 @@ test('a respawn keeps the meter and ends a super that runs', () => {
   assert.equal(world.ship.alive, true);
   assert.equal(world.ship.meter, 17);
   assert.equal(world.ship.super, 0);
+  assert.equal(world.ship.power, null, 'the power the death should drop is not given back by the super\'s end');
+  assert.equal(world.ship.reserve, null);
+  assert.equal(world.ship.paused, null);
 });
 
 test('worlds with no course have no meter: a kill fills nothing', () => {

@@ -145,5 +145,5 @@ test('an idle flight never fills the field: the hold loses no flight to a full s
 
 // A swallowed entry once slipped through (a spawn lost without a failing test); re-take this number from `levelById('w22-2').course.spawns.length` when the course data is changed on purpose.
 test('Leg 2 keeps every spawn it was authored with', () => {
-  assert.equal(leg.course.spawns.length, 158);
+  assert.equal(leg.course.spawns.length, 159);
 });

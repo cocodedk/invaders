@@ -18,10 +18,11 @@ export const STRETCH_1 = [
   stone(4900, 1240), train(5200, 960), stone(5900, 700), turret(6360, 1100), // the first Kite Train, alone: nothing else comes up for a screen of scroll on either side of it
   air(6750, 'g', 'swoop', 1000, 'aimed'), stone(6900, 700), air(7000, 'g', 'swoop', 1000, 'aimed'), stone(7200, 1240), lantern(LANTERN_1, 'brush'), // the lantern's quiet stretch: a stone on the screen from its arrival
   air(7350, 'g', 'swoop', 600, 'aimed'), air(7550, 'g', 'cross', RIGHT, 'aimed'), air(7750, 'g', 'swoop', 1300, 'aimed'), // the freed rows (the record is 8180): a respawn skips these
-  stone(7800, 700), stone(8200, 1240), // the quiet stretch goes on: the stones a respawn at the lantern rebuilds
+  stone(7800, 700), turret(8050, 1000), /* in view as the lantern is reached (see levels-8.js) */ stone(8200, 1240), // the quiet stretch goes on: the stones a respawn at the lantern rebuilds
 ];
 
 export const STRETCH_2 = [
+  turret(8700, 960), // in view just after the lantern's window, so the screen is not bare until the Flock
   ...stoneRow(8750, 160, 1360, 150), flock(9100, 1640), // the stone row, and the Flock just past its far end
   air(9300, 'g', 'swoop', 700, 'aimed'), turret(9400, 500), turret(9400, 1420), crate(9550, 960, 2, 'bomb'),
   train(10800, 960), stone(11300, 700), // the first Train after the brush, alone, in quiet air

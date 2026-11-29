@@ -15,6 +15,7 @@ import { superOn } from './super-meter.js';
 export const FLAME_RANGE = 320; // px from the muzzle
 export const FLAME_HALF = 0.35; // rad: half the cone's opening (about 20 degrees)
 export const FLAME_DPS = BEAM_DPS * 2; // damage a second to everything in the cone
+export const FLAME_BEAT = 0.18; // s between the 'fire' events a lit flame sends (the sound's puffs; the first goes up as it lights)
 
 export function inCone(t, from) {
   const dx = t.x - from.x;
@@ -25,7 +26,11 @@ export function inCone(t, from) {
 export function stepFlame(world, dt, input) {
   const s = world.ship;
   const on = s.alive && (s.power?.kind === FLAME || superOn(s)) && Boolean(input.fire);
-  if (on && !s.flame) emit(world, 'fire', { side: 'ship', x: s.x, y: s.y - MUZZLE, power: FLAME });
+  s.flameBeat = on ? (s.flame ? s.flameBeat - dt : 0) : 0;
+  if (on && s.flameBeat <= EPS) {
+    s.flameBeat = FLAME_BEAT;
+    emit(world, 'fire', { side: 'ship', x: s.x, y: s.y - MUZZLE, power: FLAME });
+  }
   s.flame = on;
   if (!on) return;
   const from = { x: s.x, y: s.y - MUZZLE };

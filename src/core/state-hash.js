@@ -73,6 +73,16 @@ const courseParts = ({ course }) => {
     ...(course.kindled > 0 ? ['kindled', course.kindled] : [])]; // Leg 6's kindles, once any
 };
 
+// World 22's arsenal, on the ship, when any of it is in play (a world without it adds nothing): the stealth charges and clock and where the decoy
+// stands, the lock sweep (its time, cooldown and the ids marked), the super's meter and clock and the sound wave's rest, and the slot the super paused.
+const slotParts = (p) => (p ? [p.power?.kind, round(p.power?.left ?? 0), p.reserve?.kind, round(p.reserve?.left ?? 0)] : ['-']);
+const arsenalParts = ({ ship: s }) => {
+  const { lock, decoy, paused } = s;
+  if (!(s.stealthCharges || s.stealth || decoy || lock || s.meter || s.super || paused)) return [];
+  return ['arsenal', s.stealthCharges, round(s.stealth), decoy ? `${round(decoy.x)},${round(decoy.y)}` : '-',
+    lock ? [round(lock.t), round(lock.cd), ...lock.ids].join(',') : '-', s.meter, round(s.super), round(s.arc), ...slotParts(paused)];
+};
+
 export function stateHash(world) {
   const { ship, boss } = world;
   const parts = [
@@ -86,6 +96,7 @@ export function stateHash(world) {
     ...echoParts(world), // world 20's copy; no path elsewhere, so nothing is added
     ...quiverParts(world), // world 21's turned shots; none elsewhere, so nothing is added
     ...courseParts(world), // world 22's course; none elsewhere, so nothing is added
+    ...arsenalParts(world), // world 22's arsenal; none elsewhere, so nothing is added
     world.aliens.length, ...world.aliens.map((a) => `${a.id},${round(a.x)},${round(a.y)},${a.hp},${a.mode}`),
     world.shots.length, ...points(world.shots),
     world.bullets.length, ...points(world.bullets),

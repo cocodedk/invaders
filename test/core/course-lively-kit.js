@@ -7,7 +7,7 @@ import { createWorld, stepWorld } from '../../src/core/world.js';
 import { TICK } from '../../src/core/kinds.js';
 import { parOf } from '../../src/core/pars.js';
 import { lastHoldBroken } from '../../src/core/course-hold.js';
-import { namedStretches, quietStretches } from './course-fair-kit.js';
+import { namedStretches } from './course-fair-kit.js';
 import { steer, CLEAR_PARS } from './course-clear-kit.js';
 
 // The pacing rules of world 22 (the pacing design, 2026-11-29). A leg's id joins LIVELY in its own data task, and from then on it keeps them.
@@ -15,7 +15,9 @@ import { steer, CLEAR_PARS } from './course-clear-kit.js';
 //            (course.dist) some stone's screen row, SPAWN_Y + dist - at, lies in [0, HEIGHT]. A respawn clears the ground and rebuilds it from the rows after
 //            the record's dist (lo + ON_LINE), so after that dist only a stone with at > record counts, and it counts ENTRY_GAP rows before it spawns
 //   action   on the clear kit's flight (invulnerable, steer), no run of more than ACTION_GAP_MAX s with no live air craft in view, no enemy bullet and no live turret in view;
-//            the intro, a quiet stretch's dist range, a hold's standing and the run-out after the last hold's break are not counted (and end a run)
+//            the intro, a hold's standing and the run-out after the last hold's break are not counted (and end a run); a quiet stretch IS counted, the calm
+//            before a lantern and the window after it are one run (final review, 2026-11-29: Leg 2 had 5.6 s across its second lantern while a gate that skipped the window saw 3 s and 2 s)
+//   respawn  after a death at each lantern the calm, from the respawn until an air craft, bullet or turret is in view, is at most RESPAWN_CALM_MAX s (respawnCalms)
 //   ground   no stretch of more than GROUND_GAP_MAX s of scroll with no hurtable ground target (a kind in GROUND_SCORE; a hold's gates count) on the screen,
 //            from the start to the first, between two, and on to the hold's stop. A ground target at row `at` is on the screen while dist runs from
 //            at - SPAWN_Y for HEIGHT px; checkpoints and the rows past the stop are not counted
@@ -24,6 +26,7 @@ export const ON_LINE = RESPAWN_Y - SPAWN_Y; // a record's dist less its stretch'
 export const ENTRY_GAP = 80; // rows of scroll a respawn may wait for its next stone to come in
 export const GROUND_GAP_MAX = 3; // s of scroll: the longest the screen may show no ground target
 export const ACTION_GAP_MAX = 3; // s: the longest the flight may show no air craft, enemy bullet or turret
+export const RESPAWN_CALM_MAX = ACTION_GAP_MAX + 1; // s: after a respawn the nothing-spawns window (RESPAWN_SAFE, 2 s, the owner's) is inside the calm, so it may run one second over the flight's limit
 export const LIVELY = ['w22-1', 'w22-2', 'w22-3', 'w22-4', 'w22-5', 'w22-6']; // the legs that keep every rule, by level id
 
 export function stoneless(level) {
@@ -63,7 +66,6 @@ export function bareGround(level) {
 // Every run of more than ACTION_GAP_MAX s with nothing to fight, on the clear kit's flight: [{ from (the dist it began at), secs }].
 export function pacing(level) {
   const world = createWorld(level);
-  const quiet = quietStretches(level);
   const out = [];
   let from = null; // the dist the current empty run began at
   let ticks = 0;
@@ -77,7 +79,7 @@ export function pacing(level) {
     stepWorld(world, TICK, steer(world));
     world.events.length = 0;
     const { course } = world;
-    const skipped = world.state === 'intro' || course.held !== null || lastHoldBroken(world) || quiet.some(([lo, hi]) => course.dist >= lo && course.dist <= hi);
+    const skipped = world.state === 'intro' || course.held !== null || lastHoldBroken(world);
     const busy = world.aliens.some((a) => a.hp > 0 && inView(a)) || world.bullets.length > 0 || course.ground.some((g) => g.kind === 'turret' && g.hp > 0 && inView(g));
     if (skipped || busy) close();
     else {
@@ -86,5 +88,39 @@ export function pacing(level) {
     }
   }
   close();
+  return out;
+}
+
+// The calm after a respawn, for each checkpoint the clear kit's flight reaches: at the tick it is reached the world is cloned, the ship is killed
+// (alive false: the beat, then the rebuild from the record), and the clone is flown on from the 'respawn' event until an air craft, a bullet or a
+// turret is in view. [{ at (the checkpoint's dist), secs }]. The nothing-spawns window (RESPAWN_SAFE) is inside it, so it is the owner's worst case.
+export function respawnCalms(level) {
+  const world = createWorld(level);
+  const out = [];
+  let seen = 0;
+  for (let i = 0; i < (CLEAR_PARS * parOf(level)) / TICK && world.state !== 'cleared'; i++) {
+    world.ship.invuln = Infinity;
+    stepWorld(world, TICK, steer(world));
+    world.events.length = 0;
+    if (world.course.lit <= seen) continue;
+    seen = world.course.lit;
+    if (lastHoldBroken(world)) continue;
+    const clone = structuredClone(world);
+    clone.ship.alive = false;
+    let waited = null; // ticks since the respawn
+    for (let j = 0; j < 20 / TICK && clone.state === 'play'; j++) {
+      const input = steer(clone);
+      if (waited !== null) clone.ship.invuln = Infinity;
+      stepWorld(clone, TICK, input);
+      const respawned = clone.events.some((e) => e.type === 'respawn');
+      clone.events.length = 0;
+      if (respawned) waited = 0;
+      if (waited === null) continue;
+      const { course } = clone;
+      if (clone.aliens.some((a) => a.hp > 0 && inView(a)) || clone.bullets.length > 0 || course.ground.some((g) => g.kind === 'turret' && g.hp > 0 && inView(g))) break;
+      waited++;
+    }
+    out.push({ at: seen, secs: (waited ?? 0) * TICK });
+  }
   return out;
 }

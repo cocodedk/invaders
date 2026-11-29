@@ -64,7 +64,9 @@ export function eventSounds(events, world, play) {
     switch (e.type) {
       case 'fire':
         if (e.side === 'ship') {
-          if (e.power !== 'laser') play('shot', { power: e.power, x: e.x }); // the beam hums instead
+          if (e.power === 'sonic') play('sonicArc', { x: e.x }); // the arsenal's own voices (sfx-arsenal.js), not a drum hit
+          else if (e.power === 'flame') play('flameBurn', { x: e.x });
+          else if (e.power !== 'laser') play('shot', { power: e.power, x: e.x }); // the beam hums instead
           if (e.power === 'wingmen') play('escortShot', { x: e.x }); // the two escorts fire with the ship
           if (e.power === 'trident') play('tridentZip', { x: e.x }); // the shot is still a drum hit: the zip rides on it
           if (e.power === 'mirror') play('mirrorShot', { x: WIDTH - e.x }); // the glass twin fires opposite the ship

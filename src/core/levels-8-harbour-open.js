@@ -25,7 +25,7 @@ export const STRETCH_1 = [
 ];
 
 export const STRETCH_2 = [
-  dragon(8800, 700), flock(9300, 1500), // right after the lantern: a dragon in open water, a Flock wheeling beyond it
+  dragon(8720, 700), flock(9300, 1500), // right after the lantern: a dragon in open water, a Flock wheeling beyond it
   stone(9900, 1240), air(10300, 'g', 'swoop', 1300, 'aimed'), crate(10500, 960, 2, 'bomb'), dragon(10900, 1300),
   crane(11900, QUAY_R, 1), air(12100, 'u', 'cross', LEFT, 'fan'), smudge(12400, 700),
   dragon(12900, 960), turret(13500, 420), turret(13500, 760), turret(13500, 1100), turret(13500, 1440), // the row a called dragon is led down

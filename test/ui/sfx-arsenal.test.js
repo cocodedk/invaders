@@ -9,6 +9,7 @@ import w22 from '../../src/ui/looks/w22.js';
 
 const KIT = kitFor(w22.music);
 const TYPES = ['stealthOn', 'stealthOff', 'lockOn', 'missileLaunch', 'superReady', 'superOn'];
+const VOICES = ['sonicArc', 'flameBurn']; // the patches the 'fire' event of a sound wave and of a lit flame play
 const build = (patch, o = { v: 1 }) => {
   const { a, nodes } = fakeVoice(KIT);
   return { a, nodes, secs: patch(a, o) };
@@ -16,7 +17,7 @@ const build = (patch, o = { v: 1 }) => {
 const sources = (nodes) => nodes.filter((n) => n.kind === 'Oscillator' || n.kind === 'BufferSource');
 
 test('each arsenal event has a patch in the sound table that ends, and a gap', () => {
-  for (const name of TYPES) {
+  for (const name of [...TYPES, ...VOICES]) {
     assert.equal(SFX[name], ARSENAL[name], name);
     const { a, nodes, secs } = build(SFX[name]);
     assert.ok(Number.isFinite(secs) && secs > 0, name);
@@ -51,4 +52,13 @@ test('the lock climbs with each target, the launch is a whoosh, the ready a risi
   assert.ok(tones(ARSENAL.superOn).length >= ON.degrees.length + 1, 'a chord and a drop');
   assert.ok(STEALTH_IN.f1 < STEALTH_IN.f0 && STEALTH_OUT.f1 > STEALTH_OUT.f0, 'the shimmer sinks in and lifts out');
   for (const p of [LOCK, LAUNCH, READY, ON, STEALTH_IN, STEALTH_OUT]) assert.ok(p.peak < 0.2, 'soft');
+});
+
+test('a sound wave and a flame have their own sounds, not the generic drum hit', () => {
+  for (const [power, voice] of [['sonic', 'sonicArc'], ['flame', 'flameBurn']]) {
+    const out = [];
+    eventSounds([{ type: 'fire', side: 'ship', x: 700, y: 900, power }], { boss: null }, (name, o) => out.push({ name, ...o }));
+    assert.deepEqual(out.map((o) => o.name), [voice], power);
+    assert.equal(out[0].x, 700);
+  }
 });

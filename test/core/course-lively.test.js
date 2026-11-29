@@ -4,9 +4,9 @@ import { HEIGHT, WIDTH } from '../../src/core/kinds.js';
 import { SPAWN_Y, RESPAWN_SAFE } from '../../src/core/course-kinds.js';
 import { HOLD_Y } from '../../src/core/course-hold.js';
 import { quietStretches } from './course-fair-kit.js';
-import { stoneless, bareGround, pacing, ACTION_GAP_MAX, GROUND_GAP_MAX, LIVELY, ON_LINE, ENTRY_GAP } from './course-lively-kit.js';
+import { stoneless, bareGround, pacing, respawnCalms, RESPAWN_CALM_MAX, ACTION_GAP_MAX, GROUND_GAP_MAX, LIVELY, ON_LINE, ENTRY_GAP } from './course-lively-kit.js';
 import { levelById } from '../../src/core/levels.js';
-import { courseLevel, FAIR_COURSE, FAIR_CP_AT, air, col } from './course-kit.js';
+import { courseLevel, FAIR_COURSE, FAIR_CP_AT, air, col, checkpoint } from './course-kit.js';
 
 // The pacing rules (world 22): a leg listed in LIVELY keeps them. A leg's data task adds its id.
 
@@ -71,6 +71,9 @@ test('every lively leg has a stone on the screen all through its quiet stretches
     assert.deepEqual(stoneless(levelById(id)), [], id);
     assert.deepEqual(bareGround(levelById(id)), [], id);
     assert.deepEqual(pacing(levelById(id)), [], id);
+    const calms = respawnCalms(levelById(id));
+    assert.equal(calms.length, 2, id); // a death at each of the leg's two lanterns
+    for (const c of calms) assert.ok(c.secs <= RESPAWN_CALM_MAX, `${id} lantern ${c.at}: ${c.secs} s`);
   }
 });
 
@@ -116,7 +119,7 @@ test('bareGround ignores rows past the hold\'s stop and fails the bare run up to
 
 // pacing: an open course at speed 100 whose air craft come at the given rows; it ends at the last row plus a run-out
 const PACE_SPEED = 100;
-const PACE_START = 250; // just past the start's quiet stretch, which ends at RESPAWN_SAFE * PACE_SPEED
+const PACE_START = 100; // the first craft is in view (at + 80 rows) within ACTION_GAP_MAX of the first tick of play: the start's quiet stretch is counted
 const GAP_ROWS = ACTION_GAP_MAX * PACE_SPEED;
 const SHOT_AT_ONCE = { x: col(0.5), path: 'swoop' }; // the clear kit's gun brings it down above the top edge, before it is ever in view
 const flights = (rows, craft = { x: 40, path: 'hang' }) => courseLevel({ // a hang craft over the left edge stays in view, out of the gun's line
@@ -148,4 +151,19 @@ test('pacing counts a live turret in view as something to fight', () => {
   level.course.spawns = [...level.course.spawns, ...turrets].sort((a, b) => a.at - b.at);
   assert.deepEqual(pacing(level), []);
   assert.equal(pacing(flights([PACE_START, last])).length, 1);
+});
+
+test('pacing counts a quiet stretch: the empty run starts at the first tick of play, not after the start\'s respawn window', () => {
+  const out = pacing(flights([PACE_START * 4, PACE_START * 4 + 8 * GAP_ROWS], SHOT_AT_ONCE));
+  assert.ok(out[0].from < PACE_SPEED * RESPAWN_SAFE, `began at ${out[0].from}`);
+});
+
+test('respawnCalms times the calm after a death at a lantern, and fails one with nothing to fight', () => {
+  const level = courseLevel({
+    speed: PACE_SPEED, length: 6000, starts: [], walls: [[0, 0, WIDTH]],
+    spawns: [checkpoint(300), air({ at: 5000, ...SHOT_AT_ONCE, pattern: 'aimed' })],
+  });
+  const [calm, ...rest] = respawnCalms(level);
+  assert.equal(rest.length, 0);
+  assert.ok(calm.secs > RESPAWN_CALM_MAX, `${calm.secs} s`);
 });

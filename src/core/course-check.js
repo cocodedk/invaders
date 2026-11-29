@@ -64,6 +64,7 @@ function respawn(world) {
     lives: Math.max(LIVES, c.lives), bombs: c.bombs, invuln: INVULN, power: null, reserve: null, broadside: 0,
   });
   endStealth(world); // the charges stay, the stealth does not
+  ship.paused = null; // the slot is lost with the rest, so the super's end gives nothing back
   endSuper(world); // the meter stays, the super does not
   emit(world, 'respawn', { x: c.x, y: RESPAWN_Y });
 }

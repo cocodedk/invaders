@@ -63,6 +63,7 @@ const STRETCH_2 = [
 ];
 
 const STRETCH_3 = [
+  turret(15250, 1000), // a turret in view as the lantern is reached (a flight the kit shoots down before it shows leaves the screen empty)
   stone(15400, 1240), // the second lantern's quiet stretch, as the first
   turret(16000, 560), turret(16000, 1360), crate(16200, 960, 2),
   ...hedge(16400, 100, 110, [380, 1540]), // the second hedge that closes the band

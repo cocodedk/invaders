@@ -9,7 +9,7 @@ export { SUPER_KILLS, SUPER_SECS, superOn };
 
 // World 22's super combo. With the meter full (ship.meter, super-meter.js) a fresh tap of the super key (ship.superHeld makes the key an edge)
 // starts it: the meter empties, ship.super counts SUPER_SECS down, and 'superOn' { x, y } says so. The slot is paused while it runs: ship.power
-// and the reserve wait in ship.paused (they do not tick and do not act) and come back with the time they had. While it runs the gun fires the
+// and the reserve (a power caught meanwhile too, as the newest) wait in ship.paused (they do not tick and do not act) and come back with the time they had. While it runs the gun fires the
 // spread at the rapid rate with every bolt homing (ship-gun.js), the beam and the flame burn (weapons.js, flame.js), a sound wave goes up every
 // SONIC_COOLDOWN and, at the start, a missile leaves for each target in view, the nearest first, at most MISSILE_LOCKS. The gun, the beam, the
 // flame and the waves fire while fire is held, as ever. A respawn ends it and keeps the meter (course-check.js).
@@ -17,8 +17,7 @@ export function endSuper(world) {
   const s = world.ship;
   s.super = 0;
   if (!s.paused) return;
-  if (s.power) s.reserve = s.paused.power; // a power caught meanwhile runs, and the one that waited becomes its reserve
-  else Object.assign(s, s.paused);
+  Object.assign(s, s.paused); // a power caught meanwhile waited with the rest (powerups.js collect)
   s.paused = null;
 }
 

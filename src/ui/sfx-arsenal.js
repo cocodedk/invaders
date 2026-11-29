@@ -3,6 +3,8 @@
 //   lockOn                  a short bright tick for each target the sweep marks, one step higher each time (the event's n)
 //   missileLaunch           a quick whoosh of noise, its band rising, the missile leaving
 //   superReady              the meter fills: a bright chime climbing the scale
+//   sonicArc                a round, ringing bell that drops a little as the wave leaves (one for each arc)
+//   flameBurn               a soft puff of noise, a band lifting and falling, one for each beat of a lit flame (flame.js FLAME_BEAT)
 //   superOn                 the super begins: a low tone dropping under a chord of bells
 import { fm, hiss, noteHz, tone } from './audio-kit.js';
 
@@ -12,7 +14,9 @@ export const LOCK = { degree: 4, step: 1, octave: 5, dur: 0.12, peak: 0.07, rati
 export const LAUNCH = { f0: 700, f1: 3200, q: 0.9, attack: 0.02, dur: 0.28, peak: 0.08 };
 export const READY = { degrees: [0, 2, 4, 7, 9], octave: 5, gap: 0.07, dur: 0.6, peak: 0.08, ratio: 2, index: 0.5 };
 export const ON = { degrees: [0, 4, 7], octave: 4, dur: 0.9, peak: 0.07, ratio: 2, index: 0.6, drop: { f0: 260, f1: 70, dur: 0.35, peak: 0.12 } };
-export const ARSENAL_GAP = { stealthOn: 0.3, stealthOff: 0.3, lockOn: 0.08, missileLaunch: 0.1, superReady: 0.5, superOn: 0.5 }; // seconds audio.js thins each by
+export const SONIC_BELL = { degree: 0, octave: 4, ratio: 1.5, index: 1.2, dur: 0.3, peak: 0.1, drop: { f0: 900, f1: 380, dur: 0.18, peak: 0.07 } };
+export const FLAME_PUFF = { f0: 500, f1: 1500, q: 0.7, attack: 0.03, dur: 0.2, peak: 0.07 };
+export const ARSENAL_GAP = { sonicArc: 0.12, flameBurn: 0.1, stealthOn: 0.3, stealthOff: 0.3, lockOn: 0.08, missileLaunch: 0.1, superReady: 0.5, superOn: 0.5 }; // seconds audio.js thins each by
 
 const stealthOn = (a) => {
   hiss(a, { type: 'bandpass', ...STEALTH_IN });
@@ -46,4 +50,16 @@ function superOn(a) {
   return Math.max(ON.dur, ON.drop.dur) + 0.1;
 }
 
-export const ARSENAL = { stealthOn, stealthOff, lockOn, missileLaunch, superReady, superOn };
+function sonicArc(a) {
+  const k = a.kit.pitch;
+  fm(a, { t: a.t, f0: noteHz(a.kit, SONIC_BELL.degree, SONIC_BELL.octave), ratio: SONIC_BELL.ratio, index: SONIC_BELL.index, dur: SONIC_BELL.dur, peak: SONIC_BELL.peak, cut: 5000 });
+  tone(a, { f0: SONIC_BELL.drop.f0 * k, f1: SONIC_BELL.drop.f1 * k, dur: SONIC_BELL.drop.dur, peak: SONIC_BELL.drop.peak });
+  return SONIC_BELL.dur + 0.1;
+}
+
+function flameBurn(a) {
+  hiss(a, { type: 'bandpass', ...FLAME_PUFF });
+  return FLAME_PUFF.dur + 0.1;
+}
+
+export const ARSENAL = { sonicArc, flameBurn, stealthOn, stealthOff, lockOn, missileLaunch, superReady, superOn };

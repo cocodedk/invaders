@@ -88,8 +88,9 @@ function collect(world, p) {
     openBroadside(world);
   } else {
     ship.powersUsed += 1; // a power caught: no medal for this level (R66)
-    if (ship.power) ship.reserve = ship.power; // waiting, not over: no event for it
-    ship.power = { kind: p.kind, left: powerTime(p.kind) };
+    const slot = ship.paused ?? ship; // the super pauses the slot: a power caught meanwhile waits in it, whole, and does not tick or act
+    if (slot.power) slot.reserve = slot.power; // waiting, not over: no event for it
+    slot.power = { kind: p.kind, left: powerTime(p.kind) };
     emit(world, 'power', { kind: p.kind, on: true });
   }
 }

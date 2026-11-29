@@ -34,7 +34,7 @@ const GUSTS = [
 ];
 
 const STRETCH_3 = [
-  stone(16300, 700), stone(16600, 1240), // the second lantern's quiet stretch, as the first
+  stone(16300, 700), turret(16450, 1000), /* in view as the lantern is reached */ stone(16600, 1240), // the second lantern's quiet stretch, as the first
   train(17200, 960), stone(17500, 700), smudge(17500, 600), smudge(17700, 1300), flock(17900, 960), air(18100, 'u', 'cross', LEFT, 'fan'),
   air(18300, 'g', 'swoop', 640, 'aimed'), crate(18500, 960, 2, 'bomb'), ...shardRow(18700, 400, 1500, 275), air(19000, 'd', 'dive', 900, 'aimed'),
   train(19400, 700), turret(19900, 560), turret(19900, 1360), flock(20400, 1300), smudge(20600, 800), air(20900, 'a', 'swoop', 1000, 'homing'),

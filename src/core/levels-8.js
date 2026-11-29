@@ -51,7 +51,7 @@ const STRETCH_1 = [
 // Stretch 2, the ground wakes: turrets fire, crates hold pickups, pillars stand in the river (the shots wear one down, as they do a turret: hp
 // is course-ground.js GROUND_HP), the walls pinch into a gorge, and a bridge carries a pair of turrets side by side (a seed between them hurts both).
 const STRETCH_2 = [
-  stone(5900, 600), air(6050, 'g', 'swoop', 700, 'aimed'), stone(6200, 1300), stone(6200, 640), // the quiet stretch goes on: the stones a respawn at the lantern rebuilds
+  stone(5900, 600), turret(5950, 1100), /* in view as the lantern is reached: a flight the kit shoots down before it shows leaves the screen bare */ air(6050, 'g', 'swoop', 700, 'aimed'), stone(6200, 1300), stone(6200, 640), // the quiet stretch goes on: the stones a respawn at the lantern rebuilds
   turret(6700, 700), air(6900, 'g', 'swoop', 1344, 'aimed'),
   crate(7200, 1130, 2), air(7400, 'u', 'cross', LEFT, 'fan'),
   turret(7700, 1100), crate(8000, 560, 2, 'bomb'),
