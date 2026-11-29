@@ -1,0 +1,46 @@
+import { emit } from './util.js';
+import { COOLDOWN, RAPID_COOLDOWN, MUZZLE, SHOT_SPEED, TRIDENT_R, HOMING_TURN, bolt, shotSpeed, escortsOf, twinOf } from './ship.js';
+
+// The ship's gun, moved out of ship.js unchanged: one trigger pull (shoot) and the broadside's pair (sideGuns).
+
+const SPREAD = [-20, -10, 0, 10, 20]; // degrees off straight up, under the spread power
+const GUN_DX = 22; // px: the side guns sit this far to either side of the ship's centre (broadside)
+
+const trident = (x, y, vx, vy) => ({ ...bolt(x, y, vx, vy), r: TRIDENT_R, trident: true, pierced: [] });
+
+// One trigger pull: a single shot, or the spread's five. Rapid shortens the wait and its shot flies faster. A homing shot
+// is the single shot, slower, with `seek`: stepBullet steers it toward the nearest alien ahead. The
+// trident's is the single shot as a trident bolt, at the base rate. Under
+// the wingmen each escort fires a copy of the straight shot from its own place (the power is the
+// running one, so the ship's own shot is that straight one); under the mirror the twin fires one
+// straight shot, marked `mirror` for the drawing. While the broadside is open (world 13)
+// the volley also sends one shot straight out of each side, level with the ship; 'sideShot' says
+// where, for the sound and the flash.
+export function shoot(world) {
+  const s = world.ship;
+  const power = s.power?.kind ?? null;
+  s.cooldown = power === 'rapid' ? RAPID_COOLDOWN : COOLDOWN;
+  s.shotAt = world.tick; // the tick of the last trigger pull, for the echo (echo.js)
+  const at = { x: s.x, y: s.y - MUZZLE };
+  const speed = shotSpeed(power);
+  for (const deg of power === 'spread' ? SPREAD : [0]) {
+    const a = (deg * Math.PI) / 180;
+    const shot = (power === 'trident' ? trident : bolt)(at.x, at.y, Math.sin(a) * speed, -Math.cos(a) * speed);
+    if (power === 'homing') shot.seek = HOMING_TURN;
+    world.shots.push(shot);
+  }
+  for (const e of escortsOf(s)) world.shots.push(bolt(e.x, e.y - MUZZLE, 0, -speed));
+  for (const t of twinOf(s)) world.shots.push({ ...bolt(t.x, t.y - MUZZLE, 0, -speed), mirror: true });
+  if (s.broadside > 0) sideGuns(world);
+  emit(world, 'fire', { side: 'ship', x: at.x, y: at.y, power });
+}
+
+// The broadside's pair: one shot straight out of each side, level with the ship.
+export function sideGuns(world) {
+  const s = world.ship;
+  for (const dir of [-1, 1]) {
+    const x = s.x + dir * GUN_DX;
+    world.shots.push({ ...bolt(x, s.y, dir * SHOT_SPEED, 0), broadside: dir });
+    emit(world, 'sideShot', { x, y: s.y, dir });
+  }
+}

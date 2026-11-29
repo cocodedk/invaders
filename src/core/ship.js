@@ -1,6 +1,7 @@
 import { approach, clamp, segDist2, stepScale } from './math.js';
 import { emit } from './util.js';
 import { EPS, MID_X, WIDTH } from './kinds.js';
+import { shoot, sideGuns } from './ship-gun.js';
 
 // The player's ship: movement, the gun (and how spread, rapid, homing, the wingmen, the mirror twin, the
 // broadside and the trident change it), and what a hit does. The pearls (world 15) guard the ship but leave
@@ -23,10 +24,8 @@ export const RAPID_SPEED = 1.5 * SHOT_SPEED; // px/s: a rapid shot flies 1.5 x a
 export const HOMING_TURN = Math.PI; // rad/s: how hard it steers toward the nearest alien ahead (stepBullet)
 export const RAPID_COOLDOWN = 0.07; // s between shots under the rapid power
 export const MUZZLE = 22; // px above the ship's centre where shots (and the beam) start
-const SPREAD = [-20, -10, 0, 10, 20]; // degrees off straight up, under the spread power
 export const ESCORT_DX = 80; // px: the two wingmen fly this far to either side of the ship (world 13)
 const ESCORT_EDGE = 30; // px: the closest an escort flies to either side of the field
-const GUN_DX = 22; // px: the side guns sit this far to either side of the ship's centre (broadside)
 
 export const ACCEL = 7200; // px/s^2: the keys take the ship from rest to full speed in 0.1 s, the same to stop (a short ease)
 
@@ -80,44 +79,6 @@ export const bolt = (x, y, vx, vy) => ({ pattern: 'shot', x, y, vx, vy, r: 5, li
 // through every alien and boss part in its path and hurts each once (collide.js, boss-hit.js); the ids
 // it has hurt are kept in `pierced`, an array so the shot clones and hashes plainly. Bunkers still stop it.
 export const TRIDENT_R = 7;
-const trident = (x, y, vx, vy) => ({ ...bolt(x, y, vx, vy), r: TRIDENT_R, trident: true, pierced: [] });
-
-// One trigger pull: a single shot, or the spread's five. Rapid shortens the wait and its shot flies faster. A homing shot
-// is the single shot, slower, with `seek`: stepBullet steers it toward the nearest alien ahead. The
-// trident's is the single shot as a trident bolt, at the base rate. Under
-// the wingmen each escort fires a copy of the straight shot from its own place (the power is the
-// running one, so the ship's own shot is that straight one); under the mirror the twin fires one
-// straight shot, marked `mirror` for the drawing. While the broadside is open (world 13)
-// the volley also sends one shot straight out of each side, level with the ship; 'sideShot' says
-// where, for the sound and the flash.
-function shoot(world) {
-  const s = world.ship;
-  const power = s.power?.kind ?? null;
-  s.cooldown = power === 'rapid' ? RAPID_COOLDOWN : COOLDOWN;
-  s.shotAt = world.tick; // the tick of the last trigger pull, for the echo (echo.js)
-  const at = { x: s.x, y: s.y - MUZZLE };
-  const speed = shotSpeed(power);
-  for (const deg of power === 'spread' ? SPREAD : [0]) {
-    const a = (deg * Math.PI) / 180;
-    const shot = (power === 'trident' ? trident : bolt)(at.x, at.y, Math.sin(a) * speed, -Math.cos(a) * speed);
-    if (power === 'homing') shot.seek = HOMING_TURN;
-    world.shots.push(shot);
-  }
-  for (const e of escortsOf(s)) world.shots.push(bolt(e.x, e.y - MUZZLE, 0, -speed));
-  for (const t of twinOf(s)) world.shots.push({ ...bolt(t.x, t.y - MUZZLE, 0, -speed), mirror: true });
-  if (s.broadside > 0) sideGuns(world);
-  emit(world, 'fire', { side: 'ship', x: at.x, y: at.y, power });
-}
-
-// The broadside's pair: one shot straight out of each side, level with the ship.
-function sideGuns(world) {
-  const s = world.ship;
-  for (const dir of [-1, 1]) {
-    const x = s.x + dir * GUN_DX;
-    world.shots.push({ ...bolt(x, s.y, dir * SHOT_SPEED, 0), broadside: dir });
-    emit(world, 'sideShot', { x, y: s.y, dir });
-  }
-}
 
 // Move the ship `s` and clamp it to the zone `z` (zoneOf its level). The pointer is the ship (R68, the same
 // in every world): a pointer target puts the ship on its goal in this very tick, with no easing, no speed
