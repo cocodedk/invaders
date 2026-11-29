@@ -8,7 +8,7 @@ import { SEED_REACH } from '../../src/core/course-seed.js';
 import { HOLD_Y, GATE_DY_MAX, stopAt } from '../../src/core/course-hold.js';
 import { bandAt } from '../../src/core/course-terrain.js';
 import { CURTAIN_W } from '../../src/core/patterns.js';
-import { unfair } from './course-fair-kit.js';
+import { unfair, HARMLESS } from './course-fair-kit.js';
 import { curtains, CURTAIN } from './course-fair-wood.js';
 import { courseLevel, air, col, checkpoint, hold, thorn, hedge, pillarInWay, OPEN_HEDGE, THORN_W, FAIR_COURSE, FAIR_SPEED, FAIR_CP_AT, FAIR_QUIET_END, FAIR_HEDGE_AT } from './course-kit.js';
 
@@ -134,6 +134,14 @@ test('the edges of the rules: what is allowed', () => {
     d.length += 500;
   };
   assert.deepEqual(unfair(courseLevel(changed(past))), []);
+});
+
+test('a stone may stand in a quiet stretch (it never rams or fires), and a turret may not', () => {
+  assert.deepEqual(HARMLESS, ['stone']);
+  const stone = { kind: 'stone', at: FAIR_CP_AT + 50, x: MID_X };
+  assert.deepEqual(unfair(courseLevel(changed((d) => put(d, stone)))), []);
+  const turret = { ...first(FAIR_COURSE, 'turret'), at: FAIR_CP_AT + 50, x: MID_X };
+  assert.deepEqual(rulesOf(changed((d) => put(d, turret))), ['quiet']);
 });
 
 test('a gate anywhere in [0, GATE_DY_MAX] of its hold is within the seeds\' sight, and clear of the HUD, when the scroll stops', () => {

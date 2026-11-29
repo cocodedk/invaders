@@ -27,7 +27,7 @@ import { rowsOf, courseRows, blocksOf, widestGap } from './course-fair-rows.js';
 //   walls    the keyframes are in order of `at`; slope: no edge moves faster than WALL_SLOPE_MAX px a px of scroll (R21)
 //   band     at every row the widest gap the walls, the pillars and the hedges that leave a way round leave is at least BAND_MIN
 //   buried   no turret, crate, stone, checkpoint, pillar or thorn piece stands in rock (a ground object counts from its edge, GROUND_R)
-//   quiet    nothing comes up in the stretch of the start and of every checkpoint: from the row the ship is put on to the top of the
+//   quiet    nothing but a stone (HARMLESS) comes up in the stretch of the start and of every checkpoint: from the row the ship is put on to the top of the
 //            screen the checkpoint was reached on, and RESPAWN_SAFE s of scroll more; open: the walls leave the whole width open
 //            along it (R20)
 //   length   the course is at least as long as every hold's stop, and exactly that plus END_RUN when the last entry is a hold: the leg ends on it,
@@ -38,6 +38,8 @@ import { rowsOf, courseRows, blocksOf, widestGap } from './course-fair-rows.js';
 //   phoenix, bird, stack   the Kiln Downs' rules (course-fair-kilns.js)
 //   period, target, gate, reach   a hold's period is above 0, it has a gate, its gates are in [0, GATE_DY_MAX] (on the screen when the scroll stops, and
 //            clear of the HUD's panels: a gate's top edge at the stop is at HUD_BOTTOM or below) and in the band
+
+export const HARMLESS = ['stone']; // the kinds that never ram or fire, so they may stand in a quiet stretch
 
 const need = (ok, rule, what) => (ok ? [] : [`${rule}: ${what}`]);
 const pillars = ({ spawns }) => spawns.filter((e) => e.kind === 'pillar');
@@ -110,7 +112,7 @@ function quiet(level) {
   const records = [['the start', startCheck(level).dist], ...reached];
   return records.flatMap(([name, dist]) => {
     const [lo, hi] = [dist - onLine, dist + speed * RESPAWN_SAFE];
-    const noisy = spawns.filter((e) => e.at > lo && e.at <= hi).map((e) => `quiet: ${e.kind} at ${e.at} comes up in the stretch of ${name}, (${lo}, ${hi}]`);
+    const noisy = spawns.filter((e) => e.at > lo && e.at <= hi && !HARMLESS.includes(e.kind)).map((e) => `quiet: ${e.kind} at ${e.at} comes up in the stretch of ${name}, (${lo}, ${hi}]`);
     const shut = rowsOf(lo, hi).find((at) => !wide(level.course, at));
     return [...noisy, ...need(shut === undefined, 'open', `the walls leave less than the width open at ${shut}, in the stretch of ${name}`)];
   });
