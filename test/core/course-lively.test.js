@@ -6,6 +6,7 @@ import { HOLD_Y } from '../../src/core/course-hold.js';
 import { quietStretches } from './course-fair-kit.js';
 import { stoneless, bareGround, pacing, respawnCalms, RESPAWN_CALM_MAX, ACTION_GAP_MAX, GROUND_GAP_MAX, LIVELY, ON_LINE, ENTRY_GAP } from './course-lively-kit.js';
 import { levelById } from '../../src/core/levels.js';
+import { aloneGaps, lonely, LONE } from './course-lively-hunt.js';
 import { courseLevel, FAIR_COURSE, FAIR_CP_AT, air, col, checkpoint } from './course-kit.js';
 
 // The pacing rules (world 22): a leg listed in LIVELY keeps them. A leg's data task adds its id.
@@ -75,6 +76,23 @@ test('every lively leg has a stone on the screen all through its quiet stretches
     assert.equal(calms.length, 2, id); // a death at each of the leg's two lanterns
     for (const c of calms) assert.ok(c.secs <= RESPAWN_CALM_MAX, `${id} lantern ${c.at}: ${c.secs} s`);
   }
+});
+
+test('after a lone creature comes up, a hunter never waits longer than ACTION_GAP_MAX for the next fight (Legs 3-6)', () => {
+  assert.equal(Object.keys(LONE).length, 4);
+  for (const id of Object.keys(LONE)) {
+    assert.ok(lonely(levelById(id)).length >= 2, id + ' has its lone creatures');
+    assert.deepEqual(aloneGaps(levelById(id)), [], id);
+  }
+});
+
+test('aloneGaps fails a lone creature that the hunter brings down with nothing to fight for longer than ACTION_GAP_MAX after it, and passes when a flight follows', () => {
+  const spec = { path: 'hang', first: 1, grant: null };
+  const rows = (...ats) => ats.map((at) => air({ at, x: 40, path: 'hang', pattern: 'aimed' }));
+  const course = (ats) => courseLevel({ speed: PACE_SPEED, length: 9000, starts: [], walls: [[0, 0, WIDTH]], spawns: rows(...ats) });
+  assert.equal(aloneGaps(course([300]), spec).length, 1);
+  const followed = Array.from({ length: 12 }, (_, i) => 300 + (i * GAP_ROWS) / 2); // a craft every half gap, to the end of the window
+  assert.deepEqual(aloneGaps(course(followed), spec), []);
 });
 
 // bareGround: a course of turrets at the given rows, speed 100, and a hold whose stop is at `stop` (none if null).

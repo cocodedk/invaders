@@ -64,7 +64,7 @@ export function bareGround(level) {
 }
 
 // Every run of more than ACTION_GAP_MAX s with nothing to fight, on the clear kit's flight: [{ from (the dist it began at), secs }].
-export function pacing(level) {
+export function pacing(level, pilot = steer) {
   const world = createWorld(level);
   const out = [];
   let from = null; // the dist the current empty run began at
@@ -76,7 +76,7 @@ export function pacing(level) {
   };
   for (let i = 0; i < (CLEAR_PARS * parOf(level)) / TICK && world.state !== 'cleared'; i++) {
     world.ship.invuln = Infinity;
-    stepWorld(world, TICK, steer(world));
+    stepWorld(world, TICK, pilot(world));
     world.events.length = 0;
     const { course } = world;
     const skipped = world.state === 'intro' || course.held !== null || lastHoldBroken(world);

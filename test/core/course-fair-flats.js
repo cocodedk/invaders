@@ -17,7 +17,8 @@ import { FLOCK_VY, FLOCK_R } from '../../src/core/course-flock.js';
 
 export const FLOCK_STAY = (HEIGHT - SPAWN_Y + FLOCK_R + ALIEN_R) / FLOCK_VY; // s from a flock's spawn until its last mote is below the screen
 export const FIRST_FLOCKS = 2;
-export const LONE_GAP = HEIGHT - SPAWN_Y; // a screen of scroll: what is up when a flock spawns has gone or is not yet in; the data keeps 1300 at least
+// Halved on the owner's word (2026-11-29): half a screen of scroll was enough alone with a new creature, and the flights that follow come sooner (course-lively-kit.js hunt).
+export const LONE_GAP = (HEIGHT - SPAWN_Y) / 2; // half a screen of scroll: what is up when a creature spawns has gone or is not yet in
 export const RING_R = LASSO_INK / Math.PI / 2; // the radius of a circle of a full line
 
 const holds = ({ spawns }) => spawns.filter((e) => e.kind === 'hold');
