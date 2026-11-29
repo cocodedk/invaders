@@ -4,6 +4,7 @@ import { standingGround, reachOf } from './course-shots.js';
 import { burnGround } from './course-ground.js';
 import { inView } from './course-kinds.js';
 import { THORNS_T } from './trophy.js';
+import { powerOn } from './power-end.js';
 
 // A thorn hedge's trophy (world 22): while the 'thorns' power runs, a ring of brambles THORNS_R px round the glider hurts every enemy body it
 // touches at THORNS_DPS a second, through the paths a shot hurts by: damage.js drip for an air craft, a wreck or a boss part (so a part that
@@ -22,7 +23,7 @@ function boxNear(t, s, w, h) {
 
 export function stepThorns(world, dt) {
   const s = world.ship;
-  if (!s.alive || s.power?.kind !== THORNS_T) return;
+  if (!powerOn(s, THORNS_T)) return;
   for (const t of targets(world)) {
     if (!inView(t)) continue;
     if (t.part ? boxNear(t, s, t.w, t.h) : near(t, s, ALIEN_R)) drip(world, t, THORNS_DPS * dt);

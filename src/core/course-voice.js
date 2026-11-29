@@ -6,8 +6,8 @@ import { awardFlat } from './scoring.js';
 import { emit } from './util.js';
 import { SPAWN_Y } from './course-kinds.js';
 import { DRAGON_GAP } from './course-dragon.js';
-import { stepScale } from './math.js';
-import { groupOf } from './course-flock.js';
+import { stepToward } from './math.js';
+import { groupOf, retire } from './course-flock.js';
 import { washAt, cutAlien, touches, stopBullets } from './course-run.js';
 
 // Your voice (world 22, Leg 5 on): with the ability 'voice', a loop that closes round a hostile dragon's head (course-lasso.js) calls it, when no
@@ -51,7 +51,7 @@ export function callDragon(world, head, poly) {
   const { course, ship } = world;
   const group = groupOf(world.aliens, head);
   const parts = group.map((a) => ({ x: a.x, y: a.y }));
-  for (const a of group) Object.assign(a, { hp: 0, left: true });
+  for (const a of group) retire(a);
   course.called += 1;
   course.ally = { t: 0, parts, path: [{ x: ship.x, y: ship.y }], wake: wakeOf(parts) };
   awardFlat(world, DRAGON_CALL_SCORE);
@@ -82,9 +82,7 @@ export function stepAlly(world, dt) {
   ally.path.push({ x: ship.x, y: ship.y });
   if (ally.path.length > LAG_TICKS + 1) ally.path.shift();
   const to = flying ? ally.path[0] : { x: head.x, y: head.y - CLIMB_V * dt };
-  const [dx, dy] = [to.x - head.x, to.y - head.y];
-  const k = stepScale(dx, dy, (flying ? CALL_V : CLIMB_V) * dt);
-  ally.wake.push({ x: head.x + dx * k, y: head.y + dy * k });
+  ally.wake.push(stepToward(head, to, (flying ? CALL_V : CLIMB_V) * dt));
   ally.wake.shift(); // the wake keeps its length
   ally.parts = read(ally.wake);
   if (flying) ally.parts.forEach((p, i) => act(world, p, i));

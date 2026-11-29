@@ -3,7 +3,7 @@ import { ROLE } from './levels-2.js';
 import { dropFor, MOTES_T, KITES_T } from './trophy.js';
 import { emit } from './util.js';
 import { SPAWN_Y } from './course-kinds.js';
-import { TAU } from './math.js';
+import { TAU, dist2 } from './math.js';
 
 // The Flock (world 22, Leg 3): FLOCK_N motes that wheel round a centre which drifts down at FLOCK_VY, one air entry with the path 'flock'.
 // They sit in world.aliens like any air craft ({ id, role: grunt, hp 1, mode: 'path', path: 'flock', t, x0, group, i, sc }): group is the
@@ -36,7 +36,7 @@ const wheel = (a, t) => {
 };
 
 // Where mote `a` is at its own time a.t.
-export function motePos(a) {
+function motePos(a) {
   if (!a.sc) return wheel(a, a.t);
   const { sc } = a;
   const u = a.t - sc.t;
@@ -75,10 +75,23 @@ export function dropLast(world, all) {
 // The parts of `all` that fly in the group of `head`. Shared by the dragon and phoenix families.
 export const groupOf = (all, head) => all.filter((a) => a.group === head.group);
 
+// A craft of a group leaves the field without dying (no kill, no score, no drop): the screen's edge took it, or its dragon was called.
+export const retire = (a) => Object.assign(a, { hp: 0, left: true });
+
+// The head died: every craft of its group folds with it (hp 0, and no kill of their own).
+export function foldGroup(all, head) {
+  for (const a of groupOf(all, head)) a.hp = 0;
+}
+
+// One part of a group that flies a path (a dragon's, a phoenix's, a train's kite): in world.aliens at `pos`, on its own clock t, `extra` after the common fields.
+export function pathCraft(world, group, i, { role, path, pos, hp, t, x0, pattern }, extra = {}) {
+  world.aliens.push({ id: world.nextId++, role, ...pos, hp, maxHp: hp, mode: 'path', path, t, x0, aim: null, pattern, group, i, ...extra });
+}
+
 function scatter(world, all) {
   for (const s of world.shots) {
     if (s.life <= 0) continue;
-    const hit = all.find((a) => a.hp > 0 && !a.left && (a.x - s.x) ** 2 + (a.y - s.y) ** 2 <= SCATTER_R ** 2);
+    const hit = all.find((a) => a.hp > 0 && !a.left && dist2(a, s) <= SCATTER_R ** 2);
     if (!hit || all.some((a) => a.group === hit.group && a.sc)) continue;
     for (const a of all) if (a.group === hit.group) a.sc = { t: a.t, sx: s.x, sy: s.y };
     emit(world, 'flockScatter', { x: s.x, y: s.y });
@@ -96,6 +109,6 @@ export function stepFlocks(world, all, dt, gone) {
     a.t += dt;
     if (a.sc && a.t - a.sc.t >= SCATTER_SECS + REGROUP_SECS) a.sc = null;
     Object.assign(a, motePos(a));
-    if (gone(a)) Object.assign(a, { hp: 0, left: true });
+    if (gone(a)) retire(a);
   }
 }

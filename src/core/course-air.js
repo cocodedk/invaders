@@ -1,10 +1,9 @@
-import { WIDTH, HEIGHT, MID_X, EPS } from './kinds.js';
+import { WIDTH, HEIGHT, MID_X } from './kinds.js';
 import { ROLE } from './levels-2.js';
 import { clamp } from './math.js';
-import { fire, roleHp, addBullets, MAX_BULLETS } from './aliens.js';
+import { fire, roleHp, addBullets, emitEnemyFire, MAX_BULLETS } from './aliens.js';
 import { emitPattern } from './patterns.js';
-import { emit } from './util.js';
-import { SPAWN_Y, CROSS_Y, inView } from './course-kinds.js';
+import { SPAWN_Y, CROSS_Y, inView, due } from './course-kinds.js';
 import { flockCentre, spawnFlock, stepFlocks } from './course-flock.js';
 import { trainPos, spawnTrain, stepTrains } from './course-train.js';
 import { dragonPos, spawnDragon, stepDragons } from './course-dragon.js';
@@ -85,13 +84,10 @@ const gone = (a) => a.x < -AIR_MARGIN || a.x > WIDTH + AIR_MARGIN || a.y > HEIGH
 // fires its pattern at the ship and winds up CURTAIN_COOL more. It draws no rng. While the field holds MAX_BULLETS the shot is lost.
 function stepHang(world, a, dt) {
   const hung = Math.min(a.t, HANG_LEAVE) - Math.max(a.t - dt, HANG_ARRIVE);
-  if (hung <= 0 || !inView(a)) return;
-  a.cool -= hung;
-  if (a.cool > EPS) return;
-  a.cool += CURTAIN_COOL;
+  if (hung <= 0 || !due(a, hung, CURTAIN_COOL)) return;
   if (world.bullets.length >= MAX_BULLETS) return;
   addBullets(world, emitPattern(a.pattern, a, aimPoint(world), { speed: world.scale.bulletSpeed }, world.rng));
-  emit(world, 'fire', { side: 'enemy', id: a.id, role: a.role, x: a.x, y: a.y, pattern: a.pattern });
+  emitEnemyFire(world, a, a.pattern);
 }
 
 // One tick of every live craft, `dt` being the enemy time of the tick (bullet time slows it): fly, lock a dive,

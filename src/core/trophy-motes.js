@@ -1,7 +1,8 @@
-import { dist2, TAU } from './math.js';
+import { TAU, nearestTo, angleTo } from './math.js';
 import { EPS } from './kinds.js';
 import { lockables, steerShot } from './missiles.js';
 import { MOTES_T } from './trophy.js';
+import { powerOn } from './power-end.js';
 
 // The Flock's trophy (world 22): while the 'motes' power runs, MOTE_N colour motes circle the glider (ship.motes, their angles; ship.moteCool the
 // wait). Every MOTE_COOL s the ring is made whole again and, when anything is in view, one mote darts at the nearest target there (the
@@ -29,19 +30,18 @@ function grow(s) {
 }
 
 function dart(world, ship) {
-  let best = null;
-  for (const t of lockables(world)) if (!best || dist2(t, ship) < dist2(best, ship)) best = t;
+  const best = nearestTo(lockables(world), ship);
   if (!best) return;
   const a = ship.motes.shift();
   const at = moteAt(ship, a);
-  const to = Math.atan2(best.y - at.y, best.x - at.x);
+  const to = angleTo(at, best);
   world.shots.push({ pattern: 'mote', ...at, vx: Math.cos(to) * MOTE_SPEED, vy: Math.sin(to) * MOTE_SPEED, r: MOTE_R, life: MOTE_LIFE, dmg: MOTE_DMG, targetId: best.key });
 }
 
 // One tick, after the ship has moved: the ring turns, the dart goes when its wait is up, the darts in flight steer.
 export function stepMotes(world, dt) {
   const s = world.ship;
-  if (!s.alive || s.power?.kind !== MOTES_T) {
+  if (!powerOn(s, MOTES_T)) {
     if (s.motes.length) s.motes = [];
     s.moteCool = 0;
   } else {
@@ -57,8 +57,6 @@ export function stepMotes(world, dt) {
       dart(world, s);
     }
   }
-  const flying = moteShots(world);
-  if (flying.length === 0) return;
-  const list = lockables(world);
-  for (const m of flying) steerShot(m, dt, list, MOTE_TURN, MOTE_SPEED);
+  let list = null; // the targets, built once and only when a dart flies
+  for (const m of world.shots) if (isMote(m) && m.life > 0) steerShot(m, dt, list ??= lockables(world), MOTE_TURN, MOTE_SPEED);
 }

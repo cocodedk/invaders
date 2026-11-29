@@ -1,8 +1,9 @@
 import { approach, clamp, segDist2, stepScale } from './math.js';
 import { emit, tap } from './util.js';
-import { EPS, MID_X, WIDTH, REBIRTH_T } from './kinds.js';
+import { EPS, MID_X, WIDTH, REBIRTH_T, FLAME, trophyInit } from './kinds.js';
+import { stealthInit } from './stealth.js';
 import { shoot, sideGuns } from './ship-gun.js';
-import { firing } from './super-meter.js';
+import { firing, superInit } from './super-meter.js';
 import { endPower } from './power-end.js';
 
 // The player's ship: movement, the gun (and how spread, rapid, homing, the wingmen, the mirror twin, the
@@ -42,8 +43,7 @@ export const ACCEL = 7200; // px/s^2: the keys take the ship from rest to full s
 export const createShip = () => ({
   x: MID_X, y: 1000, fromX: MID_X, fromY: 1000, vx: 0, vy: 0, pointed: false, lives: LIVES, invuln: 0, power: null, reserve: null,
   bombs: 1, cooldown: 0, alive: true, beam: false, bombHeld: false, bombPressed: false, broadside: 0,
-  bombsUsed: 0, powersUsed: 0, stealthCharges: 0, stealth: 0, decoy: null, stealthHeld: false, lock: null, lockHeld: false, motes: [], moteCool: 0, kitePath: [], coilA: 0, biteCool: 0, reborn: false, // the Flock's, the Kite Train's and the dragon's trophies (trophy-motes.js, trophy-kites.js, trophy-coil.js)
-  meter: 0, super: 0, superHeld: false, paused: null, arc: 0, // the super combo (super.js)
+  bombsUsed: 0, powersUsed: 0, ...stealthInit(), lock: null, lockHeld: false, ...trophyInit(), ...superInit(), // world 22's arsenal, each from its own file
 });
 
 // The pointer target, held inside the zone `z`.
@@ -132,7 +132,7 @@ export function stepShip(world, dt, input) {
   s.bombPressed = tap(s, 'bombHeld', input.bomb);
   if (s.alive) moveShip(s, dt, input, zoneOf(world.level));
   if (!s.alive || world.state !== 'play' || !firing(s, input) || s.cooldown > EPS) return;
-  if (s.power?.kind !== 'laser' && s.power?.kind !== 'flame') shoot(world); // the laser has its beam, the flame its cone (flame.js)
+  if (s.power?.kind !== 'laser' && s.power?.kind !== FLAME) shoot(world); // the laser has its beam, the flame its cone (flame.js)
   else if (s.broadside > 0) {
     s.cooldown = COOLDOWN;
     sideGuns(world);

@@ -4,6 +4,7 @@
 import { cached, rgba } from './sprites.js';
 import { TAU, clamp } from '../core/math.js';
 import { SONIC_LIFE } from '../core/sonic.js';
+import { isArc } from '../core/kinds.js';
 import { ARSENAL } from './arsenal-kit.js';
 
 export const ARC_W = 256; // px, the arc sprite
@@ -50,7 +51,7 @@ export function drawArsenalShots(ctx, shots) {
   const arc = arcSprite();
   const mis = missileSprite();
   for (const p of shots) {
-    if (p.pattern === 'sonic') {
+    if (isArc(p)) {
       const w = p.r * 2;
       ctx.globalAlpha = clamp((p.life / SONIC_LIFE) * 1.6, 0, 1);
       ctx.drawImage(arc, p.x - w / 2, p.y - ARC_H * (w / ARC_W) - ARC_H * 0.2, w, ARC_H * (w / ARC_W) + ARC_H * 0.4);

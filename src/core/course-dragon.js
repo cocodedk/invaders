@@ -1,14 +1,14 @@
-import { ALIEN_R, MID_X, EPS } from './kinds.js';
+import { ALIEN_R, MID_X } from './kinds.js';
 import { SHIP_R, FREE_ZONE } from './ship.js';
 import { ROLE } from './levels-2.js';
-import { addBullets } from './aliens.js';
+import { addBullets, emitEnemyFire } from './aliens.js';
 import { emitPattern } from './patterns.js';
 import { dropFor, COIL_T } from './trophy.js';
 import { clamp, TAU } from './math.js';
 import { emit } from './util.js';
-import { SPAWN_Y, SHOT_SECS, inView } from './course-kinds.js';
+import { SPAWN_Y, SHOT_SECS, due, ellipsePos, ellipseRate } from './course-kinds.js';
 import { aimPoint } from './stealth.js';
-import { groupOf } from './course-flock.js';
+import { groupOf, foldGroup, retire, pathCraft } from './course-flock.js';
 
 // The Margin Dragons (world 22, Leg 5): DRAGON_N parts of grey paper, one air entry with the path 'dragon', built like the Kite Train
 // (course-train.js). They sit in world.aliens like any air craft ({ id, role, hp, mode: 'path', path: 'dragon', t, x0, aim, group, i, ... }):
@@ -50,7 +50,7 @@ export const ELDER_N = 18; // parts of the Bell Mole's elder dragon, the head in
 export const ELDER_RX = 480; // px: half the width of the ellipse it flies round its gates' centre: wider than the outer belfries' BELFRY_STEP (420), so its body passes under all three
 export const ELDER_RY = 180; // px: half its height: the top stays on the screen
 export const ELDER_HP = 2 * DRAGON_HEAD_HP; // hp of its head: twice a young dragon's
-export const ELDER_W = COIL_V / Math.sqrt((ELDER_RX ** 2 + ELDER_RY ** 2) / 2); // rad/s it circles at: about COIL_V along the ellipse
+export const ELDER_W = ellipseRate(COIL_V, ELDER_RX, ELDER_RY); // rad/s it circles at: about COIL_V along the ellipse
 
 const LOCK_POINT_Y = SPAWN_Y + DRAGON_VY * DRAGON_LOCK;
 const FIT = { x0: FREE_ZONE.x0 + COIL_R, x1: FREE_ZONE.x1 - COIL_R, y0: FREE_ZONE.y0 + COIL_R, y1: FREE_ZONE.y1 - COIL_R };
@@ -71,9 +71,10 @@ export function coilTimes(x0, aim) {
 }
 
 // Where a part is at its own clock t (the 'dragon' path): `aim` is null until the lock, and a part earlier than the lock falls whatever it is.
-export function dragonPos(t, x0, aim = null) {
+// `coil` is the part's coilTimes(x0, aim) when the caller has it (a dragon's parts share one).
+export function dragonPos(t, x0, aim = null, coil = aim && coilTimes(x0, aim)) {
   if (aim === null || t <= DRAGON_LOCK) return fallPos(t, x0);
-  const { th, from, entry, t1, t2 } = coilTimes(x0, aim);
+  const { th, from, entry, t1, t2 } = coil;
   if (t <= t1) {
     const k = (t - DRAGON_LOCK) / (t1 - DRAGON_LOCK);
     return { x: from.x + (entry.x - from.x) * k, y: from.y + (entry.y - from.y) * k };
@@ -83,12 +84,8 @@ export function dragonPos(t, x0, aim = null) {
 }
 
 // Where an elder's part is at its own clock t: it falls down the circle's right edge to the centre's row, then circles it for good.
-export function orbitPos(t, { x, y }) {
-  const tIn = (y - SPAWN_Y) / DRAGON_VY;
-  if (t <= tIn) return { x: x + ELDER_RX, y: SPAWN_Y + DRAGON_VY * t };
-  const a = ELDER_W * (t - tIn);
-  return { x: x + ELDER_RX * Math.cos(a), y: y + ELDER_RY * Math.sin(a) };
-}
+const ELDER_ELLIPSE = { vy: DRAGON_VY, rx: ELDER_RX, ry: ELDER_RY, w: ELDER_W };
+export const orbitPos = (t, orbit) => ellipsePos(t, orbit, ELDER_ELLIPSE);
 
 // The Bell Mole's elder (course-hold.js, on the tick the scroll stops): ELDER_N parts on the orbit round `orbit`, each carrying it and `elder`,
 // the head with ELDER_HP and its breath. It never locks, never leaves and is fed no rng; the hold's rules count it as one flight.
@@ -97,10 +94,8 @@ export function spawnElder(world, orbit) {
   for (let i = 0; i < ELDER_N; i++) {
     const hp = i === 0 ? ELDER_HP : DRAGON_SCALE_HP;
     const t = -i * DRAGON_GAP;
-    world.aliens.push({
-      id: world.nextId++, role: ROLE.u, ...orbitPos(t, orbit), hp, maxHp: hp, mode: 'path', path: 'dragon', t, x0: orbit.x + ELDER_RX, aim: null,
-      pattern: 'heavy', group, i, elder: true, orbit: { ...orbit }, ...(i === 0 ? { cool: BREATH_WIND } : {}),
-    });
+    pathCraft(world, group, i, { role: ROLE.u, path: 'dragon', pos: orbitPos(t, orbit), hp, t, x0: orbit.x + ELDER_RX, pattern: 'heavy' },
+      { elder: true, orbit: { ...orbit }, ...(i === 0 ? { cool: BREATH_WIND } : {}) });
   }
 }
 
@@ -111,10 +106,7 @@ export function spawnDragon(world, e) {
   for (let i = 0; i < DRAGON_N; i++) {
     const hp = i === 0 ? DRAGON_HEAD_HP : DRAGON_SCALE_HP;
     const t = -i * DRAGON_GAP;
-    world.aliens.push({
-      id: world.nextId++, role, ...dragonPos(t, e.x), hp, maxHp: hp, mode: 'path', path: 'dragon', t, x0: e.x, aim: null, pattern: e.pattern, group, i,
-      ...(i === 0 ? { cool: BREATH_WIND } : {}),
-    });
+    pathCraft(world, group, i, { role, path: 'dragon', pos: dragonPos(t, e.x), hp, t, x0: e.x, pattern: e.pattern }, i === 0 ? { cool: BREATH_WIND } : {});
   }
 }
 
@@ -127,10 +119,7 @@ function lock(world, head, all) {
 
 // The head breathes: its cool counts down in view only, and at 0 BREATH_N heavy shots leave its mouth, fanned about the aim at the ship.
 function breathe(world, head, dt) {
-  if (!inView(head)) return;
-  head.cool -= dt;
-  if (head.cool > EPS) return;
-  head.cool += BREATH_COOL;
+  if (!due(head, dt, BREATH_COOL)) return;
   const [aimed] = emitPattern(head.pattern, head, aimPoint(world), { speed: world.scale.bulletSpeed }, world.rng);
   const shots = Array.from({ length: BREATH_N }, (_, k) => {
     const turn = (k - (BREATH_N - 1) / 2) * BREATH_SPREAD;
@@ -139,12 +128,12 @@ function breathe(world, head, dt) {
   });
   addBullets(world, shots);
   emit(world, 'dragonBreath', { x: head.x, y: head.y });
-  emit(world, 'fire', { side: 'enemy', id: head.id, role: head.role, x: head.x, y: head.y, pattern: head.pattern });
+  emitEnemyFire(world, head, head.pattern);
 }
 
 // The head has died (not left): every part folds with it, once, and the dragon drops one pickup where the head was.
 function fold(world, head, all) {
-  for (const a of groupOf(all, head)) a.hp = 0;
+  foldGroup(all, head);
   emit(world, 'dragonFold', { x: head.x, y: head.y });
   dropFor(world, COIL_T, head);
 }
@@ -154,12 +143,14 @@ function fold(world, head, all) {
 export function stepDragons(world, all, dt, gone) {
   if (all.length === 0) return;
   for (const head of all) if (head.i === 0 && head.hp <= 0 && !head.left) fold(world, head, all);
+  let coil = null; // the coil of the group being stepped: its parts are in a row and share x0 and aim
   for (const a of all) {
     if (a.hp <= 0) continue;
     a.t += dt;
     if (a.i === 0 && a.aim === null && !a.orbit && a.t >= DRAGON_LOCK) lock(world, a, all);
-    Object.assign(a, a.orbit ? orbitPos(a.t, a.orbit) : dragonPos(a.t, a.x0, a.aim));
-    if (!a.orbit && (gone(a) || (a.t > DRAGON_LOCK && a.y < SPAWN_Y))) Object.assign(a, { hp: 0, left: true });
+    if (a.aim && a.group !== coil?.group) coil = { group: a.group, ...coilTimes(a.x0, a.aim) };
+    Object.assign(a, a.orbit ? orbitPos(a.t, a.orbit) : dragonPos(a.t, a.x0, a.aim, coil));
+    if (!a.orbit && (gone(a) || (a.t > DRAGON_LOCK && a.y < SPAWN_Y))) retire(a);
     else if (a.i === 0) breathe(world, a, dt);
   }
 }

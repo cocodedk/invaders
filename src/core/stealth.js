@@ -6,6 +6,7 @@ import { emit, tap } from './util.js';
 // stealth. 'stealthOn' { x, y } and 'stealthOff' { x, y } say so. Its clock runs always (it is spent on purpose); a respawn ends it
 // (course-check.js) and keeps the charges. It is not a shield: hits and rams land as ever.
 export const STEALTH_SECS = 5;
+export const stealthInit = () => ({ stealthCharges: 0, stealth: 0, decoy: null, stealthHeld: false }); // what the ship carries for it
 
 export function stepStealth(world, dt, input) {
   const s = world.ship;

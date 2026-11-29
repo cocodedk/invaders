@@ -1,7 +1,7 @@
 import { TICK, ALIEN_R } from './kinds.js';
 import { SPAWN_Y } from './course-kinds.js';
 import { CLIMB_V } from './course-voice.js';
-import { TAU, stepScale } from './math.js';
+import { TAU, stepToward, angleTo } from './math.js';
 import { washAt, cutAlien, touches, stopBullets } from './course-run.js';
 
 // Your light's reward, the firebird (world 22, Leg 6): the heap that a kindle (course-kindle.js) turns into a bird when none flies yet,
@@ -27,7 +27,7 @@ export const FIRE_SECS = 5; // s it flies with you
 export function lightFire(world, x, y) {
   const { course, ship } = world;
   if (course.fire) return false;
-  course.fire = { t: 0, x, y, a: Math.atan2(y - ship.y, x - ship.x), trail: [{ x, y }] };
+  course.fire = { t: 0, x, y, a: angleTo(ship, { x, y }), trail: [{ x, y }] };
   return true;
 }
 
@@ -51,10 +51,7 @@ export function stepFire(world, dt) {
     fire.a += ORBIT_W * dt;
     to = { x: ship.x + ORBIT_R * Math.cos(fire.a), y: ship.y + ORBIT_R * Math.sin(fire.a) };
   } else to = { x: fire.x, y: fire.y - CLIMB_V * dt };
-  const [dx, dy] = [to.x - fire.x, to.y - fire.y];
-  const k = stepScale(dx, dy, (flying ? FIRE_V : CLIMB_V) * dt);
-  fire.x += dx * k;
-  fire.y += dy * k;
+  Object.assign(fire, stepToward(fire, to, (flying ? FIRE_V : CLIMB_V) * dt));
   fire.trail.push({ x: fire.x, y: fire.y });
   if (fire.trail.length > TRAIL_N) fire.trail.shift();
   if (!flying) {

@@ -1,9 +1,9 @@
 import { ROLE } from './levels-2.js';
 import { dropPickup } from './powerups.js';
 import { emit } from './util.js';
-import { SPAWN_Y, ASH } from './course-kinds.js';
+import { SPAWN_Y, ASH, ellipsePos, ellipseRate } from './course-kinds.js';
 import { PHOENIX_VY, PHOENIX_HP, PHOENIX_PLUME_HP, TAIL_GAP, ASH_WIND, DOWN, unit, shed } from './course-phoenix.js';
-import { groupOf } from './course-flock.js';
+import { foldGroup, pathCraft } from './course-flock.js';
 import { dropAsh } from './course-ash.js';
 
 // The Great Kiln's elder phoenix (world 22, Leg 6), the Bell Mole's elder dragon's kin (course-dragon.js): a hold with `elder: 'phoenix'` brings one
@@ -23,18 +23,15 @@ export const ELDER_PHOENIX_RX = 480; // px: half the width of the ellipse: wider
 export const ELDER_PHOENIX_RY = 160; // px: half its height: the top stays on the screen
 export const ELDER_WING_DX = 55; // px the inner wings sit from the body, across the heading; the outer wings twice that
 export const ELDER_PHOENIX_V = 240; // px/s along the ellipse, about
-export const ELDER_PHOENIX_W = ELDER_PHOENIX_V / Math.sqrt((ELDER_PHOENIX_RX ** 2 + ELDER_PHOENIX_RY ** 2) / 2); // rad/s it circles at
+export const ELDER_PHOENIX_W = ellipseRate(ELDER_PHOENIX_V, ELDER_PHOENIX_RX, ELDER_PHOENIX_RY); // rad/s it circles at
 export const ELDER_PHOENIX_TOP = ELDER_PHOENIX_RY + 2 * ELDER_WING_DX; // px from the orbit's centre row to the highest of its parts
 
 const WINGS = 4; // parts 1 to 4 are wings
 const fallTime = (orbit) => (orbit.y - SPAWN_Y) / PHOENIX_VY;
 
 // The body at its clock t: down the ellipse's right edge to the centre's row, then round it.
-export function elderPos(t, orbit) {
-  if (t <= fallTime(orbit)) return { x: orbit.x + ELDER_PHOENIX_RX, y: SPAWN_Y + PHOENIX_VY * t };
-  const a = ELDER_PHOENIX_W * (t - fallTime(orbit));
-  return { x: orbit.x + ELDER_PHOENIX_RX * Math.cos(a), y: orbit.y + ELDER_PHOENIX_RY * Math.sin(a) };
-}
+const ELLIPSE = { vy: PHOENIX_VY, rx: ELDER_PHOENIX_RX, ry: ELDER_PHOENIX_RY, w: ELDER_PHOENIX_W };
+export const elderPos = (t, orbit) => ellipsePos(t, orbit, ELLIPSE);
 
 // The unit way it faces: down while it falls, then along the ellipse.
 function elderHeading(t, orbit) {
@@ -43,11 +40,9 @@ function elderHeading(t, orbit) {
   return unit(-ELDER_PHOENIX_RX * Math.sin(a), ELDER_PHOENIX_RY * Math.cos(a));
 }
 
-// Where part i is at the body's clock t.
-export function elderPartPos(i, t, orbit) {
-  const b = elderPos(t, orbit);
+// Where part i is, the body being at `b` and facing `h`.
+function partAt(i, b, h) {
   if (i === 0) return b;
-  const h = elderHeading(t, orbit);
   if (i <= WINGS) {
     const side = i % 2 === 1 ? 1 : -1;
     const reach = ELDER_WING_DX * Math.ceil(i / 2);
@@ -60,18 +55,17 @@ export function elderPartPos(i, t, orbit) {
 // The elder of the hold, on the tick the scroll stops: ELDER_PHOENIX_N parts on the orbit round `orbit`.
 export function spawnElderPhoenix(world, orbit) {
   const group = world.nextId;
+  const [b, h] = [elderPos(0, orbit), elderHeading(0, orbit)];
   for (let i = 0; i < ELDER_PHOENIX_N; i++) {
     const hp = i === 0 ? ELDER_PHOENIX_HP : ELDER_PHOENIX_PLUME_HP;
-    world.aliens.push({
-      id: world.nextId++, role: ROLE.a, ...elderPartPos(i, 0, orbit), hp, maxHp: hp, mode: 'path', path: 'phoenix', t: 0, x0: orbit.x + ELDER_PHOENIX_RX,
-      aim: null, pattern: 'rain', group, i, elder: true, orbit: { ...orbit }, ...(i === 0 ? { cool: ASH_WIND } : {}),
-    });
+    pathCraft(world, group, i, { role: ROLE.a, path: 'phoenix', pos: partAt(i, b, h), hp, t: 0, x0: orbit.x + ELDER_PHOENIX_RX, pattern: 'rain' },
+      { elder: true, orbit: { ...orbit }, ...(i === 0 ? { cool: ASH_WIND } : {}) });
   }
 }
 
 // The body has died: every part folds with it, once, one pickup where it fell, and its heap falls on the orbit's centre.
 function fold(world, b, all) {
-  for (const a of groupOf(all, b)) a.hp = 0;
+  foldGroup(all, b);
   b.folded = true;
   emit(world, 'phoenixFold', { x: b.x, y: b.y, reborn: false });
   dropPickup(world, b);
@@ -82,10 +76,12 @@ function fold(world, b, all) {
 export function stepElderPhoenix(world, all, dt) {
   if (all.length === 0) return;
   for (const b of all) if (b.i === 0 && b.hp <= 0 && !b.folded) fold(world, b, all);
+  let pose = null; // the body's place and heading: the one elder's live parts all share its clock
   for (const a of all) {
     if (a.hp <= 0) continue;
     a.t += dt;
-    Object.assign(a, elderPartPos(a.i, a.t, a.orbit));
+    pose ??= [elderPos(a.t, a.orbit), elderHeading(a.t, a.orbit)];
+    Object.assign(a, partAt(a.i, ...pose));
     if (a.i === 0) shed(world, a, dt);
   }
 }

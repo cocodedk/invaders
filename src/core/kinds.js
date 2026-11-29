@@ -32,7 +32,8 @@ export const POWERS_18 = [...POWERS, SIDE_GUNS];
 export const SONIC = 'sonic';
 export const FLAME = 'flame';
 export const MISSILES = 'missiles';
-export const OWN_SHOTS = ['sonic', 'missile', 'mote']; // the patterns of the arsenal's own world.shots entries: the sound wave's arc, a missile, a mote. They hurt by their own rules (sonic-hit.js, missiles.js, trophy-motes.js) and fly on past bullets, so the shared bullet-cut and drawing loops skip them
+export const isArc = (s) => s.pattern === SONIC; // the sound wave's arc among world.shots (sonic.js): the shared shot rules skip it
+export const OWN_SHOTS = [SONIC, 'missile', 'mote']; // the patterns of the arsenal's own world.shots entries: the sound wave's arc, a missile, a mote. They hurt by their own rules (sonic-hit.js, missiles.js, trophy-motes.js) and fly on past bullets, so the shared bullet-cut and drawing loops skip them
 export const CURTAIN_T = 'curtain'; // the Smudge (Leg 2): an ink curtain above the glider
 export const THORNS_T = 'thorns'; // a thorn hedge (Leg 2): a ring of brambles round the glider
 export const MOTES_T = 'motes'; // the Flock (Leg 3): colour motes that dart at enemies
@@ -40,6 +41,7 @@ export const KITES_T = 'kites'; // the Kite Train (Leg 4): kites that fire with 
 export const COIL_T = 'coil'; // the Margin Dragon (Leg 5): a paper dragon coiled round the glider
 export const REBIRTH_T = 'rebirth'; // the Cinder Phoenix (Leg 6): the next hit that would cost a life does not
 export const TROPHIES = [CURTAIN_T, THORNS_T, MOTES_T, KITES_T, COIL_T, REBIRTH_T];
+export const trophyInit = () => ({ motes: [], moteCool: 0, kitePath: [], coilA: 0, biteCool: 0, reborn: false }); // what a ship carries for the trophies' sake (trophy-motes.js, trophy-kites.js, trophy-coil.js, ship.js hitShip)
 export const STEALTH = 'stealth';
 export const STEALTH_MAX = 3; // charges the ship holds at most
 export const POWERS_22 = [...POWERS, SONIC, FLAME, MISSILES, STEALTH];

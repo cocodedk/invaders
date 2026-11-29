@@ -22,8 +22,23 @@ export const approach = (v, target, step) =>
 // is divided by 1, not 0 (times it, it is still no step).
 export const stepScale = (dx, dy, reach) => Math.min(1, reach / (Math.hypot(dx, dy) || 1));
 
+// `to`, or the farthest point toward it that a move of at most `reach` px gets to from `from`.
+export function stepToward(from, to, reach) {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const k = stepScale(dx, dy, reach);
+  return { x: from.x + dx * k, y: from.y + dy * k };
+}
+
 // Squared distance between two points (compare against r * r, no sqrt).
 export const dist2 = (a, b) => (b.x - a.x) ** 2 + (b.y - a.y) ** 2;
+
+// The first of `list` nearest to `from` among those `ok` takes, or null.
+export function nearestTo(list, from, ok = () => true) {
+  let best = null;
+  for (const t of list) if (ok(t) && (!best || dist2(t, from) < dist2(best, from))) best = t;
+  return best;
+}
 
 // Angle in radians from `a` to `b`; 0 is +x, and +y points down the screen.
 export const angleTo = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);

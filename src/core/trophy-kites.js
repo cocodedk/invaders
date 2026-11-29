@@ -1,4 +1,5 @@
 import { TICK, KITES_T } from './kinds.js';
+import { powerOn } from './power-end.js';
 
 // The Kite Train's trophy (world 22): while the 'kites' power runs, KITE_N paper kites trail the glider along the path it has flown
 // (ship.kitePath, its place on each tick, newest last), the first KITE_LAG s behind it and each next KITE_LAG s further back. A kite exists once
@@ -12,7 +13,7 @@ const LAG_TICKS = Math.round(KITE_LAG / TICK);
 
 // The kites' places, nearest the glider first. [] when the power is not running.
 export function kitesOf(ship) {
-  if (ship.power?.kind !== KITES_T || !ship.alive) return [];
+  if (!powerOn(ship, KITES_T)) return [];
   const path = ship.kitePath;
   const list = [];
   for (let i = 1; i <= KITE_N; i++) {
@@ -25,7 +26,7 @@ export function kitesOf(ship) {
 // One tick, after the ship has moved: record where it is.
 export function stepKites(world) {
   const s = world.ship;
-  if (!s.alive || s.power?.kind !== KITES_T) {
+  if (!powerOn(s, KITES_T)) {
     s.kitePath = [];
     return;
   }

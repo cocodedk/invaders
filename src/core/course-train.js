@@ -1,7 +1,7 @@
 import { ROLE } from './levels-2.js';
 import { roleHp } from './aliens.js';
 import { SPAWN_Y } from './course-kinds.js';
-import { dropLast } from './course-flock.js';
+import { dropLast, pathCraft, retire } from './course-flock.js';
 
 // The Kite Train (world 22, Leg 4): TRAIN_N kites on one string, one air entry with the path 'train'. They sit in world.aliens like any air
 // craft ({ id, role, hp, mode: 'path', path: 'train', t, x0, group, i, ... }): group is the id of the head (the whole train's), i the kite's place
@@ -26,9 +26,7 @@ export function spawnTrain(world, e) {
   for (let i = 0; i < TRAIN_N; i++) {
     const hp = i === 0 ? roleHp(world, role) : TRAIN_HP;
     const t = -i * TRAIN_GAP;
-    world.aliens.push({
-      id: world.nextId++, role, ...trainPos(t, e.x), hp, maxHp: hp, mode: 'path', path: 'train', t, x0: e.x, aim: null, pattern: e.pattern, group, i,
-    });
+    pathCraft(world, group, i, { role, path: 'train', pos: trainPos(t, e.x), hp, t, x0: e.x, pattern: e.pattern });
   }
 }
 
@@ -41,6 +39,6 @@ export function stepTrains(world, all, dt, gone) {
     if (a.hp <= 0) continue;
     a.t += dt;
     Object.assign(a, trainPos(a.t, a.x0));
-    if (gone(a)) Object.assign(a, { hp: 0, left: true });
+    if (gone(a)) retire(a);
   }
 }

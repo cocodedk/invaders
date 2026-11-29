@@ -1,5 +1,6 @@
 import { syncBoss } from './boss-phase.js';
 import { emit } from './util.js';
+import { isArc } from './kinds.js';
 
 // What hurts a boss. The parts are the targets: damage.js lists them, and these are the rules.
 //   weak part  full damage        armor plate  25 %        bare hull  none (it still soaks shots)
@@ -120,7 +121,7 @@ export function shotsVsBoss(world, dt) {
   const parts = liveParts(world);
   if (!parts.length) return;
   for (const s of world.shots) {
-    if (s.life <= 0 || s.pattern === 'sonic') continue; // the sound wave pierces by itself (sonic.js)
+    if (s.life <= 0 || isArc(s)) continue; // the sound wave pierces by itself (sonic.js)
     if (s.trident) {
       pierceParts(world, s, parts, dt);
       continue;

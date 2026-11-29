@@ -130,6 +130,9 @@ function startDives(world, dt) {
   a.dive = { fx: a.x, fy: a.y, ax: world.ship.x, ay: world.ship.y };
 }
 
+// An enemy craft `a` fired `pattern`: the event the sounds and the view read.
+export const emitEnemyFire = (world, a, pattern) => emit(world, 'fire', { side: 'enemy', id: a.id, role: a.role, x: a.x, y: a.y, pattern });
+
 // Each alien (each that `shoots`, for boss minions) fires ROLES[role].fire * fireMult times a
 // second, `pattern` at the ship: the wave's pattern, or a boss level's plain aimed shot.
 export function fire(world, dt, pattern, shoots = null) {
@@ -139,7 +142,7 @@ export function fire(world, dt, pattern, shoots = null) {
     const rate = ROLES[a.role].fire * scale.fireMult;
     if (rate <= 0 || (shoots && !shoots(a)) || bullets.length >= MAX_BULLETS || rand(world.rng) >= rate * dt) continue;
     addBullets(world, emitPattern(pattern, a, ship, { speed: scale.bulletSpeed }, world.rng));
-    emit(world, 'fire', { side: 'enemy', id: a.id, role: a.role, x: a.x, y: a.y, pattern });
+    emitEnemyFire(world, a, pattern);
   }
 }
 

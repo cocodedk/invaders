@@ -1,4 +1,4 @@
-import { ALIEN_R } from './kinds.js';
+import { ALIEN_R, isArc } from './kinds.js';
 import { hurtAlien } from './aliens.js';
 import { liveParts, hurtPart } from './boss-hit.js';
 import { hurtGround, TURRET_PATTERN } from './course-ground.js';
@@ -12,8 +12,6 @@ import { SONIC_LIFE, SONIC_THICK, halfWidth } from './sonic.js';
 // `hit` keeps what it has hurt, by kind and id, an array), and breaks every enemy bullet it crosses that a gun shot can break, except
 // the heavy shot (a turret's, a dragon's breath), which it passes. A bullet it breaks is a cut, as a gun shot's would be (course-cut.js).
 // The arc is a thin bar SONIC_THICK px deep across its width (r is half of it).
-
-const isArc = (s) => s.pattern === 'sonic';
 
 // Did the arc `s`, which flew from y `py` to where it is, cross a thing at (tx, ty) that reaches (rx, ry) from its centre?
 const crosses = (s, py, tx, ty, rx, ry) =>

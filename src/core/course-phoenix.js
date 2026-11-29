@@ -1,15 +1,15 @@
 import { ROLES, EPS } from './kinds.js';
 import { FREE_ZONE } from './ship.js';
 import { ROLE } from './levels-2.js';
-import { addBullets } from './aliens.js';
+import { addBullets, emitEnemyFire } from './aliens.js';
 import { dropFor, REBIRTH_T } from './trophy.js';
 import { clamp, TAU } from './math.js';
 import { emit } from './util.js';
-import { SPAWN_Y, SHOT_SECS, inView } from './course-kinds.js';
+import { SPAWN_Y, SHOT_SECS, due } from './course-kinds.js';
 import { RAIN_R, BULLET_LIFE } from './patterns.js';
 import { dropAsh } from './course-ash.js';
 import { aimPoint } from './stealth.js';
-import { groupOf } from './course-flock.js';
+import { groupOf, foldGroup, retire, pathCraft } from './course-flock.js';
 
 // The Cinder Phoenixes (world 22, Leg 6): PHOENIX_N parts of grey fire-bird, one air entry with the path 'phoenix'. They sit in world.aliens like any
 // air craft ({ id, role, hp, mode: 'path', path: 'phoenix', t, x0, aim, group, i, ... }): group is the id of the body (the bird's), i the part's place
@@ -102,10 +102,7 @@ export function spawnPhoenix(world, e) {
   const born = e.reborn ? { reborn: true, unscored: true, y0: e.y0 } : {}; // risen from ash (course-ash.js): climbs from y0, scores and drops nothing
   for (let i = 0; i < PHOENIX_N; i++) {
     const hp = i === 0 ? PHOENIX_HP : PHOENIX_PLUME_HP;
-    world.aliens.push({
-      id: world.nextId++, role, ...partPos(i, 0, e.x, null, e.y0), hp, maxHp: hp, mode: 'path', path: 'phoenix', t: 0, x0: e.x, aim: null, pattern: e.pattern, group, i, ...born,
-      ...(i === 0 ? { cool: ASH_WIND } : {}),
-    });
+    pathCraft(world, group, i, { role, path: 'phoenix', pos: partPos(i, 0, e.x, null, e.y0), hp, t: 0, x0: e.x, pattern: e.pattern }, { ...born, ...(i === 0 ? { cool: ASH_WIND } : {}) });
   }
 }
 
@@ -118,19 +115,16 @@ function lock(world, body, all) {
 
 // The body sheds ash: its cool counts down in view only, and at 0 ASH_N rain shots fall from it, side by side. No rng.
 export function shed(world, body, dt) {
-  if (!inView(body)) return;
-  body.cool -= dt;
-  if (body.cool > EPS) return;
-  body.cool += ASH_COOL;
+  if (!due(body, dt, ASH_COOL)) return;
   addBullets(world, Array.from({ length: ASH_N }, (_, k) => ({
     pattern: 'rain', x: body.x + (k - (ASH_N - 1) / 2) * ASH_SPACING, y: body.y, vx: 0, vy: world.scale.bulletSpeed, r: RAIN_R, life: BULLET_LIFE,
   })));
-  emit(world, 'fire', { side: 'enemy', id: body.id, role: body.role, x: body.x, y: body.y, pattern: 'rain' });
+  emitEnemyFire(world, body, 'rain');
 }
 
 // The body has died (not left): every part folds with it, once, one pickup where it fell and the ash it leaves (neither for a reborn bird).
 function fold(world, body, all) {
-  for (const a of groupOf(all, body)) a.hp = 0;
+  foldGroup(all, body);
   const reborn = body.reborn === true;
   emit(world, 'phoenixFold', { x: body.x, y: body.y, reborn });
   if (!reborn) dropFor(world, REBIRTH_T, body);
@@ -149,7 +143,7 @@ export function stepPhoenixes(world, all, dt, gone) {
     a.t += dt;
     if (a.i === 0 && a.aim === null && a.t >= LOCK_T) lock(world, a, all);
     Object.assign(a, partPos(a.i, a.t, a.x0, a.aim, a.y0));
-    if (gone(a) || leftTop(a)) Object.assign(a, { hp: 0, left: true });
+    if (gone(a) || leftTop(a)) retire(a);
     else if (a.i === 0) shed(world, a, dt);
   }
 }

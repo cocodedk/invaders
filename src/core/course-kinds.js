@@ -39,5 +39,25 @@ export const BOXES = ['pillar', THORN, STACK];
 
 export const mid = (s) => ({ x: (s.x1 + s.x2) / 2, y: (s.y1 + s.y2) / 2 }); // the middle of a line segment
 
+// A creature's cool (head.cool, s to its next shot) counts down by `dt` while it is in view only. True when it falls due, and it winds up `wind` s more.
+export function due(a, dt, wind) {
+  if (!inView(a)) return false;
+  a.cool -= dt;
+  if (a.cool > EPS) return false;
+  a.cool += wind;
+  return true;
+}
+
+// Where `t` s after it spawned a part is on an ellipse round `orbit` { x, y }: it falls down the right edge at `vy` px/s to the centre's row, then circles it at `w` rad/s.
+export function ellipsePos(t, orbit, { vy, rx, ry, w }) {
+  const tIn = (orbit.y - SPAWN_Y) / vy;
+  if (t <= tIn) return { x: orbit.x + rx, y: SPAWN_Y + vy * t };
+  const a = w * (t - tIn);
+  return { x: orbit.x + rx * Math.cos(a), y: orbit.y + ry * Math.sin(a) };
+}
+
+// The rad/s that goes about the ellipse at about `v` px/s.
+export const ellipseRate = (v, rx, ry) => v / Math.sqrt((rx ** 2 + ry ** 2) / 2);
+
 // Is the thing (an air craft, a ground object) on the screen, where the player can see it?
 export const inView = (a) => a.x >= 0 && a.x <= WIDTH && a.y >= 0 && a.y <= HEIGHT;

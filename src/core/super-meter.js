@@ -6,8 +6,12 @@ export const SUPER_KILLS = 40; // scoring deaths that fill the meter
 export const SUPER_SECS = 5; // s the super runs
 export const SUPER_GATE_SHARE = 0.25; // the share of a hit that a hold's gate takes while the super runs: the Great Kiln still stands a good part of its plain hold (course-arsenal-flight.test.js)
 
+export const superInit = () => ({ meter: 0, super: 0, superHeld: false, paused: null, arc: 0 }); // what the ship carries for it (super.js)
 export const superOn = (ship) => ship.super > 0;
 export const firing = (ship, input) => Boolean(input.fire) || superOn(ship); // the super's guns need no held key: a touchpad flyer's thumb is busy
+
+// Is the beam of the power `kind` (the laser's, the flame's cone) on this tick? The super fires them all.
+export const beamOn = (ship, kind, input) => ship.alive && (ship.power?.kind === kind || superOn(ship)) && firing(ship, input);
 
 // A scoring death: the meter takes one (a course only: the rest of the game has no meter). Says 'superReady' on the tick it fills.
 export function fillMeter(world) {

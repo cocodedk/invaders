@@ -1,6 +1,5 @@
 import { targets, drip } from './damage.js';
-import { boxGap } from './math.js';
-import { standingGround, reachOf } from './course-shots.js';
+import { standingGround, groundGap, bodyGap } from './course-shots.js';
 import { hurtGround } from './course-ground.js';
 import { inView } from './course-kinds.js';
 
@@ -17,10 +16,9 @@ export function stepRebirth(world) {
   if (!s.reborn) return;
   s.reborn = false;
   for (const t of targets(world)) {
-    if (inView(t) && (t.part ? boxGap(t, s, t.w, t.h) : Math.hypot(t.x - s.x, t.y - s.y)) <= REBIRTH_R) drip(world, t, REBIRTH_DMG);
+    if (inView(t) && bodyGap(t, s) <= REBIRTH_R) drip(world, t, REBIRTH_DMG);
   }
   for (const g of standingGround(world)) {
-    const r = reachOf(g);
-    if (boxGap(g, s, 2 * r.x, 2 * r.y) <= REBIRTH_R) hurtGround(world, g, REBIRTH_DMG);
+    if (groundGap(g, s) <= REBIRTH_R) hurtGround(world, g, REBIRTH_DMG);
   }
 }

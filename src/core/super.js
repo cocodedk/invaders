@@ -1,4 +1,5 @@
 import { emit, tap } from './util.js';
+import { dist2 } from './math.js';
 import { EPS, SONIC } from './kinds.js';
 import { MUZZLE } from './ship.js';
 import { SONIC_COOLDOWN, sonicArc } from './sonic.js';
@@ -25,8 +26,7 @@ function startSuper(world) {
   s.arc = 0;
   s.paused = { power: s.power, reserve: s.reserve };
   Object.assign(s, { power: null, reserve: null, lock: null }); // a sweep in progress goes with the slot
-  const near = (t) => (t.x - s.x) ** 2 + (t.y - s.y) ** 2;
-  const ids = lockables(world).sort((a, b) => near(a) - near(b)).slice(0, MISSILE_LOCKS).map((t) => t.key);
+  const ids = lockables(world).sort((a, b) => dist2(a, s) - dist2(b, s)).slice(0, MISSILE_LOCKS).map((t) => t.key);
   launchAt(world, ids);
   emit(world, 'superOn', { x: s.x, y: s.y });
 }

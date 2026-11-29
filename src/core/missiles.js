@@ -1,10 +1,11 @@
-import { wrapAngle, clamp, dist2 } from './math.js';
+import { wrapAngle, clamp, nearestTo, angleTo } from './math.js';
 import { ALIEN_R, EPS, MISSILES } from './kinds.js';
 import { MUZZLE } from './ship.js';
 import { liveParts } from './boss-hit.js';
 import { standingGround, reachOf } from './course-shots.js';
 import { inView } from './course-kinds.js';
 import { emit, tap } from './util.js';
+import { powerOn } from './power-end.js';
 
 // World 22's guided missiles: while the 'missiles' power runs, a fresh tap of the lock key (ship.lockHeld makes the key an edge) starts a
 // sweep, ship.lock = { t, ids, cd }: t is the seconds it has run, ids the targets locked so far (a kind letter and an id: a air craft, p
@@ -88,13 +89,12 @@ function sweep(world, dt, tapped) {
 export function steerShot(m, dt, list, turnRate, speed) {
   let to = list.find((t) => t.key === m.targetId);
   if (!to) {
-    to = null;
-    for (const t of list) if (t.y < m.y && (!to || dist2(t, m) < dist2(to, m))) to = t;
+    to = nearestTo(list, m, (t) => t.y < m.y);
     m.targetId = to ? to.key : null;
   }
   if (!to) return;
   const heading = Math.atan2(m.vy, m.vx);
-  const turn = clamp(wrapAngle(Math.atan2(to.y - m.y, to.x - m.x) - heading), -turnRate * dt, turnRate * dt);
+  const turn = clamp(wrapAngle(angleTo(m, to) - heading), -turnRate * dt, turnRate * dt);
   m.vx = Math.cos(heading + turn) * speed;
   m.vy = Math.sin(heading + turn) * speed;
 }
@@ -103,14 +103,12 @@ export function steerShot(m, dt, list, turnRate, speed) {
 export function stepMissiles(world, dt, input) {
   const s = world.ship;
   let tapped = tap(s, 'lockHeld', input.lock);
-  if (!s.alive || s.power?.kind !== MISSILES) s.lock = null;
+  if (!powerOn(s, MISSILES)) s.lock = null;
   else if (!s.lock && tapped) {
     s.lock = { t: 0, ids: [], cd: 0 };
     tapped = false; // the tap that starts it is not the one that ends it
   }
   if (s.lock) sweep(world, dt, tapped);
-  const flying = world.shots.filter((m) => isMissile(m) && m.life > 0);
-  if (flying.length === 0) return;
-  const list = lockables(world);
-  for (const m of flying) steerShot(m, dt, list, MISSILE_TURN, MISSILE_SPEED);
+  let list = null; // the targets, built once and only when a missile flies
+  for (const m of world.shots) if (isMissile(m) && m.life > 0) steerShot(m, dt, list ??= lockables(world), MISSILE_TURN, MISSILE_SPEED);
 }

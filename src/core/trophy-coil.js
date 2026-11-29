@@ -1,11 +1,11 @@
 import { ALIEN_R } from './kinds.js';
 import { targets, drip } from './damage.js';
-import { boxGap } from './math.js';
-import { standingGround, reachOf } from './course-shots.js';
+import { standingGround, groundGap, bodyGap } from './course-shots.js';
 import { hurtGround } from './course-ground.js';
 import { inView } from './course-kinds.js';
 import { hurtBullet } from './course-cut.js';
 import { COIL_T } from './trophy.js';
+import { powerOn } from './power-end.js';
 
 // The Margin Dragon's trophy (world 22): while the 'coil' power runs, a paper dragon coils round the glider on a ring of RING_R px. Its body
 // is COIL_SEGS segments of COIL_SEG_R px, trailing the head round the ring (ship.coilA is the head's angle, ship.biteCool the wait). Every
@@ -33,17 +33,14 @@ function prey(world, head) {
   const consider = (t, d, ground) => {
     if (d <= bestD) { best = { t, ground }; bestD = d; }
   };
-  for (const t of targets(world)) if (inView(t)) consider(t, t.part ? boxGap(t, head, t.w, t.h) : Math.hypot(t.x - head.x, t.y - head.y) - ALIEN_R, false);
-  for (const g of standingGround(world)) {
-    const r = reachOf(g);
-    consider(g, boxGap(g, head, 2 * r.x, 2 * r.y), true);
-  }
+  for (const t of targets(world)) if (inView(t)) consider(t, bodyGap(t, head, ALIEN_R), false);
+  for (const g of standingGround(world)) consider(g, groundGap(g, head), true);
   return best;
 }
 
 export function stepCoil(world, dt) {
   const s = world.ship;
-  if (!s.alive || s.power?.kind !== COIL_T) {
+  if (!powerOn(s, COIL_T)) {
     s.coilA = 0;
     s.biteCool = 0;
     return;

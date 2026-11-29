@@ -1,4 +1,5 @@
-import { segDist2, segBoxDist2, segSegDist2 } from './math.js';
+import { segDist2, segBoxDist2, segSegDist2, boxGap } from './math.js';
+import { isArc } from './kinds.js';
 import { MUZZLE } from './ship.js';
 import { BEAM_W, BEAM_DPS } from './weapons.js';
 import { inView, BOXES, CRANE } from './course-kinds.js';
@@ -26,6 +27,14 @@ const hurtable = (g) => Object.hasOwn(GROUND_SCORE, g.kind) && g.hp > 0 && inVie
 export const standingGround = (world) => (world.course?.ground ?? []).filter(hurtable);
 export const reachOf = (g) => (BOXES.includes(g.kind) ? { x: g.w / 2, y: g.h / 2 } : { x: GROUND_R, y: GROUND_R }); // how far it reaches from its centre
 
+// How far the ground object `g` is from the point `p` (0 inside its reach, a box or a disc).
+export const groundGap = (g, p) => {
+  const r = reachOf(g);
+  return boxGap(g, p, 2 * r.x, 2 * r.y);
+};
+// How far an air craft, a wreck or a boss part `t` is from `p`: a part is a box, the rest discs of radius `reach`.
+export const bodyGap = (t, p, reach = 0) => (t.part ? boxGap(t, p, t.w, t.h) : Math.hypot(t.x - p.x, t.y - p.y) - reach);
+
 // Did the shot `s`, which flew from (px, py) to where it is this tick, touch the object `g`?
 function touches(s, px, py, g, course) {
   if (g.kind === CRANE) { // the pivot disc or the arm's segment (Leg 5, course-crane.js)
@@ -40,7 +49,7 @@ function shotsVsGround(world, dt) {
   const standing = standingGround(world);
   if (standing.length === 0) return;
   for (const s of world.shots) {
-    if (s.life <= 0 || s.pattern === 'sonic') continue; // the sound wave hurts the ground its own way (sonic.js)
+    if (s.life <= 0 || isArc(s)) continue; // the sound wave hurts the ground its own way (sonic.js)
     const px = s.x - s.vx * dt;
     const py = s.y - s.vy * dt;
     const far = (g) => (g.x - px) ** 2 + (g.y - py) ** 2;
