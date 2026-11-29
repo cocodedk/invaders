@@ -6,7 +6,6 @@ import { made, recorder, tracker, LOOKS } from './aliens-bath-kit.js';
 // drawn between the live kites of one train, and a gust lane is hatching streaming the way its wind blows. Everything else is drawn as before.
 const H = await import('../../src/ui/course-sprites-highlands.js');
 const G = await import('../../src/ui/course-gust-view.js');
-const M = await import('../../src/ui/aliens/w22-flock.js');
 const { craftRole } = await import('../../src/ui/aliens/w22.js');
 const { smudgeRole } = await import('../../src/ui/aliens/w22-smudge.js');
 const { roleSprites, warmAliens } = await import('../../src/ui/aliens/bake.js');

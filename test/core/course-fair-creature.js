@@ -32,7 +32,7 @@ export function stillUp(course, list, stay, noun) {
 
 // The leg's lone creatures (spec as in LONE): the first `first` of the path, and the first after the grant's lantern, which is `after` (undefined without one).
 export function firstsOf(spawns, { path, first, grant }) {
-  const all = spawns.filter((e) => e.kind === 'air' && e.path === path).sort((a, b) => a.at - b.at);
+  const all = spawns.filter((e) => e.kind === 'air' && e.path === path).toSorted((a, b) => a.at - b.at);
   const lantern = grant && spawns.find((e) => e.kind === 'checkpoint' && e.grants === grant);
   const after = lantern ? all.find((e) => e.at > lantern.at) : undefined;
   return { firsts: [...all.slice(0, first), after].filter(Boolean), after };
