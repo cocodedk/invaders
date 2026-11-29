@@ -150,6 +150,17 @@ He approved, word for word in substance:
 - **Leg 3 has no land of its own:** `paintStrip` falls back to the valley's for `LAND_FLATS`. It gets `course-land-flats.js` and its own branch
   in `paintStrip` (before the valley's scenery task, so the valley's new scenery changes Leg 1 alone).
 
+## The owner's follow-up: shorter calm at the lanterns (2026-11-29)
+
+He was told the lantern stretches stay enemy-free for about 6 s, twice a leg, and answered: "6 seconds burns an entire weapon without gaining
+any points". So:
+- **The quiet stretch is the respawn's own window only:** spawn rows `(record, record + speed * RESPAWN_SAFE]`, where `record` is the dist the
+  checkpoint is reached at (`at + onLine`), about 2 s. The part from the lantern's row up to the record (about 4 s) was there so the screen a
+  respawn shows matches the first pass; it is not a safety need: a respawn clears the screen and the rows already passed do not come again
+  (`course-check.js`), so flights may come up there on the first pass. `quietStretches` returns the shorter ranges, `quiet()`, `stoneless` and
+  `pacing`'s skip follow, and each leg gets flights in the freed rows so that `pacing` passes with the short skip.
+- **A power's clock waits while nothing hostile is on the screen** (world 22): see the arsenal design.
+
 ## Order of the work
 
 - The ash core first, with all five Leg pins green.

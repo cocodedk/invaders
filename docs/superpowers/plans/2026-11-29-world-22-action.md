@@ -108,3 +108,22 @@
 - [ ] **Step 3:** Run `node --test test/core/course-lively.test.js test/core/course-fair.test.js` and the leg's own tests: all pass. The clear kit clears the leg within `CLEAR_PARS` pars.
 - [ ] **Step 4:** Re-take the leg's pin (Tasks 4-8) by its comment's procedure; record in its comment the date, the pacing design and why. Read off the fingerprint's `shipHit` and `kill` before and after and put both in the report.
 - [ ] **Step 5:** `npm test`: all pass, every other Leg pin green. Commit `feat(world-22): Leg N gets stones at its lanterns, more ground targets and flights in its empty sky`.
+
+### Task 10: The quiet stretch is the respawn's own window
+
+**Files:** Modify `test/core/course-fair-kit.js` (`quietStretches`), `test/core/course-lively.test.js`, each leg's data files (`src/core/levels-8*.js`), the Leg pins `test/core/leg-1..5-unchanged.test.js`.
+
+**Interfaces:** `quietStretches(level)` returns `(record, record + speed * RESPAWN_SAFE]` for each checkpoint (`record = at + RESPAWN_Y - SPAWN_Y`) and `(startDist, startDist + speed * RESPAWN_SAFE]` for the start; `quiet()`, `stoneless` and `pacing` use it unchanged.
+
+- [ ] **Step 1: Failing test:** `quietStretches` of a hand-built course with one checkpoint returns the short range; `quiet()` passes a turret at a row between the checkpoint's row and its record, and fails one inside the short range.
+- [ ] **Step 2:** Run: fails. **Step 3:** Implement; then run `course-lively.test.js`: `pacing` now finds gaps in the freed rows of each leg.
+- [ ] **Step 4:** For each leg, add flights of its own Hush in the freed rows until `pacing`, `stoneless`, `bareGround` and `unfair()` all pass (the leg's lone and hold rules still hold).
+- [ ] **Step 5:** Re-take the Leg pins 1-5 (comment: the quiet stretch was cut to the respawn window on the owner's word, 2026-11-29). `npm test` passes, worlds 1-21 green. Commit `feat(world-22): the lanterns' calm is the respawn's own two seconds; flights fill the rest`.
+
+### Task 11: The waiting heap smoulders; the action build's minors
+
+**Files:** Modify `src/ui/course-fire-view.js` (or wherever the heap's stir glow is drawn), `src/core/course-ash.js` (comment), `test/core/course-kindle-keys.test.js`, `src/core/levels-8-wood.js`, the heap view's test.
+
+- [ ] **Step 1: Failing test:** a heap at `ASH_FLOOR_Y` with more than `REBIRTH_WARN` left draws a faint ember glow (a cached sprite, counting context), stronger in the last `REBIRTH_WARN` s as today.
+- [ ] **Step 2:** Run: fails. **Step 3:** Implement the glow (no gradient, no `shadowBlur` per frame). Also: `REBIRTH_SECS`'s comment gives the floor as the reason, not the old top-third one; `course-kindle-keys.test.js` derives the 24 from `KINDLE_STARTS`' parts instead of the literal; `levels-8-wood.js` lines 41 and 60 lose the stray 3-space indents.
+- [ ] **Step 4:** `npm test` passes, no pin moves. Commit `fix(world-22): a heap waiting on the floor smoulders; stale comment and literal`.
