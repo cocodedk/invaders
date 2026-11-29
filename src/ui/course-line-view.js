@@ -50,23 +50,25 @@ function sparkle(ctx, line, life, cool) {
 // The brush: each wet segment (w under WET_SECS) is washed over its ink in watercolour, its alpha fading to the ink over WET_SECS. One path for each colour
 // and alpha step; a bright bead rides the segment that turned wet last, the front of the colour.
 function wash(ctx, line) {
-  const wet = line.filter((s) => s.w !== undefined && s.w < WET_SECS);
-  if (wet.length === 0) return;
-  ctx.lineWidth = LINE_WIDTH + WET_EDGE;
-  for (let c = 0; c < RUN_COLOURS.length; c++) {
-    for (let k = 0; k < WET_STEPS; k++) {
-      const group = wet.filter((s) => s.n % RUN_COLOURS.length === c && Math.min(WET_STEPS - 1, Math.floor((s.w / WET_SECS) * WET_STEPS)) === k);
-      if (group.length === 0) continue;
-      ctx.beginPath();
-      for (const s of group) {
-        ctx.moveTo(s.x1, s.y1);
-        ctx.lineTo(s.x2, s.y2);
-      }
-      ctx.strokeStyle = rgba(RUN_COLOURS[c], 1 - (k + 0.5) / WET_STEPS);
-      ctx.stroke();
-    }
+  const groups = Array.from({ length: RUN_COLOURS.length * WET_STEPS }, () => []); // by colour, then alpha step
+  let head = null;
+  for (const s of line) {
+    if (!(s.w < WET_SECS)) continue;
+    groups[(s.n % RUN_COLOURS.length) * WET_STEPS + Math.min(WET_STEPS - 1, Math.floor((s.w / WET_SECS) * WET_STEPS))].push(s);
+    if (!head || s.w < head.w) head = s;
   }
-  const head = wet.reduce((a, s) => (s.w < a.w ? s : a));
+  if (!head) return;
+  ctx.lineWidth = LINE_WIDTH + WET_EDGE;
+  groups.forEach((group, g) => {
+    if (group.length === 0) return;
+    ctx.beginPath();
+    for (const s of group) {
+      ctx.moveTo(s.x1, s.y1);
+      ctx.lineTo(s.x2, s.y2);
+    }
+    ctx.strokeStyle = rgba(RUN_COLOURS[Math.floor(g / WET_STEPS)], 1 - ((g % WET_STEPS) + 0.5) / WET_STEPS);
+    ctx.stroke();
+  });
   ctx.fillStyle = BEAD_COLOUR;
   ctx.beginPath();
   ctx.arc((head.x1 + head.x2) / 2, (head.y1 + head.y2) / 2, BEAD_R, 0, TAU);

@@ -21,7 +21,7 @@ const plays = (nodes, degree, octave) => starts(nodes).some((f) => Math.abs(f - 
 
 test('every road patch is in the sound table and builds a sound that ends: every source it starts stops inside the time it reports', () => {
   for (const name of NAMES) {
-    assert.equal(SFX[name], ROAD[name], name);
+    assert.equal(SFX[name], ROAD.sounds[name], name);
     const { a, nodes, secs } = build(SFX[name]);
     assert.ok(Number.isFinite(secs) && secs > 0, `${name}: ${secs} s`);
     assert.ok(sources(nodes).length > 0, name);
@@ -30,7 +30,7 @@ test('every road patch is in the sound table and builds a sound that ends: every
 });
 
 test("the lantern chimes the root, the third and the fifth of the world's scale, one after another a gap apart", () => {
-  const { nodes } = build(ROAD.checkpoint);
+  const { nodes } = build(ROAD.sounds.checkpoint);
   CHIME.degrees.forEach((d) => assert.ok(plays(nodes, d, CHIME.octave), `degree ${d}`));
   const bells = nodes.filter((n) => n.kind === 'Oscillator' && CHIME.degrees.some((d) => Math.abs(n.frequency.calls[0][1] - hz(d, CHIME.octave)) < 1e-6));
   assert.deepEqual(bells.map((n) => n.started), [true, true, true]);
@@ -38,27 +38,27 @@ test("the lantern chimes the root, the third and the fifth of the world's scale,
 });
 
 test('the ability blooms on the chord and sparks over it; the respawn swells on its root, fifth and octave: all of it in key', () => {
-  const bloom = build(ROAD.ability).nodes;
+  const bloom = build(ROAD.sounds.ability).nodes;
   for (const d of BLOOM.chord) assert.ok(plays(bloom, d, BLOOM.octave), `pad ${d}`);
   for (const d of BLOOM.spark) assert.ok(plays(bloom, d, BLOOM.sparkOctave), `spark ${d}`);
-  const swell = build(ROAD.respawn).nodes;
+  const swell = build(ROAD.sounds.respawn).nodes;
   SWELL.chord.forEach((d) => assert.ok(plays(swell, d, SWELL.octave), `swell ${d}`));
 });
 
 test('the gate rings a wide chord of the scale with a bell over it, after a rush of air, and is the longest of them all', () => {
-  const { nodes, secs } = build(ROAD.holdBreak);
+  const { nodes, secs } = build(ROAD.sounds.holdBreak);
   for (const d of FLOOD.chord) assert.ok(plays(nodes, d, FLOOD.octave), `chord ${d}`);
   assert.ok(plays(nodes, FLOOD.top, FLOOD.topOctave), 'the bell');
   assert.ok(nodes.some((n) => n.kind === 'BufferSource'), 'the rush');
-  for (const name of NAMES.filter((n) => n !== 'holdBreak')) assert.ok(build(ROAD[name]).secs < secs, name);
+  for (const name of NAMES.filter((n) => n !== 'holdBreak')) assert.ok(build(ROAD.sounds[name]).secs < secs, name);
 });
 
 test('a struck bullet cracks small and a broken one bigger; the quick ones are short, the seed pops, the kite rustles once a beat', () => {
   assert.ok(CRACK.chip < CRACK.cut);
-  const [chip, cut] = [build(ROAD.chip), build(SFX.cut, {})];
+  const [chip, cut] = [build(ROAD.sounds.chip), build(SFX.cut, {})];
   assert.ok(chip.secs < cut.secs && cut.secs < 0.2, `${chip.secs} < ${cut.secs}`);
-  assert.ok(build(ROAD.seedBurst).secs < 0.3);
-  const rustle = build(ROAD.flutter);
+  assert.ok(build(ROAD.sounds.seedBurst).secs < 0.3);
+  const rustle = build(ROAD.sounds.flutter);
   assert.equal(rustle.nodes.filter((n) => n.kind === 'BufferSource').length, RUSTLE.beats.length);
   assert.equal(RUSTLE.pitches.length, RUSTLE.beats.length);
   assert.ok(rustle.secs < 0.7);
@@ -73,7 +73,7 @@ test("a broken bullet cracks only in this world: another world's cut is still it
 });
 
 test('the pencil scratch is noise only: one band-passed hiss stroke each, sweeping down, quiet and short', () => {
-  const { nodes, secs } = build(ROAD.lineScratch);
+  const { nodes, secs } = build(ROAD.sounds.lineScratch);
   assert.equal(sources(nodes).length, SCRATCH.strokes.length);
   assert.ok(sources(nodes).every((n) => n.kind === 'BufferSource'), 'no tone');
   assert.ok(secs <= SCRATCH.max, secs + ' s');
@@ -82,7 +82,7 @@ test('the pencil scratch is noise only: one band-passed hiss stroke each, sweepi
 });
 
 test("the bramble snap is a high-passed crack and a knock on a degree of the world's scale", () => {
-  const { nodes, secs } = build(ROAD.brambleSnap);
+  const { nodes, secs } = build(ROAD.sounds.brambleSnap);
   assert.ok(nodes.some((n) => n.kind === 'BufferSource'), 'the snap');
   assert.deepEqual(nodes.filter((n) => n.kind === 'BiquadFilter').map((n) => n.type), ['highpass'], 'the crack is high-passed');
   assert.ok(plays(nodes, SNAP.degree, SNAP.octave), 'the knock is in key');

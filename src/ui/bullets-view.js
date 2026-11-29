@@ -3,22 +3,9 @@
 // stars, acid; a homing bullet the ship has dragged round (world 18) is drawn as the ship's own (bullets-dragged.js). Lasers are in lasers-view.js. One glow + one body sprite per bullet; at half quality
 // the glow is skipped.
 import { glow } from './sprites.js';
-import { bulletKit, bulb } from './bullet-sprites.js';
+import { bulletKit } from './bullet-sprites.js';
 import { drawDragged } from './bullets-dragged.js';
-import { CURTAIN_GAP } from '../core/patterns.js';
-
-// The Smudge's curtain (world 22) blinks like an LED strip: each bullet steps through these, a
-// neighbour one step ahead. No white: that is the ship's own shot there.
-export const LED_COLOURS = ['#ff2a2a', '#ffe030', '#30ff5a', '#30f0ff', '#3a5aff', '#ff30e0'];
-export const LED_RATE = 8; // colour steps a second
-export const LED_RIM = 3; // px a bulb's disc is wider than the bullet's radius
-export const LED_DARK_EVERY = 4; // one bulb in this many is dark at a time, the dark one walking along the row
-export const LED_OFF = '#2a2630'; // an unlit bulb
-export const ledLit = (b, t) => (Math.floor(t * LED_RATE) + Math.round(b.x / CURTAIN_GAP)) % LED_DARK_EVERY !== 0;
-export const ledColour = (b, t) => {
-  const n = LED_COLOURS.length;
-  return LED_COLOURS[(((Math.floor(t * LED_RATE + b.x / CURTAIN_GAP)) % n) + n) % n];
-};
+import { drawCurtain } from './bullets-curtain.js';
 
 // A bullet's own animation offset: its heading and speed, which belong to the bullet (an index into
 // the list does not: it shifts whenever an earlier bullet is removed, and every star after it would
@@ -58,7 +45,7 @@ export function drawBullets(ctx, world, look, t, quality = 1) {
   for (const b of list) {
     const p = b.pattern;
     if (p === 'laser') continue;
-    if (p === 'curtain') { const s = bulb(ledLit(b, t) ? ledColour(b, t) : LED_OFF, b.r + LED_RIM); ctx.drawImage(s, b.x - s.width / 2, b.y - s.height / 2); }
+    if (p === 'curtain') drawCurtain(ctx, b, t); // the Smudge's LED bulbs (bullets-curtain.js)
     else if (p === 'shuriken') rotated(ctx, m, b.x, b.y, t * 9 + phaseOf(b), K.star, 48 * (b.r / 18));
     else if (p === 'rain') rotated(ctx, m, b.x, b.y, heading(b.vx, b.vy), K.drop);
     else if (p === 'acid') rotated(ctx, m, b.x, b.y, heading(b.vx, b.vy || 1), K.acid);

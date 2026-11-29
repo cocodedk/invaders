@@ -24,7 +24,7 @@ const draw = (world, t = 0) => {
 };
 const images = (calls) => calls.filter(([k]) => k === 'drawImage').map(([, img]) => img);
 const part = (i, over = {}) => ({ id: 10 + i, role: 'armored', path: 'phoenix', group: 10, i, x: 600, y: 400, hp: 4, maxHp: 4, t: 0.4, x0: 600, aim: null, ...over });
-const at = (parts) => ({ aliens: parts, wrecks: [], saucer: null, level: {} });
+const at = (parts) => ({ aliens: parts, wrecks: [], saucer: null, level: {}, course: {} });
 const boundsOf = (paint) => {
   const b = tracker();
   paint(b.ctx);

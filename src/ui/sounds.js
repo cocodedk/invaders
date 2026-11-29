@@ -44,6 +44,33 @@ export const SILENT = {
   emberPen: 'Leg 6: the coal reaches the pen; left silent on purpose until the owner\'s flight',
 };
 
+// The world 22 events that only sound a patch at the event's x: event type -> patch name (the patches are in sfx-road.js, sfx-flats.js, sfx-highlands.js,
+// sfx-harbour.js, sfx-kilns.js, sfx-arsenal.js and sfx-trophy.js).
+const AT_SOUND = {
+  checkpoint: 'checkpoint',
+  seedBurst: 'seedBurst',
+  chip: 'chip',
+  lineStop: 'lineScratch',
+  respawn: 'respawn',
+  shardBounce: 'shardBounce',
+  flockScatter: 'flockScatter',
+  runBurst: 'runBurst',
+  brushCut: 'brushCut',
+  dragonCall: 'dragonCall',
+  dragonBreath: 'dragonBreath',
+  craneClang: 'craneClang',
+  dragonFold: 'dragonFold',
+  kindle: 'kindle',
+  phoenixFold: 'phoenixFold',
+  emberOut: 'emberOut',
+  stackPuff: 'stackPuff',
+  stealthOn: 'stealthOn',
+  stealthOff: 'stealthOff',
+  superReady: 'superReady',
+  superOn: 'superOn',
+  rebirth: 'rebirth',
+};
+
 const at = (e) => ({ x: e.x });
 const groundRole = (kind) => (BIG_GROUND.includes(kind) ? 'armored' : 'grunt');
 export const TWIST_VOICES = 4; // world 19's batting sounds a tick, at most
@@ -132,35 +159,15 @@ export function eventSounds(events, world, play) {
         if (e.kind === THORN) play('brambleSnap', at(e)); // a twig cracks
         break;
       case 'groundHit': play('hit', { role: groundRole(e.kind), x: e.x }); break;
-      case 'checkpoint': play('checkpoint', at(e)); break;
       case 'ability': play('ability', { x: world.ship?.x }); break;
-      case 'seedBurst': play('seedBurst', at(e)); break;
-      case 'chip': play('chip', at(e)); break;
-      case 'lineStop': play('lineScratch', at(e)); break;
-      case 'respawn': play('respawn', at(e)); break;
       case 'holdBreak': play('holdBreak'); break;
       case 'lasso': play('lasso', { x: e.x, count: e.shots + e.craft + e.ground + e.pickups }); break; // a bell for each thing the loop caught
-      case 'shardBounce': play('shardBounce', at(e)); break;
-      case 'flockScatter': play('flockScatter', at(e)); break;
-      case 'runBurst': play('runBurst', at(e)); break; // Leg 4: a wet run's brush stroke
-      case 'brushCut': play('brushCut', at(e)); break; // a kite's string snaps
       case 'gustIn': play('gustIn'); break; // a gust lane's breath (no x: it blows across the page)
-      case 'dragonCall': play('dragonCall', at(e)); break; // Leg 5: a bell chime at the dragon's head
-      case 'dragonBreath': play('dragonBreath', at(e)); break; // a paper hiss
-      case 'craneClang': play('craneClang', at(e)); break; // an iron bell at the crane's tip
-      case 'dragonFold': play('dragonFold', at(e)); break; // paper crumpling at the head
-      case 'kindle': play('kindle', at(e)); break; // Leg 6: a rising chime
-      case 'phoenixFold': play('phoenixFold', at(e)); break; // a whoosh
-      case 'emberOut': play('emberOut', at(e)); break; // the coal's hiss
-      case 'stackPuff': play('stackPuff', at(e)); break; // the stack's pop
-      case 'stealthOn': play('stealthOn', at(e)); break; // the arsenal (sfx-arsenal.js): a shimmer sinking
-      case 'stealthOff': play('stealthOff', at(e)); break; // lifting
       case 'lockOn': play('lockOn', { x: e.x, n: e.n }); break; // a tick a step higher for each target
       case 'missileLaunch': play('missileLaunch', { x: e.x, n: e.n }); break; // a whoosh
-      case 'superReady': play('superReady', at(e)); break; // a climbing chime
-      case 'superOn': play('superOn', at(e)); break; // a drop under a chord
-      case 'rebirth': play('rebirth', at(e)); break; // the phoenix's trophy (sfx-trophy.js): a rush of flame under a climbing chime
-      default: break; // SILENT
+      default:
+        if (Object.hasOwn(AT_SOUND, e.type)) play(AT_SOUND[e.type], at(e));
+        break; // the rest is SILENT
     }
   }
 }

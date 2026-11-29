@@ -6,7 +6,8 @@
 import { W, rgba } from './sprites.js';
 import { MID_X } from '../core/kinds.js';
 import { PAL } from './wander-kit.js';
-import { STRIP_SPAN, dice, clear } from './course-land-valley.js';
+import { STRIP_SPAN } from './course-land-valley.js';
+import { scatterPieces } from './course-land-kit.js';
 import { paintMoorScenery } from './course-land-moor-scenery.js';
 import { TAU } from '../core/math.js';
 
@@ -20,18 +21,10 @@ export const TUFTS = 5; // pencil tufts on a patch of the sketch
 export const TUFT_LEN = 9; // px
 export const PATCH_INK = { line: 0.5, width: 1.3 }; // the sketch's outline: alpha and px
 export const MOOR_LINE_X = () => MID_X; // where the runout's pencil line runs
-export const NO_CENTRE = () => ({ x: -1e6, w: 0 }); // the moor has no river or path to keep off
 
-export function scatterMoor(seed, k, course, end) {
-  const r = dice(seed + 4, k);
-  const hi = (k + 1) * STRIP_SPAN;
-  const out = [];
-  for (let i = 0; i < MOOR_TRIES; i++) {
-    const p = { x: r() * W, y: MOOR_MARGIN + r() * (STRIP_SPAN - 2 * MOOR_MARGIN), rx: PATCH.rx + r() * PATCH.rxVar, ry: PATCH.ry + r() * PATCH.ryVar, gorse: r() < GORSE_SHARE, dots: Array.from({ length: 2 * GORSE_DOTS }, r) };
-    if (clear(course, end, NO_CENTRE, p.x, hi - p.y, p.rx, p.ry, PATCH.gap)) out.push(p);
-  }
-  return out;
-}
+const patchOf = (r) => ({ x: r() * W, y: MOOR_MARGIN + r() * (STRIP_SPAN - 2 * MOOR_MARGIN), rx: PATCH.rx + r() * PATCH.rxVar, ry: PATCH.ry + r() * PATCH.ryVar, gorse: r() < GORSE_SHARE, dots: Array.from({ length: 2 * GORSE_DOTS }, r) });
+
+export const scatterMoor = (seed, k, course, end) => scatterPieces({ seed: seed + 4, k, course, end, tries: MOOR_TRIES, make: patchOf, fit: (p) => [p.rx, p.ry, PATCH.gap] });
 
 function patch(g, p, painted) {
   g.beginPath();

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { HIGHLANDS, STROKE, SNAP, BREATH, HIGHLANDS_GAP } from '../../src/ui/sfx-highlands.js';
-import { SFX, ROAD_GAPS } from '../../src/ui/sfx.js';
+import { HIGHLANDS, STROKE, SNAP, BREATH } from '../../src/ui/sfx-highlands.js';
+import { SFX, WANDER_GAPS } from '../../src/ui/sfx.js';
 import { eventSounds, SILENT } from '../../src/ui/sounds.js';
 import { kitFor } from '../../src/ui/sound-data.js';
 import { fakeVoice } from './audio-kit.js';
@@ -18,22 +18,22 @@ const sources = (nodes) => nodes.filter((n) => n.kind === 'Oscillator' || n.kind
 
 test('the leg 4 patches are in the sound table, build a sound that ends, and have a gap', () => {
   for (const name of NAMES) {
-    assert.equal(SFX[name], HIGHLANDS[name], name);
+    assert.equal(SFX[name], HIGHLANDS.sounds[name], name);
     const { a, nodes, secs } = build(SFX[name], { v: 1 });
     assert.ok(Number.isFinite(secs) && secs > 0, name);
     assert.ok(sources(nodes).length > 0, name);
     for (const s of sources(nodes)) assert.ok(s.started && s.stopAt !== null && s.stopAt <= a.t + secs + 0.1, `${name}: a source runs past its end`);
-    assert.ok(HIGHLANDS_GAP[name] > 0 && Object.hasOwn(ROAD_GAPS, name), name);
+    assert.ok(HIGHLANDS.gaps[name] > 0 && Object.hasOwn(WANDER_GAPS, name), name);
   }
 });
 
 test('the brush stroke falls in pitch; the string snap is a short high crack; the gust is soft noise', () => {
-  const stroke = build(HIGHLANDS.runBurst).nodes.filter((n) => n.kind === 'Oscillator');
+  const stroke = build(HIGHLANDS.sounds.runBurst).nodes.filter((n) => n.kind === 'Oscillator');
   assert.ok(stroke.length > 0 && stroke.every((n) => { const c = n.frequency.calls.at(-1)?.[1]; return c < STROKE.f0; }), 'ends below where it starts');
   assert.ok(stroke.some((n) => n.frequency.calls[0]?.[1] === STROKE.f0));
-  const snap = build(HIGHLANDS.brushCut);
+  const snap = build(HIGHLANDS.sounds.brushCut);
   assert.ok(snap.secs < 0.6 && SNAP.f0 > 1500);
-  const breath = build(HIGHLANDS.gustIn);
+  const breath = build(HIGHLANDS.sounds.gustIn);
   assert.ok(sources(breath.nodes).every((n) => n.kind === 'BufferSource'), 'no tone');
   assert.ok(BREATH.peak < 0.2);
 });

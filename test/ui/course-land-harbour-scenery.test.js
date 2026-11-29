@@ -8,8 +8,9 @@ const { levelById } = await import('../../src/core/levels.js');
 const { landEnd } = await import('../../src/ui/course-land-end.js');
 const { GROUND_R } = await import('../../src/core/course-ground.js');
 const { SCENERY_MIN, BAKE_OPS_MAX } = await import('../../src/ui/course-land-valley.js');
-const { scatterHarbourScenery, paintHarbourScenery, HARBOUR_INK, HARBOUR_REACH } = await import('../../src/ui/course-land-harbour-scenery.js');
+const { scatterHarbourScenery, paintHarbourScenery, HARBOUR_REACH } = await import('../../src/ui/course-land-harbour-scenery.js');
 const { PAL } = await import('../../src/ui/wander-kit.js');
+const { SKETCH_INK } = await import('../../src/ui/course-land-kit.js');
 
 const awaitedWater = await import('../../src/ui/course-land-harbour.js');
 const DRAWS = ['fill', 'stroke', 'fillRect', 'drawImage', 'fillText'];
@@ -51,8 +52,8 @@ test('a strip of the Harbour of Bells bakes in at most BAKE_OPS_MAX draw calls, 
   }
 });
 
-test('the harbour\'s scenery is quieter than any target: pencil only on the sketch, nothing filled, no closed ring, ink no darker than HARBOUR_INK.line, no piece the size of a ground target', () => {
-  assert.ok(HARBOUR_INK.line <= 0.45, 'the valley\'s scatter pencil is 0.45');
+test('the harbour\'s scenery is quieter than any target: pencil only on the sketch, nothing filled, no closed ring, ink no darker than SKETCH_INK.line, no piece the size of a ground target', () => {
+  assert.ok(SKETCH_INK.line <= 0.45, 'the valley\'s scatter pencil is 0.45');
   assert.ok(HARBOUR_REACH < GROUND_R);
   for (const k of [3, 9]) {
     const c = counting();
@@ -62,7 +63,7 @@ test('the harbour\'s scenery is quieter than any target: pencil only on the sket
     const colours = new Set();
     const g = new Proxy(c.ctx, { set: (o, p, v) => { if (p === 'fillStyle' || p === 'strokeStyle') colours.add(v); o[p] = v; return true; } });
     paintHarbourScenery(g, false, k, leg.seed, leg.course, END);
-    for (const s of colours) assert.ok(/^rgba\(84,\s*74,\s*62,\s*([\d.]+)\)$/.test(s) && Number(RegExp.$1) <= HARBOUR_INK.line, `sketch ink ${s}`);
+    for (const s of colours) assert.ok(/^rgba\(84,\s*74,\s*62,\s*([\d.]+)\)$/.test(s) && Number(RegExp.$1) <= SKETCH_INK.line, `sketch ink ${s}`);
   }
 });
 

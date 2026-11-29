@@ -36,6 +36,16 @@ const riverX = (at) => riverAt(at).x; // the pencil line past the land's end is 
 const pathX = (at) => pathAt(at).x;
 const moorX = () => MID_X; // and the moor, the harbour, the downs and the flats have none: the line runs down the middle
 
+// What differs from land to land: the strip's colour fill, its painter and the line the blank past the land's end leads on from (the valley's is the default).
+const VALLEY = { fill: PAL.paint, paint: paintValley, lineX: riverX };
+const LANDS = {
+  [LAND_WOOD]: { fill: PAL.paint, paint: paintWood, lineX: pathX },
+  [LAND_HIGHLANDS]: { fill: PAL.moor, paint: paintMoor, lineX: moorX },
+  [LAND_HARBOUR]: { fill: PAL.water, paint: paintHarbour, lineX: moorX },
+  [LAND_KILNS]: { fill: PAL.downs, paint: paintKilns, lineX: moorX },
+  [LAND_FLATS]: { fill: PAL.salt, paint: paintFlats, lineX: moorX },
+};
+
 // One strip's art: the parchment (flecked) or the green, the valley's fields, river and trees (course-land-valley.js, not on Leg 2's land); the blank past the land's end over the top of them (the same
 // flecked parchment, the guide lines and the line, in both bakes, so that a seed's colour stamped there changes nothing); and last the rock cut out of it
 // (course-land-rock.js).
@@ -43,27 +53,19 @@ export function paintStrip(g, painted, k, seed, course) {
   const lo = k * STRIP_SPAN;
   const hi = lo + STRIP_SPAN;
   const end = landEnd(course);
-  const moor = course.land === LAND_HIGHLANDS;
-  const harbour = course.land === LAND_HARBOUR;
-  const kilns = course.land === LAND_KILNS;
-  const flats = course.land === LAND_FLATS;
+  const land = LANDS[course.land] ?? VALLEY;
   const blank = Math.max(0, Math.min(STRIP_SPAN, hi - end)); // rows of the strip's top that lie past the end
   if (blank < STRIP_SPAN) {
-    g.fillStyle = painted ? (moor ? PAL.moor : harbour ? PAL.water : kilns ? PAL.downs : flats ? PAL.salt : PAL.paint) : PAL.parchment;
+    g.fillStyle = painted ? land.fill : PAL.parchment;
     g.fillRect(0, 0, W, STRIP_SPAN);
     if (!painted) flecks(g, dice(seed + 1, k), STRIP_SPAN);
-    if (course.land === LAND_WOOD) paintWood(g, painted, k, seed, course, end);
-    else if (moor) paintMoor(g, painted, k, seed, course, end);
-    else if (harbour) paintHarbour(g, painted, k, seed, course, end);
-    else if (kilns) paintKilns(g, painted, k, seed, course, end);
-    else if (flats) paintFlats(g, painted, k, seed, course, end);
-    else paintValley(g, painted, k, seed, course, end);
+    land.paint(g, painted, k, seed, course, end);
   }
   if (blank > 0) {
     g.fillStyle = PAL.parchment;
     g.fillRect(0, 0, W, blank);
     flecks(g, dice(seed + 2, k), blank);
-    paintRunout(g, lo, hi, end, moor || harbour || kilns || flats ? moorX : course.land === LAND_WOOD ? pathX : riverX);
+    paintRunout(g, lo, hi, end, land.lineX);
   }
   paintRock(g, painted, lo, hi, course);
 }

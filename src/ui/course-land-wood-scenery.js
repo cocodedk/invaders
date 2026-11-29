@@ -5,10 +5,10 @@
 // smaller than a ground target (GROUND_R); the colour lives on the painted twin, which a seed's burst lets through.
 //   scatterWoodScenery(seed, k, course) -> { pieces }   the strip's pieces, { x, y, kind, turn } with kind 'copse', 'log', 'fern', 'toadstool' or 'sidepath' (y down from the strip's top)
 //   paintWoodScenery(g, painted, k, seed, course, end)  draws them
-import { W, rgba } from './sprites.js';
 import { PAL } from './wander-kit.js';
 import { landEnd } from './course-land-end.js';
-import { STRIP_SPAN, SCENERY_MIN, BAKE_OPS_MAX, dice, clear } from './course-land-valley.js';
+import { STRIP_SPAN } from './course-land-valley.js';
+import { SKETCH_INK, ink, scatterPieces, pieceOf, paintPieces } from './course-land-kit.js';
 import { pathAt, scatterWood } from './course-land-wood.js';
 
 export const WOOD_TRIES = 200; // pieces tried on a strip: the ones in the band, off the path, clear of the crowns and before the end stay
@@ -20,30 +20,16 @@ export const FERN = { fronds: 5, len: 12, fan: 1.1 }; // fronds from a base poin
 export const TOAD = { cap: 5, stem: 5, gap: 9 }; // px: a toadstool's cap radius, its stem's height and the gap between the pair
 export const SIDEPATH = { len: 70, sway: 7, step: 7, wave: 12, wide: 5 }; // px: a faint side path's length along the course, its wander, its point step, its wave length and its width in colour
 export const WOOD_GAP = 12; // px a piece keeps from the band's edge, the path and a crown
-export const WOOD_INK = { line: 0.4, width: 1.2 }; // the sketch's pencil: alpha and px
 export const WOOD_REACH = Math.max(COPSE.r + COPSE.spread, LOG.len, FERN.len, 2 * TOAD.gap, SIDEPATH.len / 2); // the widest a piece reaches from its centre, under GROUND_R
 const REACH = { copse: COPSE.r + COPSE.spread, log: LOG.len, fern: FERN.len, toadstool: 2 * TOAD.gap, sidepath: SIDEPATH.len / 2 };
 const CROWN_SCALE = 1.3; // a crown's scalloped ring reaches this far past its radius
 
 export function scatterWoodScenery(seed, k, course) {
-  const r = dice(seed + 13, k);
   const end = landEnd(course);
-  const hi = (k + 1) * STRIP_SPAN;
   const { crowns } = scatterWood(seed, k, course);
-  const pieces = [];
-  for (let i = 0; i < WOOD_TRIES; i++) {
-    const x = r() * W;
-    const y = WOOD_SCENERY_MARGIN + r() * (STRIP_SPAN - 2 * WOOD_SCENERY_MARGIN);
-    const roll = r();
-    const turn = r();
-    const kind = (KIND_SHARES.find(([, share]) => roll < share) || ['sidepath'])[0];
-    const reach = REACH[kind];
-    if (clear(course, end, pathAt, x, hi - y, reach, reach, WOOD_GAP) && !crowns.some((t) => Math.hypot(t.x - x, t.y - y) < t.s * CROWN_SCALE + reach)) pieces.push({ x, y, kind, turn });
-  }
-  return { pieces };
+  const fit = ({ x, y, kind }) => !crowns.some((t) => Math.hypot(t.x - x, t.y - y) < t.s * CROWN_SCALE + REACH[kind]) && [REACH[kind], REACH[kind], WOOD_GAP];
+  return { pieces: scatterPieces({ seed: seed + 13, k, course, end, tries: WOOD_TRIES, make: pieceOf(WOOD_SCENERY_MARGIN, KIND_SHARES, 'sidepath'), fit, centre: pathAt }) };
 }
-
-const ink = (g, painted, colour, width) => { g.strokeStyle = painted ? colour : rgba(PAL.pencil, WOOD_INK.line); g.lineWidth = painted ? width : WOOD_INK.width; };
 const bumpAt = (p, j) => ({ x: p.x + (j - (COPSE.bumps - 1) / 2) * COPSE.spread, y: p.y + (((j + Math.floor(p.turn * 7)) % 2) ? COPSE.r / 3 : 0) });
 
 // Copses: overlapping open arcs, a ring left open on the sketch; in colour filled leaf-green.
@@ -54,7 +40,7 @@ function copses(g, list, painted) {
     for (const p of list) for (let j = 0; j < COPSE.bumps; j++) { const b = bumpAt(p, j); g.moveTo(b.x + COPSE.r, b.y); g.arc(b.x, b.y, COPSE.r, 0, 7); }
     g.fill();
   }
-  ink(g, painted, PAL.canopyLight, WOOD_INK.width);
+  ink(g, painted, PAL.canopyLight, SKETCH_INK.width);
   g.beginPath();
   for (const p of list) for (let j = 0; j < COPSE.bumps; j++) { const b = bumpAt(p, j); g.moveTo(b.x + COPSE.r, b.y); g.arc(b.x, b.y, COPSE.r, 0, 5.5); }
   g.stroke();
@@ -66,7 +52,7 @@ function logs(g, list, painted) {
     g.fillStyle = PAL.woodBare;
     for (const p of list) g.fillRect(p.x - LOG.len, p.y - LOG.r, 2 * LOG.len, 2 * LOG.r);
   }
-  ink(g, painted, PAL.glider, WOOD_INK.width);
+  ink(g, painted, PAL.glider, SKETCH_INK.width);
   g.beginPath();
   for (const p of list) {
     for (const s of [-1, 1]) { g.moveTo(p.x - LOG.len, p.y + s * LOG.r); g.lineTo(p.x + LOG.len, p.y + s * LOG.r); }
@@ -99,7 +85,7 @@ function toadstools(g, list, painted) {
     for (const p of list) for (const c of caps(p)) { g.moveTo(c.x + TOAD.cap, c.y); g.arc(c.x, c.y, TOAD.cap, 0, Math.PI, true); }
     g.fill();
   }
-  ink(g, painted, PAL.paperLine, WOOD_INK.width);
+  ink(g, painted, PAL.paperLine, SKETCH_INK.width);
   g.beginPath();
   for (const p of list) {
     for (const c of caps(p)) {
@@ -132,8 +118,5 @@ function sidepaths(g, list, painted) {
 export function paintWoodScenery(g, painted, k, seed, course, end) {
   if (k * STRIP_SPAN >= end) return; // the strip lies wholly past the land's end
   const { pieces } = scatterWoodScenery(seed, k, course);
-  for (const [kind, draw] of [['sidepath', sidepaths], ['log', logs], ['fern', ferns], ['toadstool', toadstools], ['copse', copses]]) {
-    const list = pieces.filter((p) => p.kind === kind);
-    if (list.length) draw(g, list, painted);
-  }
+  paintPieces(g, painted, pieces, [['sidepath', sidepaths], ['log', logs], ['fern', ferns], ['toadstool', toadstools], ['copse', copses]]);
 }

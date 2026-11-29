@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TROPHY, TROPHY_ON, TROPHY_GAP, CUT_BY, REBIRTH_BURST, REBIRTH_CHIME } from '../../src/ui/sfx-trophy.js';
-import { SFX, ROAD_GAPS } from '../../src/ui/sfx.js';
+import { TROPHY, TROPHY_ON, CUT_BY, REBIRTH_BURST, REBIRTH_CHIME } from '../../src/ui/sfx-trophy.js';
+import { SFX, WANDER_GAPS } from '../../src/ui/sfx.js';
 import { eventSounds, SILENT } from '../../src/ui/sounds.js';
 import { kitFor } from '../../src/ui/sound-data.js';
 import { fakeVoice } from './audio-kit.js';
@@ -10,14 +10,14 @@ import w22 from '../../src/ui/looks/w22.js';
 const KIT = kitFor(w22.music);
 
 test('the rebirth has a patch in the sound table that ends, and a gap', () => {
-  assert.equal(SFX.rebirth, TROPHY.rebirth);
+  assert.equal(SFX.rebirth, TROPHY.sounds.rebirth);
   const { a, nodes } = fakeVoice(KIT);
   const secs = SFX.rebirth(a, { v: 1 });
   assert.ok(Number.isFinite(secs) && secs > 0);
   const sources = nodes.filter((n) => n.kind === 'Oscillator' || n.kind === 'BufferSource');
   assert.ok(sources.length >= REBIRTH_CHIME.degrees.length + 1, 'a rush and a note for each step');
   for (const s of sources) assert.ok(s.started && s.stopAt !== null && s.stopAt <= a.t + secs + 0.1, 'a source runs past its end');
-  assert.ok(TROPHY_GAP.rebirth > 0 && Object.hasOwn(ROAD_GAPS, 'rebirth'));
+  assert.ok(TROPHY.gaps.rebirth > 0 && Object.hasOwn(WANDER_GAPS, 'rebirth'));
 });
 
 test('the rush rises, the chime climbs, both soft', () => {
@@ -43,7 +43,7 @@ test('each trophy has a caught sound of its own, not the spread\'s, and its bull
     assert.ok(nodes.length > 0 && nodes.length === own.nodes.length, `${kind} plays its own patch, not the spread's`);
   }
   assert.deepEqual(Object.values(CUT_BY).sort(), ['coilCut', 'curtainCut']);
-  for (const name of Object.values(CUT_BY)) assert.ok(SFX[name] && TROPHY_GAP[name] > 0 && Object.hasOwn(ROAD_GAPS, name), name);
+  for (const name of Object.values(CUT_BY)) assert.ok(SFX[name] && TROPHY.gaps[name] > 0 && Object.hasOwn(WANDER_GAPS, name), name);
 });
 
 test('a cut a trophy made plays its own break, any other the plain cut', () => {

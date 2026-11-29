@@ -8,7 +8,7 @@
 // the usual (bake.js SIZE), to hold the tail as well as the diamond.
 import { path, circle, ellipse, shade, rgba } from './kit.js';
 import { tidy } from './w16-kit.js';
-import { PAL } from '../wander-kit.js';
+import { PAL, SHADOW_SOFT } from '../wander-kit.js';
 import { smudgePainters, SMUDGE_ROLES } from './w22-smudge.js';
 import { motePainters, MOTE_ROLES } from './w22-flock.js';
 import { trainPainters, TRAIN_ROLES } from '../course-sprites-highlands.js';
@@ -37,7 +37,7 @@ function tail(b, f, h, { knots, step, ribbon }) {
 function body(b, f, c, K) {
   const { w, h, line = 1.6 } = K;
   path(b, diamond(w, h).map(([x, y]) => [x + SHADOW[0], y + SHADOW[1]]));
-  b.fillStyle = 'rgba(40,40,50,0.16)';
+  b.fillStyle = SHADOW_SOFT;
   b.fill();
   tail(b, f, h, K);
   path(b, diamond(w, h));

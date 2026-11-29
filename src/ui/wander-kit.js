@@ -1,6 +1,8 @@
 // World 22, Wanderlight: the colours of the mockup the owner approved (2026-11-22, "I like the simplicity of the artifact"), shared by the look,
 // the course ground (course-view.js), the kites (aliens/w22.js) and the pickup rim (pickup-wander.js): pencil on parchment, grey stone and
 // kites, the glider's gold and turquoise, and violet for whatever hurts. Plain colours: this world keeps its art as simple as the mockup.
+import { rgba } from './sprites.js';
+
 export const WANDER_WORLD = 22; // the renderer picks the paper glider (ship-wander.js) and the warm shots (shots-wander.js) by it
 
 export const PAL = {
@@ -18,3 +20,9 @@ export const PAL = {
   salt: '#e6ebe4', saltLine: '#9aa8a2', pool: '#c4dfe8', poolSky: '#f4e3b8', // Leg 3's Mirror Flats: the salt, its cracks, a pool and the sky it holds, a cone's snow (course-land-flats.js)
   killGreen: '#8fcf5a', lacquer: '#e8c23a', woodBare: '#ecd3a0', // the fallen pencil (course-land-trace.js)
 };
+
+export const pencil = (a) => rgba(PAL.pencil, a); // the pencil at alpha a
+// The grey shadow a thing casts on the paper, by how dark: the ground sprites', the airborne creatures' and kites' (soft) and the glider's and a falling seed's (deep).
+export const SHADOW = 'rgba(40,40,50,0.18)';
+export const SHADOW_SOFT = 'rgba(40,40,50,0.16)';
+export const SHADOW_DEEP = 'rgba(40,40,50,0.2)';

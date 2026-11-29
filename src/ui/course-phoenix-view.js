@@ -11,8 +11,9 @@
 // Cached sprites and plain strokes: no gradient and no shadow blur a frame.
 import { heading, LOCK_T, STOOP_WARN } from '../core/course-phoenix.js';
 import { elderPos } from '../core/course-elder-phoenix.js';
-import { TAU } from '../core/math.js';
+import { TAU, clamp } from '../core/math.js';
 import { PAL } from './wander-kit.js';
+import { makeKick } from './course-creature-kit.js';
 import { CREST_STEPS, WING_STEPS, PHOENIX_SIZE, partKind, bodySprite, wingSprite, plumeSprite } from './course-sprites-phoenix.js';
 
 export const SWAY_PX = 4; // px: how far a part slides across its way
@@ -27,15 +28,7 @@ export const PLUME_TAPER = 0.85; // how much smaller the second plume is than th
 export const TAIL_RIBBON = { widths: [20, 12], edge: 2.5 }; // px: the streaming tail's width where it leaves the body and where it leaves the first plume, and its pencil edge
 export const STOOP_LINE = { alpha: 0.45, width: 2.5, dash: [14, 10], mark: 26 }; // the stoop's pencil line, and the ring round where it lands
 
-const seen = new WeakMap(); // part -> { hp, at }: when it last lost hp
-
-function kickOf(a, t) {
-  let m = seen.get(a);
-  if (!m) seen.set(a, (m = { hp: a.hp, at: -Infinity }));
-  if (a.hp < m.hp) m.at = t;
-  m.hp = a.hp;
-  return t >= m.at ? FLINCH_PX * Math.exp(-(t - m.at) / FLINCH_SECS) : 0;
-}
+const kickOf = makeKick(FLINCH_PX, FLINCH_SECS);
 
 function headingOf(a) {
   if (a.elder) {
@@ -54,7 +47,7 @@ function liftOf(a, t) {
 }
 
 // How far the crest has flared, 0 to 1: from the lock through the warning, then at its widest.
-const flareOf = (a) => (a.aim ? Math.max(0, Math.min(1, (a.t - LOCK_T) / STOOP_WARN)) : 0);
+const flareOf = (a) => (a.aim ? clamp((a.t - LOCK_T) / STOOP_WARN, 0, 1) : 0);
 
 export const wingStep = (lift) => Math.round(lift * (WING_STEPS - 1));
 const crestStep = (flare) => Math.round(flare * (CREST_STEPS - 1));
@@ -104,6 +97,8 @@ function stoops(ctx, live) { // the pencil line from each bird that has locked a
 
 // The tail as one stream: from the body through the first plume to the second, a paper ribbon under a pencil edge that tapers (TAIL_RIBBON), drawn
 // before the parts so the plumes' fans and the body sit on it. A bird whose tail parts are gone has none.
+const TAIL_STROKES = [[PAL.kiteLine, 2 * TAIL_RIBBON.edge], [PAL.kiteShade, 0]]; // the pencil edge under the paper: colour and the width it adds
+
 function tails(ctx, order) {
   const groups = new Map();
   for (const [a, p] of order) {
@@ -115,7 +110,7 @@ function tails(ctx, order) {
   for (const chain of groups.values()) {
     for (const k of [1, 2]) {
       if (!chain[k - 1] || !chain[k]) continue;
-      for (const [colour, extra] of [[PAL.kiteLine, 2 * TAIL_RIBBON.edge], [PAL.kiteShade, 0]]) {
+      for (const [colour, extra] of TAIL_STROKES) {
         ctx.strokeStyle = colour;
         ctx.lineWidth = TAIL_RIBBON.widths[k - 1] + extra;
         ctx.beginPath();

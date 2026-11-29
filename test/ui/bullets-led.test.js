@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { installCanvas } from './dom-kit.js';
 
 installCanvas();
-const { ledColour, ledLit, LED_RATE, LED_DARK_EVERY } = await import('../../src/ui/bullets-view.js');
+const { ledColour, ledLit, LED_RATE, LED_DARK_EVERY } = await import('../../src/ui/bullets-curtain.js');
 const { CURTAIN_GAP } = await import('../../src/core/patterns.js');
 
 const bullet = (x) => ({ pattern: 'curtain', x, y: 300, vx: 0, vy: 120, r: 8, life: 6 });

@@ -4,8 +4,7 @@
 // Every strip it overlaps draws the whole shape at the same course row and the canvas clips it, so no seam shows: nothing here is a function of a clock or dice.
 //   traceReach(a) -> px                  how far (in rows) the shape reaches from its middle, up and down, at angle a
 //   paintTrace(g, painted, k, course)    strip k's share of the pencil, if course.trace is set and the strip is within its reach
-import { rgba } from './sprites.js';
-import { PAL } from './wander-kit.js';
+import { PAL, pencil } from './wander-kit.js';
 import { STRIP_SPAN } from './course-land-valley.js';
 
 export const PENCIL = { body: 900, cone: 300, width: 110, tipGap: 40, tipLen: 90, tipTilt: 0.18, tipDrift: 26, lineLen: 200, lineWobble: 7, lineStep: 20, snapTeeth: 5 };
@@ -22,8 +21,6 @@ const TIP_HALF = 0.1; // the cone's point, as a share of the half width, where i
 export const TIP_POINT = { u: HALF + PENCIL.tipGap + PENCIL.tipLen * Math.cos(PENCIL.tipTilt), v: PENCIL.tipDrift + PENCIL.tipLen * Math.sin(PENCIL.tipTilt) }; // where the snapped point's graphite tip lies, in the axis' frame: the line starts here
 
 export const traceReach = (a) => Math.ceil(TAIL * Math.abs(Math.sin(a)) + PENCIL.width);
-
-const pencil = (a) => rgba(PAL.pencil, a);
 
 function poly(g, pts, fill, stroke, width) {
   g.beginPath();

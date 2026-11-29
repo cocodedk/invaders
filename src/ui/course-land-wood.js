@@ -7,7 +7,7 @@
 //   paintWood(g, painted, k, seed, course, end)     strip k's clearings, path and the fallen pencil (course-land-trace.js, it lies on the ground), then the canopies over them, the path stopping on the row `end`
 import { W, rgba } from './sprites.js';
 import { MID_X } from '../core/kinds.js';
-import { PAL } from './wander-kit.js';
+import { PAL, pencil } from './wander-kit.js';
 import { STRIP_SPAN, dice, clear, WOBBLES } from './course-land-valley.js';
 import { landEnd } from './course-land-end.js';
 import { paintTrace } from './course-land-trace.js';
@@ -35,7 +35,6 @@ export const PATH_STEP = 6; // px of `at` between the points the path is drawn t
 const WOB = WOBBLES; // the valley's wobble table length
 export const RING_POINTS = 48; // points a canopy's ring is drawn through (enough that its scallops read as round bumps)
 
-const pencil = (a) => rgba(PAL.pencil, a);
 export const pathAt = (at) => ({ x: MID_X + PATH.sway * Math.sin(at / PATH.wave + PATH.phase), w: PATH.width + PATH.swell * Math.sin(at / PATH.swellWave) });
 
 export function scatterWood(seed, k, course) {

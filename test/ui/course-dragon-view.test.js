@@ -54,15 +54,15 @@ test('the head has horns and whiskers, the parts scales, two have claws and the 
   assert.equal(kinds.filter((k) => k === 'claw').length, 2);
   assert.equal(kinds.filter((k) => k === 'scale').length, D.DRAGON_N - 4);
   assert.equal(S.partKind(part(D.ELDER_N - 1, { elder: true })), 'tail', 'the elder is longer, its tail is its last');
-  const calls = draw({ aliens: [part(0)], wrecks: [], saucer: null, level: {} });
+  const calls = draw({ aliens: [part(0)], wrecks: [], saucer: null, level: {}, course: {} });
   assert.ok(images(calls).includes(S.headSprite(0)));
   assert.ok(!images(calls).some((img) => roleSprites(w22, 'gunner').body.includes(img)), 'not drawn as the gunner');
   assert.ok(calls.filter(([k]) => k === 'quadraticCurveTo').length >= 4, 'two whiskers a side');
 });
 
-const world = (i) => ({ aliens: [part(i)], wrecks: [], saucer: null, level: {} });
+const world = (i) => ({ aliens: [part(i)], wrecks: [], saucer: null, level: {}, course: {} });
 test('a body part draws its scale sprite and spine fins on both sides; the tail draws no fins', () => {
-  const fins = (i) => draw({ aliens: [part(i)], wrecks: [], saucer: null, level: {} }).filter(([k]) => k === 'fill').length;
+  const fins = (i) => draw({ aliens: [part(i)], wrecks: [], saucer: null, level: {}, course: {} }).filter(([k]) => k === 'fill').length;
   assert.ok(images(draw(world(1))).includes(S.bodySprite('scale')));
   assert.ok(images(draw(world(3))).includes(S.bodySprite('claw')));
   assert.ok(images(draw(world(D.DRAGON_N - 1))).includes(S.bodySprite('tail')));
@@ -90,7 +90,7 @@ test('the jaw opens through BREATH_WIND and is shut the rest of the time', () =>
   assert.ok(Math.abs(jaw(D.BREATH_WIND / 2) - 0.5) < 1e-9);
   assert.equal(jaw(0), 1);
   assert.equal(V.dragonPose(part(3), 0).jaw, 0, 'only the head has a jaw');
-  const open = (cool) => draw({ aliens: [part(0, { cool })], wrecks: [], saucer: null, level: {} });
+  const open = (cool) => draw({ aliens: [part(0, { cool })], wrecks: [], saucer: null, level: {}, course: {} });
   assert.ok(images(open(0)).includes(S.headSprite(S.JAW_STEPS - 1)));
   assert.ok(images(open(D.BREATH_COOL)).includes(S.headSprite(0)));
 });

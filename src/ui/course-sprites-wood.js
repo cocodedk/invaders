@@ -2,7 +2,7 @@
 // exactly its w x h (the box that rams, as a pillar's is), a tangle of two stems and a row of small dark thorns pointing in from its top and
 // bottom edges. Baked once per size (cached), in a sprite that holds its outline and its shadow as a pillar's does (course-sprites.js).
 import { cached } from './sprites.js';
-import { PAL } from './wander-kit.js';
+import { PAL, SHADOW } from './wander-kit.js';
 import { PILLAR_PAD, SHADOW_DX, SHADOW_DY, OBJECT_SCALE, round, openEye, shutEye } from './course-sprites.js';
 import { GROUND_R } from '../core/course-ground.js';
 import { TAU } from '../core/math.js';
@@ -14,7 +14,6 @@ export const STEM_SWAY = 0.18; // of the box's height: how far a stem swings fro
 export const STEM_WIDTH = 3; // px: a stem's, and a gate ring's stem's, stroke
 export const BOX_OUTLINE = 2; // px: a bramble box's outline
 export const GATE_SHADOW_FLAT = 0.6; // a gate's ground shadow: its height as a share of its width
-const SHADOW = 'rgba(40,40,50,0.18)';
 export const THICKET_THORNS = 14; // thorns round a bramble gate's ring, pointing out
 export const THICKET_THORN_LEN = 12; // px a gate's thorn points out from its ring: its tip is at GROUND_R
 export const THICKET_OUTER = GROUND_R - THICKET_THORN_LEN; // the ring's outside

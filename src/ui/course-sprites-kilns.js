@@ -10,7 +10,7 @@ import { cached, glow, addGlow, hash, W, H, rgba } from './sprites.js';
 import { TAU } from '../core/math.js';
 import { PLUME_R } from '../core/course-stack.js';
 import { GROUND_R } from '../core/course-ground.js';
-import { PAL } from './wander-kit.js';
+import { PAL, SHADOW } from './wander-kit.js';
 import { round, PILLAR_PAD, SHADOW_DX, SHADOW_DY } from './course-sprites.js';
 
 export const NIGHT_ALPHA = 0.56; // the indigo's strength at the screen's corners
@@ -31,7 +31,6 @@ export const MOUTH_GLOW_R = 70; // px: a stack's mouth at its fullest warning
 export const FLARE_R = 140; // px: a lit plume's flare
 export const FLARE_ALPHA = 0.8;
 export const RING_DASH = [3, 12]; // px drawn, px gap: the dotted reach
-const SHADOW = 'rgba(40,40,50,0.18)';
 const MOUTH_H = 16; // px: the dark mouth on a stack's top
 const RING_PAD = 4;
 

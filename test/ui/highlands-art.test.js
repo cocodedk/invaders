@@ -15,7 +15,7 @@ const { SPAWN_Y } = await import('../../src/core/course-kinds.js');
 const w22 = LOOKS[21];
 
 const kite = (id, i, over = {}) => ({ id, role: 'gunner', path: 'train', group: 1, i, x: 400 + 30 * i, y: 100 + 60 * i, hp: 2, maxHp: 2, ...over });
-const scene = (aliens) => ({ aliens, wrecks: [], saucer: null, level: {} });
+const scene = (aliens) => ({ aliens, wrecks: [], saucer: null, level: {}, course: {} });
 const draw = (aliens) => {
   const r = recorder();
   drawAliens(r.ctx, scene(aliens), w22, 0);

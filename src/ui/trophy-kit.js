@@ -1,5 +1,7 @@
 // The six trophies on screen: the numbers and colours their view files share (trophy-view.js draws the effects under the ship, pickup-trophy.js the
 // icons, fx/react-trophy.js the rebirth burst). Warm, green and teal, never the violet of what hurts; trophy-view.test.js keeps their hue away from it.
+import { PAL } from './wander-kit.js';
+
 export const TROPHY_COLOURS = {
   curtain: '#3a7f9a', // the Smudge's ink, turned to blue-teal
   thorns: '#5f8f2a', // bramble green
@@ -8,7 +10,7 @@ export const TROPHY_COLOURS = {
   coil: '#b3a02a', // the dragon's paper scales, olive gold
   rebirth: '#f26a3a', // the phoenix's ember
 };
-export const TROPHY_EDGE = '#544a3e'; // the pencil edge that keeps a sprite readable on parchment (PAL.pencil)
+export const TROPHY_EDGE = PAL.pencil; // the pencil edge that keeps a sprite readable on parchment
 export const CURTAIN_PAD = 24; // px: room round the curtain's sprite for its drips
 export const CURTAIN_DRIPS = 10; // ink drips along its lower edge
 export const CURTAIN_ALPHA = 0.55;

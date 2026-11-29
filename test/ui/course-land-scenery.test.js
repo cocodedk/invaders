@@ -7,10 +7,11 @@ import { recorder, paintStrip, STRIP_SPAN, level as leg1, bandAt } from './cours
 const { levelById } = await import('../../src/core/levels.js');
 const { landEnd } = await import('../../src/ui/course-land-end.js');
 const { GROUND_R } = await import('../../src/core/course-ground.js');
-const { scatterFlats, paintFlats, FLATS_INK, CONE_R, POOL_RX } = await import('../../src/ui/course-land-flats.js');
+const { scatterFlats, paintFlats, CONE_R, POOL_RX } = await import('../../src/ui/course-land-flats.js');
 const { PAL } = await import('../../src/ui/wander-kit.js');
-const { scatterValleyScenery, paintValleyScenery, VALLEY_INK, HOUSE, HEDGE_LEN, LANE_LEN, STACK_R } = await import('../../src/ui/course-land-valley-scenery.js');
+const { scatterValleyScenery, paintValleyScenery, HOUSE, HEDGE_LEN, LANE_LEN, STACK_R } = await import('../../src/ui/course-land-valley-scenery.js');
 const { riverAt, SCENERY_MIN, BAKE_OPS_MAX } = await import('../../src/ui/course-land-valley.js');
+const { SKETCH_INK } = await import('../../src/ui/course-land-kit.js');
 
 const DRAWS = ['fill', 'stroke', 'fillRect', 'drawImage', 'fillText'];
 const leg3 = levelById('w22-3');
@@ -58,7 +59,7 @@ test('a strip of the Mirror Flats bakes in at most BAKE_OPS_MAX draw calls, with
 });
 
 test('the scenery is quieter than any target: pencil only on the sketch, nothing filled, ink no darker than the valley\'s, no piece the size of a ground target', () => {
-  assert.ok(FLATS_INK.line <= 0.45, 'the valley\'s scatter pencil is 0.45');
+  assert.ok(SKETCH_INK.line <= 0.45, 'the valley\'s scatter pencil is 0.45');
   assert.ok(2 * Math.max(CONE_R, POOL_RX.max) < 2 * GROUND_R + 1 && POOL_RX.max < GROUND_R);
   for (const k of [3, 9]) {
     const c = counting();
@@ -68,7 +69,7 @@ test('the scenery is quieter than any target: pencil only on the sketch, nothing
     const colours = new Set();
     const g = new Proxy(c.ctx, { set: (o, p, v) => { if (p === 'fillStyle' || p === 'strokeStyle') colours.add(v); o[p] = v; return true; } });
     paintFlats(g, false, k, leg3.seed, leg3.course, END);
-    for (const s of colours) assert.ok(/^rgba\(84,\s*74,\s*62,\s*([\d.]+)\)$/.test(s) && Number(RegExp.$1) <= FLATS_INK.line, `sketch ink ${s}`);
+    for (const s of colours) assert.ok(/^rgba\(84,\s*74,\s*62,\s*([\d.]+)\)$/.test(s) && Number(RegExp.$1) <= SKETCH_INK.line, `sketch ink ${s}`);
   }
 });
 
@@ -112,7 +113,7 @@ test('a strip of Dawn Valley bakes in at most BAKE_OPS_MAX draw calls, with no g
 });
 
 test('the valley\'s scenery is quieter than any target: pencil only on the sketch, nothing filled, ink no darker than the valley\'s, no piece the size of a ground target', () => {
-  assert.ok(VALLEY_INK.line <= 0.45, 'the valley\'s scatter pencil is 0.45');
+  assert.ok(SKETCH_INK.line <= 0.45, 'the valley\'s scatter pencil is 0.45');
   assert.ok(Math.max(HOUSE.w, HEDGE_LEN / 2, LANE_LEN / 2, STACK_R) < GROUND_R);
   for (const k of [3, 9]) {
     const c = counting();
@@ -122,7 +123,7 @@ test('the valley\'s scenery is quieter than any target: pencil only on the sketc
     const colours = new Set();
     const g = new Proxy(c.ctx, { set: (o, p, v) => { if (p === 'fillStyle' || p === 'strokeStyle') colours.add(v); o[p] = v; return true; } });
     paintValleyScenery(g, false, k, leg1x.seed, leg1x.course, END1);
-    for (const s of colours) assert.ok(/^rgba\(84,\s*74,\s*62,\s*([\d.]+)\)$/.test(s) && Number(RegExp.$1) <= VALLEY_INK.line, `sketch ink ${s}`);
+    for (const s of colours) assert.ok(/^rgba\(84,\s*74,\s*62,\s*([\d.]+)\)$/.test(s) && Number(RegExp.$1) <= SKETCH_INK.line, `sketch ink ${s}`);
   }
 });
 

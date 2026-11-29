@@ -10,7 +10,7 @@ const { drawAliens } = await import('../../src/ui/aliens/index.js');
 const { WIDTH } = await import('../../src/core/kinds.js');
 const w22 = LOOKS[21];
 
-const BODY = F.firebirdSprites().body(P.CREST_STEPS - 1);
+const BODY = F.FIREBIRD.body(P.CREST_STEPS - 1);
 const level = { course: { spawns: [{ kind: 'hold' }] } };
 const world = (kindled, broken) => ({
   aliens: [], wrecks: [], saucer: null, level, ground: [],

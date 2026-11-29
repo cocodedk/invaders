@@ -21,12 +21,7 @@ import { isSwooping } from '../../core/aliens.js';
 import { art, roleSprites, extraSprites } from './bake.js';
 import { craftRole } from './w22-flock.js';
 import { drawTrainStrings } from '../course-sprites-highlands.js';
-import { drawDragons } from '../course-dragon-view.js';
-import { drawPhoenixes } from '../course-phoenix-view.js';
-import { drawAlly } from '../course-ally-view.js';
-import { drawFire } from '../course-fire-view.js';
-import { drawReturn } from '../course-return-view.js';
-import { drawReturnFire } from '../course-return-fire-view.js';
+import { drawnAlive, drawCourseCreatures } from '../course-creatures-view.js';
 import { cracked, crackLights } from './cracks.js';
 import { drawShells } from '../shell-view.js';
 import { drawMending } from '../mending-view.js';
@@ -136,27 +131,20 @@ function shellSpot(world, A, a, t) {
   return spot;
 }
 
-const drawnAlive = (a) => a.path === 'dragon' || a.path === 'phoenix';
-
 export function drawAliens(ctx, world, look, t) {
   const A = art(look);
   halos(ctx, world.aliens, look, A, t);
   for (const w of world.wrecks) wreck(ctx, w, look, t);
-  drawTrainStrings(ctx, world.aliens); // world 22, Leg 4: under the kites it joins
+  if (world.course) drawTrainStrings(ctx, world.aliens); // world 22, Leg 4: under the kites it joins
   for (const a of world.aliens) {
-    if (drawnAlive(a)) continue; // world 22, Legs 5 and 6: drawn alive by course-dragon-view.js and course-phoenix-view.js
+    if (drawnAlive(a)) continue; // world 22, Legs 5 and 6: drawn alive by course-creatures-view.js
     const set = roleSprites(look, craftRole(a));
     const f = frameOf(A, a, t);
     const k = crackStage(a);
     const img = flashing(a, t) ? set.flash[f] : k ? cracked(set, f, k) : set.body[f];
     blit(ctx, img, set, a.x, a.y + bobOf(A, a, t), 1, lean(world, a));
   }
-  drawDragons(ctx, world.aliens, t);
-  drawPhoenixes(ctx, world.aliens, t);
-  drawAlly(ctx, world.course?.ally ?? null, t); // a called dragon (Leg 5), in colour
-  drawFire(ctx, world.course?.fire ?? null, t); // the firebird (Leg 6), in a ring of flame
-  drawReturn(ctx, world, t); // the called ones back, circling overhead once the last hold has broken
-  drawReturnFire(ctx, world, t); // and the firebirds kindled (Leg 6), in colour
+  if (world.course) drawCourseCreatures(ctx, world, t);
   ctx.globalCompositeOperation = 'lighter';
   for (const a of world.aliens) {
     if (drawnAlive(a)) continue;

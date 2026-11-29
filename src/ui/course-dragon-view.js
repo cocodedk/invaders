@@ -9,9 +9,10 @@
 //   recoil    a hit throws the part back along its way by RECOIL_PX and it settles over RECOIL_SECS
 // A ribbon of paper joins each part to the next (the gaps between parts show it), the coil's pencil circle is drawn from the lock until the last
 // part has flown it, and the parts are drawn tail first so the head is on top. Cached sprites and plain strokes: no gradient and no shadow blur a frame.
-import { TAU } from '../core/math.js';
+import { TAU, clamp } from '../core/math.js';
 import { COIL_R, DRAGON_N, ELDER_N, BREATH_WIND, dragonPos, orbitPos, coilTimes } from '../core/course-dragon.js';
 import { PAL } from './wander-kit.js';
+import { makeKick } from './course-creature-kit.js';
 import { DRAGON_SIZE, JAW_STEPS, partKind, headSprite, bodySprite } from './course-sprites-dragon.js';
 
 export const SWAY_PX = 5; // px: how far a part slides across its way
@@ -34,8 +35,6 @@ export const WHISKER_NOSE = 36; // px: how far forward of the head's middle they
 export const RIBBON = { width: 22, edge: 3, max: 110 }; // px: the joining paper's width, its pencil edge, the longest gap it joins
 export const CIRCLE = { alpha: 0.4, width: 2.5, dash: [14, 10] }; // the coil's pencil circle
 
-const seen = new WeakMap(); // part -> { hp, at }: when it last lost hp
-
 const wrap = (a) => a - TAU * Math.round(a / TAU);
 const pathAt = (a, u) => (a.orbit ? orbitPos(u, a.orbit) : dragonPos(u, a.x0, a.aim));
 function headingAt(a, u) {
@@ -43,23 +42,17 @@ function headingAt(a, u) {
   return Math.atan2(p.y - q.y, p.x - q.x);
 }
 
-function kickOf(a, t) {
-  let m = seen.get(a);
-  if (!m) seen.set(a, (m = { hp: a.hp, at: -Infinity }));
-  if (a.hp < m.hp) m.at = t;
-  m.hp = a.hp;
-  return t >= m.at ? RECOIL_PX * Math.exp(-(t - m.at) / RECOIL_SECS) : 0;
-}
+const kickOf = makeKick(RECOIL_PX, RECOIL_SECS);
 
 // Where and how a part is drawn at time t: { x, y, heading, lag, jaw }. Exported for tests.
 export function dragonPose(a, t) {
   const heading = headingAt(a, a.t);
   const turn = wrap(headingAt(a, a.t + LAG_SPAN) - headingAt(a, a.t - LAG_SPAN)) / (2 * LAG_SPAN);
-  const lag = Math.max(-LAG_MAX, Math.min(LAG_MAX, -turn * LAG_GAIN)) || 0;
+  const lag = clamp(-turn * LAG_GAIN, -LAG_MAX, LAG_MAX) || 0;
   const [dx, dy] = [Math.cos(heading), Math.sin(heading)];
   const sway = SWAY_PX * Math.sin(t * SWAY_RATE - a.i * SWAY_PHASE + a.group);
   const back = kickOf(a, t);
-  const jaw = a.i === 0 && a.cool !== undefined ? Math.max(0, Math.min(1, 1 - a.cool / BREATH_WIND)) : 0;
+  const jaw = a.i === 0 && a.cool !== undefined ? clamp(1 - a.cool / BREATH_WIND, 0, 1) : 0;
   return { x: a.x - dy * sway - dx * back, y: a.y + dx * sway - dy * back, heading, lag, jaw };
 }
 

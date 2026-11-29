@@ -15,16 +15,10 @@ import { BREATH } from './sfx-breath.js';
 import { STORM } from './sfx-storm.js';
 import { BATH } from './sfx-bath.js';
 import { ISLE } from './sfx-isle.js';
-import { ROAD, ROAD_GAP } from './sfx-road.js';
-import { FLATS, FLATS_GAP } from './sfx-flats.js';
-import { HIGHLANDS, HIGHLANDS_GAP } from './sfx-highlands.js';
-import { HARBOUR, HARBOUR_GAP } from './sfx-harbour.js';
-import { KILNS, KILNS_GAP } from './sfx-kilns.js';
-import { ARSENAL, ARSENAL_GAP } from './sfx-arsenal.js';
-import { TROPHY, TROPHY_GAP } from './sfx-trophy.js';
+import { WANDER_SFX } from './sfx-wander.js';
 import { UI } from './sfx-ui.js';
 import { FILM } from './sfx-film.js';
 
-export const SFX = { ...FIGHT, ...POWER, ...BOSS, ...WORLD, ...ARMADA, ...CARNIVAL, ...DEEP, ...GLASS, ...BREATH, ...STORM, ...BATH, ...ISLE, ...ROAD, ...FLATS, ...HIGHLANDS, ...HARBOUR, ...KILNS, ...ARSENAL, ...TROPHY, ...UI, ...FILM };
+export { WANDER_GAPS } from './sfx-wander.js'; // world 22's thinning gaps, taken into audio.js's GAP
 
-export const ROAD_GAPS = { ...ROAD_GAP, ...FLATS_GAP, ...HIGHLANDS_GAP, ...HARBOUR_GAP, ...KILNS_GAP, ...ARSENAL_GAP, ...TROPHY_GAP }; // world 22's thinning gaps, taken into audio.js's GAP
+export const SFX = { ...FIGHT, ...POWER, ...BOSS, ...WORLD, ...ARMADA, ...CARNIVAL, ...DEEP, ...GLASS, ...BREATH, ...STORM, ...BATH, ...ISLE, ...WANDER_SFX, ...UI, ...FILM };

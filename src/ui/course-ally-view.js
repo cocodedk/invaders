@@ -4,8 +4,9 @@
 // head rears (larger, jaws wide, settling over REAR_SECS); it follows with its whiskers and fins fluttering; when its time is up it climbs away freed,
 // in colour, drawn the same. Tinted sprites are baked once (cached) from the grey ones with 'source-atop': no gradient and no shadow blur a frame.
 import { DRAGON_N } from '../core/course-dragon.js';
+import { clamp } from '../core/math.js';
 import { PAL } from './wander-kit.js';
-import { cached } from './sprites.js';
+import { tinted as tintedSprite } from './course-creature-kit.js';
 import { DRAGON_SIZE, JAW_STEPS, partKind, headSprite, bodySprite } from './course-sprites-dragon.js';
 import { whiskers, fins, TAPER, RIBBON, FLUTTER, FLUTTER_RATE } from './course-dragon-view.js';
 
@@ -17,10 +18,9 @@ export const FLOOD_SECS = (DRAGON_N - 1) * FLOOD_STEP; // s the front takes to r
 export const REAR_SECS = 0.6; // s the head takes to settle after the call
 export const REAR_SCALE = 1.35; // how much larger the head is at the call
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-export const floodOf = (i, t) => clamp01((t - i * FLOOD_STEP) / FLOOD_FADE); // 0 paper, 1 colour
+export const floodOf = (i, t) => clamp((t - i * FLOOD_STEP) / FLOOD_FADE, 0, 1); // 0 paper, 1 colour
 export const tintOf = (i) => ALLY_COLOURS[i % ALLY_COLOURS.length];
-export const rearOf = (t) => 1 + (REAR_SCALE - 1) * clamp01(1 - t / REAR_SECS);
+export const rearOf = (t) => 1 + (REAR_SCALE - 1) * clamp(1 - t / REAR_SECS, 0, 1);
 
 // The heading of part i of `parts`: from the part behind it to the one before it (the ends use their one neighbour).
 export function headingOf(parts, i) {
@@ -28,13 +28,7 @@ export function headingOf(parts, i) {
   return Math.atan2(front.y - back.y, front.x - back.x);
 }
 
-const tinted = (key, base, colour) => cached(`ally-${key}-${colour}`, DRAGON_SIZE, DRAGON_SIZE, (g) => {
-  g.drawImage(base, 0, 0);
-  g.globalCompositeOperation = 'source-atop';
-  g.globalAlpha = TINT_ALPHA;
-  g.fillStyle = colour;
-  g.fillRect(0, 0, DRAGON_SIZE, DRAGON_SIZE);
-});
+const tinted = tintedSprite('ally', DRAGON_SIZE, TINT_ALPHA);
 const spriteOf = (kind, step, colour) => (kind === 'head' ? tinted(`head${step}`, headSprite(step), colour) : tinted(kind, bodySprite(kind), colour));
 const greyOf = (kind, step) => (kind === 'head' ? headSprite(step) : bodySprite(kind));
 

@@ -5,11 +5,11 @@
 // smaller than a ground target (GROUND_R); the colour lives on the painted twin, which a seed's burst lets through.
 //   scatterMoorScenery(seed, k, course) -> { pieces }   the strip's pieces, { x, y, kind, turn } with kind 'wall', 'heath', 'gorse', 'cairn' or 'burn' (y down from the strip's top)
 //   paintMoorScenery(g, painted, k, seed, course, end)  draws them
-import { W, rgba } from './sprites.js';
 import { PAL } from './wander-kit.js';
 import { landEnd } from './course-land-end.js';
-import { STRIP_SPAN, SCENERY_MIN, BAKE_OPS_MAX, dice, clear } from './course-land-valley.js';
-import { scatterMoor, NO_CENTRE } from './course-land-moor.js';
+import { STRIP_SPAN } from './course-land-valley.js';
+import { ink, scatterPieces, pieceOf, paintPieces } from './course-land-kit.js';
+import { scatterMoor } from './course-land-moor.js';
 
 export const MOOR_TRIES = 120; // pieces tried on a strip: the ones in the band, clear of the patches and before the end stay
 export const MOOR_SCENERY_MARGIN = 40; // px one keeps from its strip's edges
@@ -20,31 +20,21 @@ export const GORSE = { dots: 4, spread: 11, dot: 3, tick: 4 }; // px: dots in a 
 export const CAIRN = { r: [7, 5, 3], rise: 5 }; // px: the radii of a cairn's stacked stones, bottom to top, and how far each sits above the last
 export const BURN = { len: 56, sway: 6, step: 7, wave: 14, wide: 5 }; // px: a burn's length along the course, its wander, its point step, its wave length and its width in colour
 export const MOOR_GAP = 12; // px a piece keeps from the band's edge and a patch
-export const MOOR_INK = { line: 0.4, width: 1.2 }; // the sketch's pencil: alpha and px
 export const MOOR_REACH = Math.max(WALL.len, HEATH.spread + HEATH.len, GORSE.spread + GORSE.dot, CAIRN.r[0], BURN.len / 2 + BURN.sway); // the widest a piece reaches from its centre, under GROUND_R
 const REACH = { wall: WALL.len, heath: HEATH.spread + HEATH.len, gorse: GORSE.spread + GORSE.dot, cairn: CAIRN.r[0], burn: BURN.len / 2 + BURN.sway };
 const PATCH_SCALE = 1.2; // a patch's outline counts this far past its half size when a piece keeps off it
 
 export function scatterMoorScenery(seed, k, course) {
-  const r = dice(seed + 14, k);
   const end = landEnd(course);
-  const hi = (k + 1) * STRIP_SPAN;
   const patches = scatterMoor(seed, k, course, end);
-  const pieces = [];
-  for (let i = 0; i < MOOR_TRIES; i++) {
-    const x = r() * W;
-    const y = MOOR_SCENERY_MARGIN + r() * (STRIP_SPAN - 2 * MOOR_SCENERY_MARGIN);
-    const roll = r();
-    const turn = r();
-    const kind = (MOOR_SHARES.find(([, share]) => roll < share) || ['burn'])[0];
+  const fit = ({ x, y, kind }) => {
     const reach = REACH[kind];
     const onPatch = patches.some((p) => ((x - p.x) / (p.rx * PATCH_SCALE + reach)) ** 2 + ((y - p.y) / (p.ry * PATCH_SCALE + reach)) ** 2 < 1);
-    if (!onPatch && clear(course, end, NO_CENTRE, x, hi - y, reach, reach, MOOR_GAP)) pieces.push({ x, y, kind, turn });
-  }
-  return { pieces };
+    return !onPatch && [reach, reach, MOOR_GAP];
+  };
+  return { pieces: scatterPieces({ seed: seed + 14, k, course, end, tries: MOOR_TRIES, make: pieceOf(MOOR_SCENERY_MARGIN, MOOR_SHARES, 'burn'), fit }) };
 }
 
-const ink = (g, painted, colour, width) => { g.strokeStyle = painted ? colour : rgba(PAL.pencil, MOOR_INK.line); g.lineWidth = painted ? width : MOOR_INK.width; };
 const scatterAt = (p, j, n, spread) => ({ x: p.x + (Math.sin((p.turn * 7 + j) * 12.9) * spread), y: p.y + (Math.cos((p.turn * 5 + j) * 7.3) * spread * 0.6), n });
 
 // Walls: a wobbly line across the moor with short ticks for the stones; in colour a grey band.
@@ -149,8 +139,5 @@ function burns(g, list, painted) {
 export function paintMoorScenery(g, painted, k, seed, course, end) {
   if (k * STRIP_SPAN >= end) return; // the strip lies wholly past the land's end
   const { pieces } = scatterMoorScenery(seed, k, course);
-  for (const [kind, draw] of [['burn', burns], ['wall', walls], ['heath', heaths], ['gorse', gorses], ['cairn', cairns]]) {
-    const list = pieces.filter((p) => p.kind === kind);
-    if (list.length) draw(g, list, painted);
-  }
+  paintPieces(g, painted, pieces, [['burn', burns], ['wall', walls], ['heath', heaths], ['gorse', gorses], ['cairn', cairns]]);
 }

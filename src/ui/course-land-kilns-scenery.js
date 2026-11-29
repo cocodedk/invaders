@@ -5,10 +5,10 @@
 // smaller than a ground target (GROUND_R); the colour lives on the painted twin, which a seed's burst lets through.
 //   scatterKilnsScenery(seed, k, course) -> { pieces }   the strip's pieces, { x, y, kind, turn } with kind 'meadow', 'rick', 'hedge', 'kiln' or 'stream' (y down from the strip's top)
 //   paintKilnsScenery(g, painted, k, seed, course, end)  draws them
-import { W, rgba } from './sprites.js';
 import { PAL } from './wander-kit.js';
 import { landEnd } from './course-land-end.js';
-import { STRIP_SPAN, SCENERY_MIN, BAKE_OPS_MAX, dice, clear } from './course-land-valley.js';
+import { STRIP_SPAN } from './course-land-valley.js';
+import { ink, scatterPieces, pieceOf, paintPieces } from './course-land-kit.js';
 import { scatterDowns, HEAP_R } from './course-land-kilns.js';
 
 export const KILNS_TRIES = 90; // pieces tried on a strip: the ones in the band, clear of the downs' marks and before the end stay
@@ -20,31 +20,19 @@ export const HEDGE = { half: 26, bumps: 5, r: 5, wide: 3 }; // px: half a hedge'
 export const KILN = { base: 9, top: 5, high: 18, wide: 2.5 }; // px: half a kiln's foot, half its mouth, its height, its width in colour
 export const STREAM = { half: 30, wave: 10, rise: 4, stars: 3, star: 3, wide: 4 }; // px: half a stream's length, a wave's length, its height, stars beside it, a star's arm, the stream's width in colour
 export const KILNS_GAP = 12; // px a piece keeps from the band's edge
-export const KILNS_INK = { line: 0.4, width: 1.2 }; // the sketch's pencil: alpha and px
 export const KILNS_REACH = Math.max(MEADOW.half, RICK.base, HEDGE.half, KILN.high, STREAM.half); // the widest a piece reaches from its centre, under GROUND_R
 const REACH = { meadow: MEADOW.half, rick: RICK.base, hedge: HEDGE.half, kiln: KILN.high, stream: STREAM.half };
-const NO_CENTRE = () => ({ x: -1e6, w: 0 }); // the downs have no river or path to keep off
 
 export function scatterKilnsScenery(seed, k, course) {
-  const r = dice(seed + 17, k);
   const end = landEnd(course);
-  const hi = (k + 1) * STRIP_SPAN;
   const marks = scatterDowns(seed, k, course, end);
-  const pieces = [];
-  for (let i = 0; i < KILNS_TRIES; i++) {
-    const x = r() * W;
-    const y = KILNS_SCENERY_MARGIN + r() * (STRIP_SPAN - 2 * KILNS_SCENERY_MARGIN);
-    const roll = r();
-    const turn = r();
-    const kind = (KILNS_SHARES.find(([, share]) => roll < share) || ['stream'])[0];
+  const fit = ({ x, y, kind }) => {
     const reach = REACH[kind];
     const onMark = marks.some((p) => Math.abs(x - p.x) < reach + HEAP_R && Math.abs(y - p.y) < reach + HEAP_R);
-    if (!onMark && clear(course, end, NO_CENTRE, x, hi - y, reach, reach, KILNS_GAP)) pieces.push({ x, y, kind, turn });
-  }
-  return { pieces };
+    return !onMark && [reach, reach, KILNS_GAP];
+  };
+  return { pieces: scatterPieces({ seed: seed + 17, k, course, end, tries: KILNS_TRIES, make: pieceOf(KILNS_SCENERY_MARGIN, KILNS_SHARES, 'stream'), fit }) };
 }
-
-const ink = (g, painted, colour, width) => { g.strokeStyle = painted ? colour : rgba(PAL.pencil, KILNS_INK.line); g.lineWidth = painted ? width : KILNS_INK.width; };
 
 // Meadows: mown stripes side by side, no outline; in colour hay gold bands.
 function meadows(g, list, painted) {
@@ -127,8 +115,5 @@ function streams(g, list, painted) {
 export function paintKilnsScenery(g, painted, k, seed, course, end) {
   if (k * STRIP_SPAN >= end) return; // the strip lies wholly past the land's end
   const { pieces } = scatterKilnsScenery(seed, k, course);
-  for (const [kind, draw] of [['meadow', meadows], ['stream', streams], ['hedge', hedges], ['rick', ricks], ['kiln', kilns]]) {
-    const list = pieces.filter((p) => p.kind === kind);
-    if (list.length) draw(g, list, painted);
-  }
+  paintPieces(g, painted, pieces, [['meadow', meadows], ['stream', streams], ['hedge', hedges], ['rick', ricks], ['kiln', kilns]]);
 }

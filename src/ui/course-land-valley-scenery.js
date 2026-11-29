@@ -5,10 +5,10 @@
 // smaller than a ground target (GROUND_R); the colour lives on the painted twin, which a seed's burst lets through.
 //   scatterValleyScenery(seed, k, course) -> { pieces }   the strip's pieces, { x, y, kind, turn } with kind 'house', 'hedge', 'lane' or 'stack' (y down from the strip's top)
 //   paintValleyScenery(g, painted, k, seed, course, end)  draws them
-import { W, rgba } from './sprites.js';
 import { PAL } from './wander-kit.js';
 import { landEnd } from './course-land-end.js';
-import { STRIP_SPAN, dice, clear, riverAt } from './course-land-valley.js';
+import { STRIP_SPAN, riverAt } from './course-land-valley.js';
+import { SKETCH_INK, ink, scatterPieces, pieceOf, paintPieces } from './course-land-kit.js';
 
 export const VALLEY_TRIES = 60; // pieces tried on a strip: the ones in the band, off the river and before the end stay
 export const VALLEY_MARGIN = 40; // px one keeps from its strip's edges
@@ -23,26 +23,14 @@ export const LANE_SWAY = 6;
 export const LANE_STEP = 7;
 export const STACK_R = 9; // px: a haystack's radius
 export const VALLEY_GAP = 12; // px a piece keeps from the band's edge and the river
-export const VALLEY_INK = { line: 0.4, width: 1.2 }; // the sketch's pencil: alpha and px
 const REACH = Math.max(HOUSE.w + 2, HEDGE_LEN / 2, LANE_LEN / 2, STACK_R);
 
-export function scatterValleyScenery(seed, k, course) {
-  const r = dice(seed + 11, k);
-  const end = landEnd(course);
-  const hi = (k + 1) * STRIP_SPAN;
-  const pieces = [];
-  for (let i = 0; i < VALLEY_TRIES; i++) {
-    const x = r() * W;
-    const y = VALLEY_MARGIN + r() * (STRIP_SPAN - 2 * VALLEY_MARGIN);
-    const roll = r();
-    const turn = r();
-    const kind = roll < HOUSE_SHARE ? 'house' : roll < HOUSE_SHARE + HEDGE_SHARE ? 'hedge' : roll < HOUSE_SHARE + HEDGE_SHARE + LANE_SHARE ? 'lane' : 'stack';
-    if (clear(course, end, riverAt, x, hi - y, REACH, REACH, VALLEY_GAP)) pieces.push({ x, y, kind, turn });
-  }
-  return { pieces };
-}
+const SHARES = [['house', HOUSE_SHARE], ['hedge', HOUSE_SHARE + HEDGE_SHARE], ['lane', HOUSE_SHARE + HEDGE_SHARE + LANE_SHARE]];
 
-const ink = (g, painted, colour, width) => { g.strokeStyle = painted ? colour : rgba(PAL.pencil, VALLEY_INK.line); g.lineWidth = painted ? width : VALLEY_INK.width; };
+export function scatterValleyScenery(seed, k, course) {
+  const end = landEnd(course);
+  return { pieces: scatterPieces({ seed: seed + 11, k, course, end, tries: VALLEY_TRIES, make: pieceOf(VALLEY_MARGIN, SHARES, 'stack'), fit: () => [REACH, REACH, VALLEY_GAP], centre: riverAt }) };
+}
 
 // Houses: on the sketch the walls as an open U and a roof as a chevron; in colour a pale wall under a brick roof.
 function houses(g, list, painted) {
@@ -59,7 +47,7 @@ function houses(g, list, painted) {
       g.fill();
     }
   }
-  ink(g, painted, PAL.brickDark, VALLEY_INK.width);
+  ink(g, painted, PAL.brickDark, SKETCH_INK.width);
   g.beginPath();
   for (const p of list) {
     g.moveTo(p.x - w, p.y);
@@ -107,7 +95,7 @@ function stacks(g, list, painted) {
     for (const p of list) { g.moveTo(p.x + STACK_R, p.y); g.arc(p.x, p.y, STACK_R, 0, Math.PI, true); }
     g.fill();
   }
-  ink(g, painted, PAL.goldDeep, VALLEY_INK.width);
+  ink(g, painted, PAL.goldDeep, SKETCH_INK.width);
   g.beginPath();
   for (const p of list) {
     g.moveTo(p.x + STACK_R, p.y);
@@ -121,8 +109,5 @@ function stacks(g, list, painted) {
 export function paintValleyScenery(g, painted, k, seed, course, end) {
   if ((k + 1) * STRIP_SPAN - STRIP_SPAN >= end) return; // the strip lies wholly past the land's end
   const { pieces } = scatterValleyScenery(seed, k, course);
-  for (const [kind, draw] of [['lane', lanes], ['hedge', hedges], ['stack', stacks], ['house', houses]]) {
-    const list = pieces.filter((p) => p.kind === kind);
-    if (list.length) draw(g, list, painted);
-  }
+  paintPieces(g, painted, pieces, [['lane', lanes], ['hedge', hedges], ['stack', stacks], ['house', houses]]);
 }

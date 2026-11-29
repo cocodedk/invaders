@@ -7,7 +7,7 @@
 import { cached, rgba } from './sprites.js';
 import { TAU } from '../core/math.js';
 import { GROUND_R } from '../core/course-ground.js';
-import { PAL } from './wander-kit.js';
+import { PAL, SHADOW } from './wander-kit.js';
 
 export const MOCK_STONE_REACH = 30; // px from its centre the mockup's stone reaches: its 28 half height and a px of outline
 export const OBJECT_SCALE = GROUND_R / MOCK_STONE_REACH; // a round thing reaches GROUND_R here, the mockup's stone scaled to it
@@ -20,7 +20,6 @@ export const LANTERN_SCALE = 1.4; // the lantern stands this much bigger than it
 export const LANTERN = { w: 40, h: 100, ox: 20, oy: 84 }; // px, a lantern sprite and where its foot is in it
 export const PUPIL = { mid: 4, swell: 1 }; // an awake eye's pupil in the mockup's px: its radius breathes by swell about mid (the mockup's is 4 + sin t)
 export const PUPIL_PX = Math.ceil((PUPIL.mid + PUPIL.swell) * OBJECT_SCALE * 2); // px, the baked pupil's edge: as big as it swells to
-const SHADOW = 'rgba(40,40,50,0.18)';
 
 export const round = (key, paint) => cached(key, ROUND_HALF * 2, ROUND_HALF * 2, (g) => {
   g.translate(ROUND_HALF, ROUND_HALF);

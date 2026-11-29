@@ -3,7 +3,7 @@
 // look. Two painters, 'smudge' and 'smudgeOpen', baked as roles (bake.js) and picked per craft by smudgeRole. Plain colours, as the kites.
 import { path, circle, ellipse } from './kit.js';
 import { tidy } from './w16-kit.js';
-import { PAL } from '../wander-kit.js';
+import { PAL, SHADOW_SOFT } from '../wander-kit.js';
 import { HANG_ARRIVE, HANG_LEAVE, CURTAIN_WIND } from '../../core/course-air.js';
 import { TAU } from '../../core/math.js';
 
@@ -52,7 +52,7 @@ function eye(b, l, open) {
 const smudge = (open) => {
   const paint = tidy((b, l, f) => {
     path(b, rim(f).map(([x, y]) => [x + SHADOW[0], y + SHADOW[1]]));
-    b.fillStyle = 'rgba(40,40,50,0.16)';
+    b.fillStyle = SHADOW_SOFT;
     b.fill();
     path(b, rim(f));
     b.fillStyle = CHARCOAL;

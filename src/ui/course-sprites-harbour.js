@@ -7,7 +7,7 @@ import { cached } from './sprites.js';
 import { TAU } from '../core/math.js';
 import { GROUND_R } from '../core/course-ground.js';
 import { CRANE_L, CRANE_SWING, ARM_W, armOf } from '../core/course-crane.js';
-import { PAL } from './wander-kit.js';
+import { PAL, SHADOW } from './wander-kit.js';
 import { round, SHADOW_DX, SHADOW_DY } from './course-sprites.js';
 
 export const ARM_PAD = 3; // px of outline above and below the arm's bar in its sprite
@@ -19,7 +19,6 @@ export const DROPPED = 0.35; // a broken crane's arm lies level at this share of
 export const SWEEP_PAD = 8; // px round the sweep's arc in its sprite
 export const SWEEP_DASH = [14, 10]; // px drawn, px gap
 export const SWEEP_INK = 'rgba(84,74,62,0.5)'; // the pencil
-const SHADOW = 'rgba(40,40,50,0.18)';
 const SWEEP_H = Math.ceil(2 * CRANE_L * Math.sin(CRANE_SWING)) + 2 * SWEEP_PAD;
 
 const disc = (g, x, y, r, fill, line) => {

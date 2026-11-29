@@ -5,7 +5,7 @@
 // loop test against. drawTrainStrings runs the string through the live kites of each train (aliens/index.js draws it under the kites).
 import { path, circle, ellipse } from './aliens/kit.js';
 import { tidy } from './aliens/w16-kit.js';
-import { PAL } from './wander-kit.js';
+import { PAL, SHADOW_SOFT } from './wander-kit.js';
 
 export const TRAIN_BODY = 'trainKite';
 export const TRAIN_HEAD = 'trainHead';
@@ -28,7 +28,7 @@ const cells = (dx = 0) => { // the two cells of the box, the upper one leaning d
 function box(b, f) {
   const lean = (f ? 1 : -1) * TRAIN_SWAY;
   path(b, [[-TRAIN_BOX.w, -TRAIN_BOX.h], [TRAIN_BOX.w, -TRAIN_BOX.h], [TRAIN_BOX.w, TRAIN_BOX.h], [-TRAIN_BOX.w, TRAIN_BOX.h]].map(([x, y]) => [x + TRAIN_SHADOW[0], y + TRAIN_SHADOW[1]]));
-  b.fillStyle = 'rgba(40,40,50,0.16)';
+  b.fillStyle = SHADOW_SOFT;
   b.fill();
   b.lineJoin = 'round';
   for (const cell of cells(lean)) {

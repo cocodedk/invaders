@@ -29,7 +29,7 @@ function drawThorns(ctx, s, t) {
   ctx.globalAlpha = 1;
 }
 
-function drawMotes(ctx, world) {
+function drawMotes(ctx, world, shots) {
   const sprite = star(C.motes);
   const put = (x, y, r, a) => { // solid, not 'lighter': light added to the parchment's light would vanish
     ctx.globalAlpha = a;
@@ -40,7 +40,7 @@ function drawMotes(ctx, world) {
     const p = moteAt(world.ship, a);
     put(p.x, p.y, MOTE_GLOW, 0.95);
   }
-  for (const m of moteShots(world)) put(m.x, m.y, MOTE_GLOW * (m.r / MOTE_R), 1);
+  for (const m of shots) put(m.x, m.y, MOTE_GLOW * (m.r / MOTE_R), 1);
 }
 
 function drawKites(ctx, s) {
@@ -69,5 +69,6 @@ export function drawTrophies(ctx, world, t) {
   else if (kind === KITES_T) drawKites(ctx, s);
   else if (kind === COIL_T) drawCoil(ctx, s);
   else if (kind === REBIRTH_T) addGlow(ctx, glow(C.rebirth), s.x, s.y, ARMED_R, ARMED_ALPHA);
-  if (kind === MOTES_T || moteShots(world).length) drawMotes(ctx, world);
+  const shots = moteShots(world);
+  if (kind === MOTES_T || shots.length) drawMotes(ctx, world, shots);
 }

@@ -7,7 +7,7 @@
 import { W, rgba, hash } from './sprites.js';
 import { MID_X } from '../core/kinds.js';
 import { bandAt } from '../core/course-terrain.js';
-import { PAL } from './wander-kit.js';
+import { PAL, pencil } from './wander-kit.js';
 import { landEnd } from './course-land-end.js';
 import { paintValleyScenery } from './course-land-valley-scenery.js';
 
@@ -29,7 +29,6 @@ const RIVER_STEP = 6;
 const RIPPLE_STEP = 11;
 const RIPPLE_RISE = 8; // px a ripple's stroke rises
 
-const pencil = (a) => rgba(PAL.pencil, a);
 export const riverAt = (at) => ({ x: MID_X + RIVER.sway * Math.sin(at / RIVER.wave + 0.5), w: RIVER.width + RIVER.swell * Math.sin(at / RIVER.swellWave) });
 
 // A strip's own dice: the same strip of the same seed always rolls the same numbers.

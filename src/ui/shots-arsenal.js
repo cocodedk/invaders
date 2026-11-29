@@ -2,7 +2,7 @@
 // gradient and no shadow blur in a frame: the arc is a curved band (curving forward, nose up) stretched to its width, fading as it ages; the
 // missile is a slim body with a tail of fire, turned to its flight.
 import { cached, rgba } from './sprites.js';
-import { TAU } from '../core/math.js';
+import { TAU, clamp } from '../core/math.js';
 import { SONIC_LIFE } from '../core/sonic.js';
 import { ARSENAL } from './arsenal-kit.js';
 
@@ -52,7 +52,7 @@ export function drawArsenalShots(ctx, shots) {
   for (const p of shots) {
     if (p.pattern === 'sonic') {
       const w = p.r * 2;
-      ctx.globalAlpha = Math.max(0, Math.min(1, (p.life / SONIC_LIFE) * 1.6));
+      ctx.globalAlpha = clamp((p.life / SONIC_LIFE) * 1.6, 0, 1);
       ctx.drawImage(arc, p.x - w / 2, p.y - ARC_H * (w / ARC_W) - ARC_H * 0.2, w, ARC_H * (w / ARC_W) + ARC_H * 0.4);
       ctx.globalAlpha = 1;
     } else if (p.pattern === 'missile') {

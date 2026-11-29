@@ -4,7 +4,8 @@
 // The sketch has pencil rings; the colour bake firefly gold dots and kiln rose heaps with a brick course, which a seed's burst lets through.
 import { W, rgba } from './sprites.js';
 import { PAL } from './wander-kit.js';
-import { STRIP_SPAN, dice, clear } from './course-land-valley.js';
+import { STRIP_SPAN } from './course-land-valley.js';
+import { scatterPieces } from './course-land-kit.js';
 import { paintKilnsScenery } from './course-land-kilns-scenery.js';
 import { TAU } from '../core/math.js';
 
@@ -14,18 +15,10 @@ export const HEAP_SHARE = 0.35; // the share of tries that are a brick heap; the
 export const HEAP_R = 20; // px: a heap's half width
 export const DOT_R = 5; // px: a firefly dot
 export const DOWN_INK = { line: 0.45, width: 1.3 }; // the sketch's pencil: alpha and px
-const NO_CENTRE = () => ({ x: -1e6, w: 0 }); // the downs have no river or path to keep off
 
-export function scatterDowns(seed, k, course, end) {
-  const r = dice(seed + 6, k);
-  const hi = (k + 1) * STRIP_SPAN;
-  const out = [];
-  for (let i = 0; i < DOWN_TRIES; i++) {
-    const p = { x: r() * W, y: DOWN_MARGIN + r() * (STRIP_SPAN - 2 * DOWN_MARGIN), heap: r() < HEAP_SHARE };
-    if (clear(course, end, NO_CENTRE, p.x, hi - p.y, p.heap ? HEAP_R : DOT_R, HEAP_R, DOT_R)) out.push(p);
-  }
-  return out;
-}
+const downOf = (r) => ({ x: r() * W, y: DOWN_MARGIN + r() * (STRIP_SPAN - 2 * DOWN_MARGIN), heap: r() < HEAP_SHARE });
+
+export const scatterDowns = (seed, k, course, end) => scatterPieces({ seed: seed + 6, k, course, end, tries: DOWN_TRIES, make: downOf, fit: (p) => [p.heap ? HEAP_R : DOT_R, HEAP_R, DOT_R] });
 
 function heap(g, p, painted) {
   g.beginPath();

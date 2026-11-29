@@ -20,7 +20,7 @@ import { drawCourseLine } from './course-line-view.js';
 import { drawCoal } from './course-fire-view.js';
 import { createLand, drawLand } from './course-land.js';
 import { drawGusts } from './course-gust-view.js';
-import { PAL } from './wander-kit.js';
+import { PAL, SHADOW_DEEP } from './wander-kit.js';
 import { LAND_WOOD, LAND_KILNS } from '../core/levels-8-kit.js';
 import { drawNight } from './course-sprites-kilns.js';
 
@@ -63,11 +63,10 @@ function along(ctx, rows, side) {
 }
 
 // The rock on one side (side -1 the left, 1 the right): a filled polygon out to the screen's edge, drawn under the land, whose strips have the rock cut
-// out of them (course-land-rock.js) so the tan shows through, and its edge pencilled over the land.
+// out of them (course-land-rock.js) so the tan shows through, and its edge pencilled over the land. Only the sides with rock are drawn (drawCourse picks them).
 const open = (rows, side) => rows.every((r) => (side < 0 ? r.left : r.right) === (side < 0 ? 0 : W)); // the band is open on this side
 
 function rockFill(ctx, rows, side, fill) {
-  if (open(rows, side)) return;
   const wall = side < 0 ? 0 : W;
   ctx.beginPath();
   ctx.moveTo(wall, rows[0].y);
@@ -79,7 +78,6 @@ function rockFill(ctx, rows, side, fill) {
 }
 
 function rockEdge(ctx, rows, side) {
-  if (open(rows, side)) return;
   ctx.strokeStyle = rgba(PAL.pencil, 0.85);
   ctx.lineWidth = 3;
   along(ctx, rows, side);
@@ -90,7 +88,7 @@ function seeds(ctx, course) {
   for (const s of course.seeds) {
     const y = SPAWN_Y + course.dist - s.at;
     const k = Math.max(0, s.t / SEED_FALL); // 1 as it is dropped, 0 as it lands
-    ctx.fillStyle = 'rgba(40,40,50,0.2)';
+    ctx.fillStyle = SHADOW_DEEP;
     ctx.beginPath();
     ctx.ellipse(s.x, y, 10 - 4 * k, 6 - 2 * k, 0, 0, TAU);
     ctx.fill();
@@ -120,9 +118,10 @@ export function drawCourse(ctx, cv, world, t) {
   const { course } = world;
   const rows = wallRows(world.level.course, course.dist);
   const fill = world.level.course.land === LAND_WOOD ? PAL.canopyEdge : PAL.rock; // view only: the core never reads the land key
-  for (const side of SIDES) rockFill(ctx, rows, side, fill);
+  const sides = SIDES.filter((side) => !open(rows, side)); // the sides with rock
+  for (const side of sides) rockFill(ctx, rows, side, fill);
   drawLand(ctx, cv.land, world);
-  for (const side of SIDES) rockEdge(ctx, rows, side);
+  for (const side of sides) rockEdge(ctx, rows, side);
   if (world.level.course.land === LAND_KILNS) drawNight(ctx, course, t, world.ship); // Leg 6: the warm night, under every threat, and a few fireflies
   drawGusts(ctx, world, t);
   drawObjects(ctx, world, t);

@@ -2,17 +2,16 @@
 //   curtain, thorns, motes, kites, coil   what each plays when caught (ON, by kind: powerOn in sfx-power.js)
 //   curtainCut, coilCut   the break of a bullet the curtain or the coil stops (CUT_BY: sounds.js picks it by the cut's `by`)
 //   rebirth   the phoenix's trophy spends itself: a whoosh of noise rising as the glider bursts into flame, under a bright chime climbing the scale
-import { fm, hiss, tone, noteHz } from './audio-kit.js';
+import { fm, hiss, tone, noteHz, TAIL_SECS } from './audio-kit.js';
 import { CURTAIN_T, COIL_T } from '../core/kinds.js';
 
 export const REBIRTH_BURST = { f0: 500, f1: 3600, q: 0.8, attack: 0.02, dur: 0.4, peak: 0.09 }; // the flame's rush, f0 -> f1 Hz
 export const REBIRTH_CHIME = { degrees: [0, 4, 7, 11], octave: 5, gap: 0.06, dur: 0.5, peak: 0.08, ratio: 2, index: 0.5 }; // the notes climb, one a gap after the last
-export const TROPHY_GAP = { rebirth: 0.5, curtainCut: 0.08, coilCut: 0.08 }; // seconds audio.js thins each by
 
 function rebirth(a) {
   hiss(a, { type: 'bandpass', ...REBIRTH_BURST });
   REBIRTH_CHIME.degrees.forEach((deg, i) => fm(a, { t: a.t + i * REBIRTH_CHIME.gap, f0: noteHz(a.kit, deg, REBIRTH_CHIME.octave), ratio: REBIRTH_CHIME.ratio, index: REBIRTH_CHIME.index, dur: REBIRTH_CHIME.dur, peak: REBIRTH_CHIME.peak, cut: 6000 }));
-  return (REBIRTH_CHIME.degrees.length - 1) * REBIRTH_CHIME.gap + REBIRTH_CHIME.dur + 0.1;
+  return (REBIRTH_CHIME.degrees.length - 1) * REBIRTH_CHIME.gap + REBIRTH_CHIME.dur + TAIL_SECS;
 }
 
 // Caught: each in the scale, soft and bright. degrees climb the scale from octave; `kind` picks the voice.
@@ -43,4 +42,7 @@ function curtainCut(a) { tone(a, { type: 'triangle', ...CURTAIN_CUT, cut: 1800 }
 function coilCut(a) { hiss(a, { type: 'bandpass', ...COIL_CUT }); return COIL_CUT.dur + 0.05; }
 export const CUT_BY = { [CURTAIN_T]: 'curtainCut', [COIL_T]: 'coilCut' }; // the cut event's `by` -> its sound
 
-export const TROPHY = { rebirth, curtainCut, coilCut };
+export const TROPHY = {
+  sounds: { rebirth, curtainCut, coilCut },
+  gaps: { rebirth: 0.5, curtainCut: 0.08, coilCut: 0.08 }, // seconds audio.js thins each by
+};

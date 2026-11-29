@@ -4,9 +4,9 @@
 // crest of CREST_FLAMES flames, in CREST_STEPS frames from calm to flared), a wing (broad, five fingered feathers fanned from the shoulder, in WING_STEPS
 // frames from flat to lifted; drawn for the side toward -y, the view turns it over for the other) and a tail plume (three plumes in a fan). partKind says
 // which a part is; the view (course-phoenix-view.js) moves them.
-import { cached } from './sprites.js';
 import { path, circle, ellipse } from './aliens/kit.js';
-import { PAL } from './wander-kit.js';
+import { outline, centred } from './course-creature-kit.js';
+import { PAL, SHADOW_SOFT } from './wander-kit.js';
 
 export const PHOENIX_SIZE = 160; // px, a sprite canvas's edge: every part lies within half of it of the middle
 export const CREST_STEPS = 3; // crest frames, from calm (0) to flared (CREST_STEPS - 1)
@@ -24,18 +24,8 @@ const CREST_LEN = 34; // px of the central flame, calm; CREST_GROW more flared
 const CREST_GROW = 0.8;
 const PLUME_ANGLE = 0.34; // rad between plumes
 const PLUME_LEN = [58, 76, 58];
-const SHADOW = 'rgba(40,40,50,0.16)';
 
 export const partKind = (a) => (a.i === 0 ? 'body' : a.i <= (a.elder ? 4 : 2) ? 'wing' : 'plume');
-
-function outline(g, fill, width = 2) { // fill the path, then pencil it
-  g.fillStyle = fill;
-  g.fill();
-  g.strokeStyle = PAL.kiteLine;
-  g.lineWidth = width;
-  g.lineJoin = 'round';
-  g.stroke();
-}
 
 function flame(g, x, y, ang, len, base, fill) { // a tongue of fire from (x, y) streaming along ang, its tip curling a little
   const [dx, dy] = [Math.cos(ang), Math.sin(ang)];
@@ -58,7 +48,7 @@ function crest(g, grow) { // CREST_FLAMES flames streaming back from the crown, 
 // The body, its crest flared to frame `step`: the shadow, the crest, the grey breast with an ember glowing in it, the head, the hooked beak, the eyes.
 export function paintBody(g, step) {
   ellipse(g, 5, 8, 30, 21);
-  g.fillStyle = SHADOW;
+  g.fillStyle = SHADOW_SOFT;
   g.fill();
   ellipse(g, -2, 0, 30, 21);
   outline(g, PAL.kite, 2.4);
@@ -98,7 +88,7 @@ export function paintWing(g, step) {
   const span = 1 - LIFT_FORESHORTEN * lift;
   const fan = 1 - LIFT_FAN * lift;
   ellipse(g, 6, 8, 18, FEATHER_LEN * 0.45 * span);
-  g.fillStyle = SHADOW;
+  g.fillStyle = SHADOW_SOFT;
   g.fill();
   for (let k = FEATHERS - 1; k >= 0; k--) {
     const u = k / (FEATHERS - 1);
@@ -124,10 +114,7 @@ export function paintPlume(g) { // three plumes fanned behind a knot, each with 
   outline(g, PAL.kite, 1.8);
 }
 
-const bake = (key, paint) => cached(key, PHOENIX_SIZE, PHOENIX_SIZE, (g) => {
-  g.translate(PHOENIX_SIZE / 2, PHOENIX_SIZE / 2);
-  paint(g);
-});
+const bake = centred(PHOENIX_SIZE);
 
 export const bodySprite = (step) => bake(`phoenixBody${step}`, (g) => paintBody(g, step));
 export const wingSprite = (step) => bake(`phoenixWing${step}`, (g) => paintWing(g, step));

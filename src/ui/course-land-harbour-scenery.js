@@ -5,10 +5,10 @@
 // smaller than a ground target (GROUND_R); the colour lives on the painted twin, which a seed's burst lets through.
 //   scatterHarbourScenery(seed, k, course) -> { pieces }   the strip's pieces, { x, y, kind, turn } with kind 'quay', 'boat', 'pier', 'coil' or 'wline' (y down from the strip's top)
 //   paintHarbourScenery(g, painted, k, seed, course, end)  draws them
-import { W, rgba } from './sprites.js';
 import { PAL } from './wander-kit.js';
 import { landEnd } from './course-land-end.js';
-import { STRIP_SPAN, SCENERY_MIN, BAKE_OPS_MAX, dice, clear } from './course-land-valley.js';
+import { STRIP_SPAN } from './course-land-valley.js';
+import { ink, scatterPieces, pieceOf, paintPieces } from './course-land-kit.js';
 import { scatterWater, BUOY_R } from './course-land-harbour.js';
 
 export const HARBOUR_TRIES = 90; // pieces tried on a strip: the ones in the band, clear of the water's marks and before the end stay
@@ -20,31 +20,20 @@ export const PIER = { len: 30, gap: 8, posts: 5, tick: 3, wide: 9 }; // px: half
 export const COIL = { r: [3, 6, 9], wide: 2 }; // px: the radii of a rope coil's turns, and the rope's width in colour
 export const WLINE = { half: 22, lines: 3, step: 6, wave: 8, rise: 3, wide: 1.4 }; // px: half a line's length, how many, px between them, a wave's length, its height, the colour's width
 export const HARBOUR_GAP = 12; // px a piece keeps from the band's edge
-export const HARBOUR_INK = { line: 0.4, width: 1.2 }; // the sketch's pencil: alpha and px
 export const HARBOUR_REACH = Math.max(QUAY.len, BOAT.half, PIER.len, COIL.r[2], WLINE.half); // the widest a piece reaches from its centre, under GROUND_R
 const REACH = { quay: QUAY.len, boat: BOAT.half, pier: PIER.len, coil: COIL.r[2], wline: WLINE.half };
-const NO_CENTRE = () => ({ x: -1e6, w: 0 }); // the harbour has no river or path to keep off
 
 export function scatterHarbourScenery(seed, k, course) {
-  const r = dice(seed + 15, k);
   const end = landEnd(course);
-  const hi = (k + 1) * STRIP_SPAN;
   const water = scatterWater(seed, k, course, end);
-  const pieces = [];
-  for (let i = 0; i < HARBOUR_TRIES; i++) {
-    const x = r() * W;
-    const y = HARBOUR_SCENERY_MARGIN + r() * (STRIP_SPAN - 2 * HARBOUR_SCENERY_MARGIN);
-    const roll = r();
-    const turn = r();
-    const kind = (HARBOUR_SHARES.find(([, share]) => roll < share) || ['wline'])[0];
+  const fit = ({ x, y, kind }) => {
     const reach = REACH[kind];
     const onWater = water.some((p) => Math.abs(x - p.x) < (p.buoy ? BUOY_R : p.rx) + reach && Math.abs(y - p.y) < reach + BUOY_R + 14);
-    if (!onWater && clear(course, end, NO_CENTRE, x, hi - y, reach, reach, HARBOUR_GAP)) pieces.push({ x, y, kind, turn });
-  }
-  return { pieces };
+    return !onWater && [reach, reach, HARBOUR_GAP];
+  };
+  return { pieces: scatterPieces({ seed: seed + 15, k, course, end, tries: HARBOUR_TRIES, make: pieceOf(HARBOUR_SCENERY_MARGIN, HARBOUR_SHARES, 'wline'), fit }) };
 }
 
-const ink = (g, painted, colour, width) => { g.strokeStyle = painted ? colour : rgba(PAL.pencil, HARBOUR_INK.line); g.lineWidth = painted ? width : HARBOUR_INK.width; };
 const dot = (g, x, y, r) => { g.moveTo(x + r, y); g.arc(x, y, r, 0, 5.5); };
 
 // Quays: a long stone edge with a bollard at intervals; in colour a pale stone band and dark bollards.
@@ -132,8 +121,5 @@ function wlines(g, list, painted) {
 export function paintHarbourScenery(g, painted, k, seed, course, end) {
   if (k * STRIP_SPAN >= end) return; // the strip lies wholly past the land's end
   const { pieces } = scatterHarbourScenery(seed, k, course);
-  for (const [kind, draw] of [['wline', wlines], ['pier', piers], ['quay', quays], ['boat', boats], ['coil', coils]]) {
-    const list = pieces.filter((p) => p.kind === kind);
-    if (list.length) draw(g, list, painted);
-  }
+  paintPieces(g, painted, pieces, [['wline', wlines], ['pier', piers], ['quay', quays], ['boat', boats], ['coil', coils]]);
 }

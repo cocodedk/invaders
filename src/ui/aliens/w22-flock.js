@@ -4,7 +4,7 @@
 // shadow all lie within MOTE_REACH of the middle, inside the ALIEN_R disc the shots and the loop test against. Plain colours, as the kites.
 import { path, circle, ellipse } from './kit.js';
 import { tidy } from './w16-kit.js';
-import { PAL } from '../wander-kit.js';
+import { PAL, SHADOW_SOFT } from '../wander-kit.js';
 import { smudgeRole } from './w22-smudge.js';
 import { trainRole } from '../course-sprites-highlands.js';
 
@@ -26,7 +26,7 @@ const flap = (b, f, s) => { // one wing, up on one beat and down on the other
 
 const mote = tidy((b, l, f) => {
   circle(b, MOTE_SHADOW[0], MOTE_SHADOW[1], MOTE_BODY);
-  b.fillStyle = 'rgba(40,40,50,0.16)';
+  b.fillStyle = SHADOW_SOFT;
   b.fill();
   flap(b, f, -1);
   flap(b, f, 1);

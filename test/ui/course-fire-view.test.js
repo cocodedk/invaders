@@ -135,7 +135,7 @@ test('a freed firebird climbs away in colour with no ring, wings up', () => {
   assert.ok(kinds(calls).every((i) => !i.fills || !i.fills.length || i.fills.some((f) => [PAL.gold, F.KILN_ROSE].includes(f))), 'every part tinted');
   const turn = calls.find(([k]) => k === 'rotate');
   assert.ok(Math.abs(turn[1] + Math.PI / 2) < 1e-9, 'it faces up');
-  assert.ok(WING_DX > 0 && kinds(calls).includes(F.firebirdSprites().wing(P.WING_STEPS - 1)), 'wings fully lifted');
+  assert.ok(WING_DX > 0 && kinds(calls).includes(F.FIREBIRD.wing(P.WING_STEPS - 1)), 'wings fully lifted');
 });
 
 test('the files keep the rules', () => fileRules(assert, ['course-fire-view.js']));

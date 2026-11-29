@@ -12,6 +12,9 @@ import { HUD_BOTTOM } from '../core/kinds.js';
 import { flashK } from '../fx/fx.js';
 import { TAU } from '../core/math.js';
 
+// The kinds with a drawing of their own: Leg 4's kite, world 19's opaque inked puff of foam or little star (bath-fx-view.js), world 17's leaf riding the breath's air (breath-fx-view.js).
+const OWN = { kite: drawKite, suds: drawSuds, leaf: drawLeaf };
+
 function plain(ctx, p) {
   const f = p.life / p.max;
   const s = p.size;
@@ -45,12 +48,8 @@ function plain(ctx, p) {
     ctx.restore();
     return;
   }
-  if (p.kind === 'kite') { drawKite(ctx, p); return; }
-  if (p.kind === 'suds') { drawSuds(ctx, p); return; } // an opaque inked puff of foam or a little star (world 19): bath-fx-view.js
-  if (p.kind === 'leaf') { // a leaf riding the breath's air (world 17): breath-fx-view.js
-    drawLeaf(ctx, p);
-    return;
-  }
+  const own = OWN[p.kind];
+  if (own) { own(ctx, p); return; }
   if (p.kind === 'debris') { // tumbling chips: the box turns with the particle's age
     const a = (p.max - p.life) * 9 + p.vx * 0.01;
     const w = s * (0.6 + 0.4 * Math.abs(Math.cos(a)));

@@ -4,7 +4,8 @@
 // pencil ripples and the buoy's outline; the colour bake the buoy's vermilion with a lamp gold band, and ripples a shade darker than the water.
 import { W, rgba } from './sprites.js';
 import { PAL } from './wander-kit.js';
-import { STRIP_SPAN, dice, clear } from './course-land-valley.js';
+import { STRIP_SPAN } from './course-land-valley.js';
+import { scatterPieces } from './course-land-kit.js';
 import { paintHarbourScenery } from './course-land-harbour-scenery.js';
 import { TAU } from '../core/math.js';
 
@@ -15,18 +16,10 @@ export const BUOY_R = 11; // px
 export const BAND_H = 0.35; // a buoy's gold band: its height as a share of its radius
 export const RIPPLE = { rx: 34, rxVar: 30, gap: 14, arcs: 3, step: 7 }; // a ripple's half width, what it may add, the room it keeps from the band's edge, how many arcs, and px between them
 export const RIPPLE_INK = { line: 0.45, width: 1.3 }; // the sketch's pencil: alpha and px
-const NO_CENTRE = () => ({ x: -1e6, w: 0 }); // the harbour has no river or path to keep off
 
-export function scatterWater(seed, k, course, end) {
-  const r = dice(seed + 5, k);
-  const hi = (k + 1) * STRIP_SPAN;
-  const out = [];
-  for (let i = 0; i < WATER_TRIES; i++) {
-    const p = { x: r() * W, y: WATER_MARGIN + r() * (STRIP_SPAN - 2 * WATER_MARGIN), buoy: r() < BUOY_SHARE, rx: RIPPLE.rx + r() * RIPPLE.rxVar };
-    if (clear(course, end, NO_CENTRE, p.x, hi - p.y, p.buoy ? BUOY_R : p.rx, RIPPLE.step * RIPPLE.arcs, RIPPLE.gap)) out.push(p);
-  }
-  return out;
-}
+const waterOf = (r) => ({ x: r() * W, y: WATER_MARGIN + r() * (STRIP_SPAN - 2 * WATER_MARGIN), buoy: r() < BUOY_SHARE, rx: RIPPLE.rx + r() * RIPPLE.rxVar });
+
+export const scatterWater = (seed, k, course, end) => scatterPieces({ seed: seed + 5, k, course, end, tries: WATER_TRIES, make: waterOf, fit: (p) => [p.buoy ? BUOY_R : p.rx, RIPPLE.step * RIPPLE.arcs, RIPPLE.gap] });
 
 function ripple(g, p, painted) {
   g.strokeStyle = painted ? PAL.waterLine : rgba(PAL.pencil, RIPPLE_INK.line);

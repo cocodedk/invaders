@@ -9,12 +9,13 @@
 // A pose is a pure function of the state and t. Cached sprites: no gradient and no shadow blur a frame.
 import { cached, soft, glow, addGlow } from './sprites.js';
 import { path, circle, ellipse } from './aliens/kit.js';
-import { PAL } from './wander-kit.js';
+import { PAL, SHADOW_SOFT } from './wander-kit.js';
+import { tinted as tintedSprite } from './course-creature-kit.js';
 import { REBIRTH_WARN, ASH_FLOOR_Y } from '../core/course-ash.js';
 import { PLUME_TAPER } from './course-phoenix-view.js';
 import { WING_DX, TAIL_GAP } from '../core/course-phoenix.js';
 import { PHOENIX_SIZE, CREST_STEPS, WING_STEPS, bodySprite, wingSprite, plumeSprite } from './course-sprites-phoenix.js';
-import { TAU } from '../core/math.js';
+import { TAU, clamp } from '../core/math.js';
 
 export const ASH_SIZE = 96; // px, the cone's canvas edge
 export const ASH_TWITCH_PX = 3; // px a stirring heap shakes, at its fullest
@@ -39,13 +40,12 @@ export const RING_ALPHA = [0.25, 0.9]; // and its alpha
 export const TINT_ALPHA = 0.7; // how strongly the gold and the rose cover the paper
 const UP = -Math.PI / 2; // a sprite faces +x: turned this it faces up the screen
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-export const stirOf = (g) => clamp01(1 - g.rise / REBIRTH_WARN); // 0 asleep, 1 about to rise
-export const unfoldOf = (g) => clamp01(1 - g.rise / RISE_SECS); // 0 not yet, 1 risen
+export const stirOf = (g) => clamp(1 - g.rise / REBIRTH_WARN, 0, 1); // 0 asleep, 1 about to rise
+export const unfoldOf = (g) => clamp(1 - g.rise / RISE_SECS, 0, 1); // 0 not yet, 1 risen
 
 export function paintAsh(g) { // a cone of grey paper about the middle: its shadow, a shaded half, a pencilled outline and a few cracks that hold the ember
   ellipse(g, 6, 24, 38, 12);
-  g.fillStyle = 'rgba(40,40,50,0.16)';
+  g.fillStyle = SHADOW_SOFT;
   g.fill();
   const cone = [[-34, 22], [-14, -8], [-4, -26], [6, -24], [16, -6], [34, 22]];
   path(g, cone);
@@ -67,21 +67,15 @@ export const ashSprite = () => cached('ashHeap', ASH_SIZE, ASH_SIZE, (g) => {
   paintAsh(g);
 });
 
-const tinted = (key, base, colour) => cached(`fire-${key}`, PHOENIX_SIZE, PHOENIX_SIZE, (g) => {
-  g.drawImage(base, 0, 0);
-  g.globalCompositeOperation = 'source-atop';
-  g.globalAlpha = TINT_ALPHA;
-  g.fillStyle = colour;
-  g.fillRect(0, 0, PHOENIX_SIZE, PHOENIX_SIZE);
-});
+const tinted = tintedSprite('fire', PHOENIX_SIZE, TINT_ALPHA);
 
 const PLAIN = { body: bodySprite, wing: wingSprite, plume: plumeSprite }; // the phoenix's own grey paper
 // The firebird's: the body gold, the wings and the tail kiln-rose.
-export const firebirdSprites = () => ({
+export const FIREBIRD = {
   body: (step) => tinted(`body${step}`, bodySprite(step), PAL.gold),
   wing: (step) => tinted(`wing${step}`, wingSprite(step), KILN_ROSE),
   plume: () => tinted('plume', plumeSprite(), KILN_ROSE),
-});
+};
 
 // A bird at (x, y) facing heading, its wings lifted to wing step `lift`, in the sprite set: the tail, the wings either side across the heading, the body on top.
 export function bird(ctx, x, y, heading, scale, crest, lift, set) {
@@ -153,5 +147,5 @@ export function drawFire(ctx, fire, t) {
   const prev = trail[trail.length - 2];
   const heading = prev ? Math.atan2(last.y - prev.y, last.x - prev.x) : UP;
   const lift = prev ? 0.5 + 0.5 * Math.sin(t * FIRE_FLAP * TAU) : 1; // freed, it climbs wings up
-  bird(ctx, fire.x, fire.y, heading, FIRE_SCALE, CREST_STEPS - 1, Math.round(lift * (WING_STEPS - 1)), firebirdSprites());
+  bird(ctx, fire.x, fire.y, heading, FIRE_SCALE, CREST_STEPS - 1, Math.round(lift * (WING_STEPS - 1)), FIREBIRD);
 }

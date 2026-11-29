@@ -10,13 +10,12 @@
 //   respawn      the leg begins again: a soft swell of the chord, low and warm
 //   holdBreak    the Grey Gate falls and colour floods the valley: a rush of air swelling open and a wide major chord rung over it, the loudest of them
 // A patch is (a, o) -> seconds (audio-kit.js); the pitches are degrees of the world's scale (noteHz), so every note is in key.
-import { tone, hiss, fm, noteHz } from './audio-kit.js';
+import { tone, hiss, fm, noteHz, TAIL_SECS } from './audio-kit.js';
 import { WORLD } from './sfx-world.js';
 
 export const CHIME = { degrees: [0, 2, 4], octave: 5, gap: 0.1, dur: 0.9 }; // the lantern's three bells: root, third, fifth, each struck a gap after the last
 export const BLOOM = { chord: [0, 2, 4], octave: 4, spark: [0, 2, 4, 7], sparkOctave: 6, sparkGap: 0.07 }; // an ability: the pad's chord, then the spark's arpeggio
 export const SWELL = { chord: [0, 4, 7], octave: 3, attack: 0.5 }; // a respawn: root, fifth and octave of the chord swelling in (degree 7 is the root an octave up)
-export const ROAD_GAP = { chip: 0.05, flutter: 0.05, seedBurst: 0.08, lineScratch: 0.08, brambleSnap: 0.06 }; // seconds audio.js thins each by
 export const CRACK = { chip: 0.45, cut: 1 }; // how big the crack of a struck bullet and of a broken one is (1 is the biggest)
 export const RUSTLE = { beats: [0, 0.04, 0.09, 0.15, 0.23, 0.33], pitches: [5600, 4300, 5000, 3400, 3900, 2600] }; // the flutter: when each rustle starts (s) and its centre (Hz)
 export const SCRATCH = { strokes: [{ f0: 3600, f1: 1800, at: 0 }, { f0: 3000, f1: 1500, at: 0.04 }, { f0: 2500, f1: 1200, at: 0.08 }], dur: 0.04, peak: 0.05, max: 0.2, q: 1.2, tail: 0.04 }; // the pencil scratch: each stroke's sweep (Hz) and start (s)
@@ -28,7 +27,7 @@ const bellOn = (a, d, octave, t, o = {}) => fm(a, { t, f0: noteHz(a.kit, d, octa
 function checkpoint(a) {
   CHIME.degrees.forEach((d, i) => bellOn(a, d, CHIME.octave, a.t + i * CHIME.gap, { peak: 0.075 - i * 0.012 }));
   hiss(a, { type: 'bandpass', f0: 5200, q: 1.5, dur: 0.02, peak: 0.05 });
-  return CHIME.gap * (CHIME.degrees.length - 1) + CHIME.dur + 0.1;
+  return CHIME.gap * (CHIME.degrees.length - 1) + CHIME.dur + TAIL_SECS;
 }
 
 function ability(a) {
@@ -86,7 +85,10 @@ function holdBreak(a) {
 }
 
 export const ROAD = {
-  checkpoint, ability, seedBurst, respawn, holdBreak, flutter, lineScratch, brambleSnap,
-  chip: (a) => crack(a, CRACK.chip),
-  cut: (a, o) => (a.kit.style === 'road' ? crack(a, CRACK.cut) : WORLD.cut(a, o)),
+  sounds: {
+    checkpoint, ability, seedBurst, respawn, holdBreak, flutter, lineScratch, brambleSnap,
+    chip: (a) => crack(a, CRACK.chip),
+    cut: (a, o) => (a.kit.style === 'road' ? crack(a, CRACK.cut) : WORLD.cut(a, o)),
+  },
+  gaps: { chip: 0.05, flutter: 0.05, seedBurst: 0.08, lineScratch: 0.08, brambleSnap: 0.06 }, // seconds audio.js thins each by
 };

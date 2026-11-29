@@ -9,8 +9,9 @@ const { landEnd } = await import('../../src/ui/course-land-end.js');
 const { GROUND_R } = await import('../../src/core/course-ground.js');
 const { MOOR_LINE_X } = await import('../../src/ui/course-land-moor.js');
 const { SCENERY_MIN, BAKE_OPS_MAX } = await import('../../src/ui/course-land-valley.js');
-const { scatterMoorScenery, paintMoorScenery, MOOR_INK, MOOR_REACH } = await import('../../src/ui/course-land-moor-scenery.js');
+const { scatterMoorScenery, paintMoorScenery, MOOR_REACH } = await import('../../src/ui/course-land-moor-scenery.js');
 const { PAL } = await import('../../src/ui/wander-kit.js');
+const { SKETCH_INK } = await import('../../src/ui/course-land-kit.js');
 
 const DRAWS = ['fill', 'stroke', 'fillRect', 'drawImage', 'fillText'];
 const leg = levelById('w22-4');
@@ -51,8 +52,8 @@ test('a strip of the Kite Highlands bakes in at most BAKE_OPS_MAX draw calls, wi
   }
 });
 
-test('the moor\'s scenery is quieter than any target: pencil only on the sketch, nothing filled, no closed ring, ink no darker than MOOR_INK.line, no piece the size of a ground target', () => {
-  assert.ok(MOOR_INK.line <= 0.45, 'the valley\'s scatter pencil is 0.45');
+test('the moor\'s scenery is quieter than any target: pencil only on the sketch, nothing filled, no closed ring, ink no darker than SKETCH_INK.line, no piece the size of a ground target', () => {
+  assert.ok(SKETCH_INK.line <= 0.45, 'the valley\'s scatter pencil is 0.45');
   assert.ok(MOOR_REACH < GROUND_R);
   for (const k of [3, 9]) {
     const c = counting();
@@ -62,7 +63,7 @@ test('the moor\'s scenery is quieter than any target: pencil only on the sketch,
     const colours = new Set();
     const g = new Proxy(c.ctx, { set: (o, p, v) => { if (p === 'fillStyle' || p === 'strokeStyle') colours.add(v); o[p] = v; return true; } });
     paintMoorScenery(g, false, k, leg.seed, leg.course, END);
-    for (const s of colours) assert.ok(/^rgba\(84,\s*74,\s*62,\s*([\d.]+)\)$/.test(s) && Number(RegExp.$1) <= MOOR_INK.line, `sketch ink ${s}`);
+    for (const s of colours) assert.ok(/^rgba\(84,\s*74,\s*62,\s*([\d.]+)\)$/.test(s) && Number(RegExp.$1) <= SKETCH_INK.line, `sketch ink ${s}`);
   }
 });
 

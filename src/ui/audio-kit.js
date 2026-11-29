@@ -15,6 +15,7 @@ import { clamp } from '../core/math.js';
 import { WIDTH as W } from '../core/kinds.js';
 
 const FLOOR = 0.0001;
+export const TAIL_SECS = 0.1; // s a patch's reported length runs past its last sound
 export const semis = (n) => 2 ** (n / 12);
 
 // Where a sound at world x sits in the stereo field, -0.8 (left) .. 0.8.
