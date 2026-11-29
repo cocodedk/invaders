@@ -52,8 +52,9 @@ that fires many weapons at once. The owner wants it fun and loud, as he wanted m
   (`at = SPAWN_Y + course.dist - y`), and the land's colour shows through it (`course-land.js` already stamps marks; the bomb's bloom is the
   same thing, "the land the bomb hit wakes green"). A respawn rolls the marks back as it does today.
 - `KILL_MARK_R` is smaller than `SEED_R` (a seed is the big green, a kill a patch), so a flight downed in a row leaves a green trail.
-- My call: the colour is the land's own painted colour, as the seeds show it (fields, wood, moor, meadow green; the harbour's water stays its
-  water colour under a mark), so the seeds and the kills paint one land. The owner may ask for green on the water too.
+- Green, as the owner said, on every land: a kill's mark (`kind: 'kill'`) is stamped with a green of its own (`PAL.killGreen`, grass with a few
+  pencil tufts), not the land's painted colour, so the Kiln Downs' and the harbour's kills are green too. (The first build showed the land's
+  colour there; the live check flagged it, 2026-11-29.) A seed's mark still shows the land's colour.
 
 ## A power's clock waits for something to shoot (world 22)
 

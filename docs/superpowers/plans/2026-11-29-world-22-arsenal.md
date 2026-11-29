@@ -142,3 +142,11 @@
 
 - [ ] **Step 1: Failing tests:** each new event has a sound (the sound tests' lists); the flight measure at Leg 6's speed with fire on: the super fired at a phoenix flight downs every bird within `SUPER_SECS`; fired at the Great Kiln's start, the hold lasts at least half its plain length (the clear kit's flight).
 - [ ] **Step 2:** Run: fail. **Step 3:** Implement the sounds in world 22's scale (vault `music-not-gloomy`: bright, punchy); tune values only if the measure fails. **Step 4:** `npm test` passes. Commit `feat(world-22): arsenal sounds, and the measure of the super`.
+
+### Task F1: The arsenal's follow-ups
+
+**Files:** `src/core/super.js` (and where the gun reads fire), `src/core/course-bloom.js` (marks carry `kind: 'kill'`), `src/ui/course-land.js` (a kill mark stamps green), `src/ui/wander-kit.js` (`PAL.killGreen`), the HUD file that draws the stealth pips; their tests.
+
+- [ ] **Step 1: Failing tests:** while the super runs the gun, the beam, the flame and the arcs fire with fire not held (auto-fire off); a kill's mark has `kind: 'kill'` and a seed's has none; stamping a kill mark on a Kiln Downs strip paints `PAL.killGreen` under it, a seed mark the land's colour; the stealth pips draw a "Q" label.
+- [ ] **Step 2:** Run: fail. **Step 3:** Implement (the mark's kind is core state: keep `stateHash` and the respawn's rollback right; re-take a Leg pin only if it moves, with a comment).
+- [ ] **Step 4:** `npm test` passes. Commit `fix(world-22): the super fires on its own, kills wake the ground green on every land, the stealth pips are labelled`.
