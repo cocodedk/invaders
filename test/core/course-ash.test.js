@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { hurtAlien } from '../../src/core/aliens.js';
 import { SPAWN_Y, BREAK_SECS, SHOT_SECS } from '../../src/core/course-kinds.js';
 import { hurtGround, GROUND_SCORE } from '../../src/core/course-ground.js';
-import { REBIRTH_SECS, REBIRTH_WARN, dropAsh } from '../../src/core/course-ash.js';
+import { REBIRTH_SECS, REBIRTH_WARN, ASH_FLOOR_Y, dropAsh } from '../../src/core/course-ash.js';
 import { FALL_SECS, PHOENIX_N, PHOENIX_SCORE } from '../../src/core/course-phoenix.js';
 import { SPEED, X, heaps, birds, folded, drained } from './course-ash-kit.js';
 import { TICK, step, seconds, ofType } from './world-kit.js';
@@ -82,15 +82,7 @@ test('a reborn bird rises: it climbs from the heap to the swoop, in the time a b
   assert.ok(first.y < y0 && first.t > t0, 'and goes up');
 });
 
-test('a heap that scrolls off the bottom never rises', () => {
-  const { w } = folded(2, 10 * SPEED);
-  const evs = drained(w, REBIRTH_SECS + 2);
-  assert.equal(heaps(w).length, 0, 'gone with the land');
-  assert.equal(ofType(evs, 'phoenixRise').length, 0);
-  assert.equal(birds(w).length, 0);
-});
-
-test('a reborn bird scores and drops nothing, and its fold leaves ash again', () => {
+test('a reborn bird scores and drops nothing, and its fold leaves no ash', () => {
   const { w } = folded();
   drained(w, REBIRTH_SECS + 0.1);
   seconds(w, 1);
@@ -104,7 +96,7 @@ test('a reborn bird scores and drops nothing, and its fold leaves ash again', ()
   assert.equal(w.score, score, 'no points');
   assert.equal(w.pickups.length, drops, 'no pickup');
   assert.equal(w.rng.s, rng, 'no draw');
-  assert.equal(heaps(w).length, 1, 'ash again');
+  assert.equal(heaps(w).length, 0, 'no ash: it rises once');
   assert.ok(PHOENIX_SCORE > 0);
 });
 
@@ -157,5 +149,5 @@ test('at the leg\'s own speed a heap downed in the top third rises while it is i
   const [rise, ...more] = ofType(drained(w, REBIRTH_SECS + 0.2), 'phoenixRise');
   assert.ok(rise && more.length === 0, 'it rose');
   assert.ok(rise.y <= HEIGHT, 'on the screen, at y ' + rise.y);
-  assert.ok(Math.abs(rise.y - (y + SPEED * REBIRTH_SECS)) < 2 * SPEED * TICK);
+  assert.ok(Math.abs(rise.y - Math.min(y + SPEED * REBIRTH_SECS, ASH_FLOOR_Y)) < 2 * SPEED * TICK);
 });

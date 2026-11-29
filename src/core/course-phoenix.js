@@ -126,13 +126,13 @@ export function shed(world, body, dt) {
   emit(world, 'fire', { side: 'enemy', id: body.id, role: body.role, x: body.x, y: body.y, pattern: 'rain' });
 }
 
-// The body has died (not left): every part folds with it, once, one pickup where it fell (not for a reborn bird), and the ash it leaves.
+// The body has died (not left): every part folds with it, once, one pickup where it fell and the ash it leaves (neither for a reborn bird).
 function fold(world, body, all) {
   for (const a of all) if (a.group === body.group) a.hp = 0;
   const reborn = body.reborn === true;
   emit(world, 'phoenixFold', { x: body.x, y: body.y, reborn });
   if (!reborn) dropPickup(world, body);
-  dropAsh(world, body.x, body.y);
+  if (!reborn) dropAsh(world, body.x, body.y); // a reborn bird rises once: no second heap
 }
 
 const leftTop = (a) => a.t > LOCK_T && a.y < SPAWN_Y; // a dive that aims up leaves through the top
