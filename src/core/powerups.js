@@ -1,9 +1,11 @@
 import { clamp } from './math.js';
 import { rand, randPick } from './rng.js';
-import { powersFor, HEIGHT, SIDE_GUNS } from './kinds.js';
+import { powersFor, HEIGHT, SIDE_GUNS, STEALTH, STEALTH_MAX } from './kinds.js';
 import { SHIP_R, ZONE, pathDist2 } from './ship.js';
 import { emit, prune } from './util.js';
 import { awardPickup } from './scoring.js';
+import { hostileInView } from './course-kinds.js';
+import { endPower } from './power-end.js';
 
 // What the dead drop (every carrier, and a killDrop(d) share of the other aliens), and what the ship
 // does with it. Exports: makePickup, dropPickup, dropOnKill, stepPickups, sweepPickups, tickPower,
@@ -57,10 +59,10 @@ export function dropPickup(world, from) {
 }
 
 // A hit alien has just died at `a`: a carrier always drops, any other formation alien with chance
-// killDrop(d) (R54, R56). Boss minions never roll: their carriers drop as before and the rest do not.
+// killDrop(d) (R54, R56). Boss minions and the Flock's motes and the Kite Train's kites (world 22: a group's last death drops, course-flock.js) never roll: their carriers drop as before and the rest do not.
 // The saucer is a carrier. The roll is one draw on world.rng, taken for every such kill, drop or not.
 export function dropOnKill(world, a) {
-  if (a.role === 'carrier' || (!a.minion && rand(world.rng) < killDrop(world.level.d))) dropPickup(world, a);
+  if (a.role === 'carrier' || (!a.minion && !a.group && rand(world.rng) < killDrop(world.level.d))) dropPickup(world, a);
 }
 
 // World 13's twist and world 18's power: a catch opens the side guns, or keeps them open for a full BROADSIDE_TIME more.
@@ -79,13 +81,17 @@ function collect(world, p) {
     ship.bombs += 1;
   } else if (p.kind === 'life') {
     ship.lives += 1;
+  } else if (p.kind === STEALTH) {
+    ship.powersUsed += 1; // a charge is a power all the same: no medal; the slot is left alone
+    ship.stealthCharges = Math.min(STEALTH_MAX, ship.stealthCharges + 1);
   } else if (p.kind === SIDE_GUNS) {
     ship.powersUsed += 1; // a power all the same (R67): no medal for this level
     openBroadside(world);
   } else {
     ship.powersUsed += 1; // a power caught: no medal for this level (R66)
-    if (ship.power) ship.reserve = ship.power; // waiting, not over: no event for it
-    ship.power = { kind: p.kind, left: powerTime(p.kind) };
+    const slot = ship.paused ?? ship; // the super pauses the slot: a power caught meanwhile waits in it, whole, and does not tick or act
+    if (slot.power) slot.reserve = slot.power; // waiting, not over: no event for it
+    slot.power = { kind: p.kind, left: powerTime(p.kind) };
     emit(world, 'power', { kind: p.kind, on: true });
   }
 }
@@ -123,10 +129,8 @@ export function tickPower(world, dt) {
     if (ship.broadside === 0) emit(world, 'broadside', { on: false, left: 0, x: ship.x, y: ship.y });
   }
   if (!ship.power) return;
+  if (world.course && !hostileInView(world)) return;
   ship.power.left -= dt;
   if (ship.power.left > 0) return;
-  emit(world, 'power', { kind: ship.power.kind, on: false });
-  ship.power = ship.reserve;
-  ship.reserve = null;
-  if (ship.power) emit(world, 'power', { kind: ship.power.kind, on: true });
+  endPower(world);
 }

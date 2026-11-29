@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { encodeInputs, decodeInputs, quantizeInput, MAX_TICKS, IDLE } from '../../src/core/input-codec.js';
+import { encodeInputs, decodeInputs, quantizeInput, MAX_TICKS, IDLE, ESCAPE } from '../../src/core/input-codec.js';
 import { makeRng } from '../../src/core/rng.js';
 import { randomInputs } from './replay-kit.js';
 
+const [BIT_LOCK, BIT_STEALTH, BIT_SUPER] = [1, 2, 4]; // the wire format's bits, pinned here apart from the codec
 const at = (x, y, o = {}) => ({ ...IDLE, ...o, target: { x, y } });
 const roundTrip = (list) => decodeInputs(encodeInputs(list));
 
@@ -18,7 +19,7 @@ test('encode/decode round-trips random input lists, keys and pointer alike', () 
 test('every combination of keys, fire and bomb, and of fire and bomb under a pointer, survives the round trip', () => {
   const list = [];
   for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) for (const fire of [false, true]) for (const bomb of [false, true]) {
-    list.push({ dx, dy, fire, bomb, target: null });
+    list.push({ ...IDLE, dx, dy, fire, bomb });
   }
   for (const fire of [false, true]) for (const bomb of [false, true]) list.push(at(1920, 620, { fire, bomb }), at(0, 1080, { fire, bomb }));
   assert.deepEqual(roundTrip(list), list);
@@ -47,9 +48,9 @@ test('runs of identical inputs, a pointer at rest and a steady sweep are run-len
 });
 
 test('quantizeInput gives the one shape the core is fed and the encoder writes', () => {
-  assert.deepEqual(quantizeInput({ dx: 5, dy: -0.3, fire: 1 }), { dx: 1, dy: -1, fire: true, bomb: false, target: null });
+  assert.deepEqual(quantizeInput({ dx: 5, dy: -0.3, fire: 1 }), { ...IDLE, dx: 1, dy: -1, fire: true });
   assert.deepEqual(quantizeInput({ dx: 5, dy: -0.3, fire: 1, target: { x: 10.6, y: 700.4 } }),
-    { dx: 0, dy: 0, fire: true, bomb: false, target: { x: 11, y: 700 } }, 'the ship ignores the keys under a pointer');
+    { ...IDLE, fire: true, target: { x: 11, y: 700 } }, 'the ship ignores the keys under a pointer');
   assert.deepEqual(quantizeInput({}), IDLE);
   assert.deepEqual(quantizeInput({ target: { x: 5000, y: -5 } }).target, { x: 1920, y: 0 }, 'held on the screen');
   assert.deepEqual(quantizeInput({ target: { x: NaN, y: 3 } }).target, null);
@@ -128,5 +129,35 @@ test('every proper prefix of an encoded run either fails or is a shorter run, ne
   for (let n = 0; n < text.length; n++) {
     const part = decodeInputs(text.slice(0, n));
     if (part) assert.deepEqual(part, list.slice(0, part.length), `cut at ${n}`);
+  }
+});
+
+// ---- the arsenal's taps (world 22): a superset of the old format ---------------------------------
+
+const OLD_HEADS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmn'; // read from the old decoder's alphabet, not run
+const OLD_DIGITS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+
+test('an old run string decodes to the same inputs, the three new flags false', () => {
+  const old = decodeInputs('Q*2SkCF*3QkCAnAA*2');
+  assert.equal(old.length, 2 + 1 + 3 + 1 + 1 + 2);
+  for (const i of old) assert.ok(i.lock === false && i.stealth === false && i.super === false);
+  assert.deepEqual(old[0], IDLE);
+  assert.deepEqual(old[2], { ...IDLE, fire: true });
+  assert.equal(encodeInputs(old), 'Q*2SkCF*3QkCAnAA*2', 'a tick with none set encodes byte for byte as before');
+});
+
+test('each new flag round-trips, alone and together, with keys, runs and a pointer', () => {
+  const list = [IDLE, { ...IDLE, lock: true }, { ...IDLE, lock: true }, { ...IDLE, stealth: true, fire: true }, { ...IDLE, super: true, dx: -1 },
+    at(300, 700, { lock: true, stealth: true, super: true }), at(310, 705, { super: true }), at(310, 705), IDLE,
+    ...Array.from({ length: 5 }, () => ({ ...IDLE, lock: true, stealth: true }))];
+  assert.deepEqual(roundTrip(list), list);
+  assert.equal(encodeInputs([{ ...IDLE, lock: true }, { ...IDLE, lock: true }]), `${ESCAPE}${OLD_DIGITS[BIT_LOCK]}Q*2`);
+});
+
+test('the escape is no head, digit or count of the old alphabet, and a bad escape is rejected', () => {
+  assert.ok(!OLD_HEADS.includes(ESCAPE) && !OLD_DIGITS.includes(ESCAPE) && ESCAPE !== '*');
+  const all = BIT_LOCK + BIT_STEALTH + BIT_SUPER;
+  for (const bad of [ESCAPE, `${ESCAPE}A`, `${ESCAPE}${OLD_DIGITS[0]}Q`, `${ESCAPE}${OLD_DIGITS[all + 1]}Q`, `${ESCAPE}${OLD_DIGITS[1]}`, `${ESCAPE}${ESCAPE}${OLD_DIGITS[1]}Q`]) {
+    assert.equal(decodeInputs(bad), null, JSON.stringify(bad));
   }
 });

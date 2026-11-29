@@ -19,6 +19,9 @@ import { clamp } from '../../core/math.js';
 import { WRECK_TIME } from '../../core/twists-2.js';
 import { isSwooping } from '../../core/aliens.js';
 import { art, roleSprites, extraSprites } from './bake.js';
+import { craftRole } from './w22.js';
+import { drawTrainStrings } from '../course-sprites-highlands.js';
+import { drawnAlive, drawCourseCreatures } from '../course-creatures-view.js';
 import { cracked, crackLights } from './cracks.js';
 import { drawShells } from '../shell-view.js';
 import { drawMending } from '../mending-view.js';
@@ -132,16 +135,20 @@ export function drawAliens(ctx, world, look, t) {
   const A = art(look);
   halos(ctx, world.aliens, look, A, t);
   for (const w of world.wrecks) wreck(ctx, w, look, t);
+  if (world.course) drawTrainStrings(ctx, world.aliens); // world 22, Leg 4: under the kites it joins
   for (const a of world.aliens) {
-    const set = roleSprites(look, a.role);
+    if (drawnAlive(a)) continue; // world 22, Legs 5 and 6: drawn alive by course-creatures-view.js
+    const set = roleSprites(look, craftRole(a));
     const f = frameOf(A, a, t);
     const k = crackStage(a);
     const img = flashing(a, t) ? set.flash[f] : k ? cracked(set, f, k) : set.body[f];
     blit(ctx, img, set, a.x, a.y + bobOf(A, a, t), 1, lean(world, a));
   }
+  if (world.course) drawCourseCreatures(ctx, world, t);
   ctx.globalCompositeOperation = 'lighter';
   for (const a of world.aliens) {
-    const set = roleSprites(look, a.role);
+    if (drawnAlive(a)) continue;
+    const set = roleSprites(look, craftRole(a));
     blit(ctx, set.lights[frameOf(A, a, t)], set, a.x, a.y + bobOf(A, a, t), 1, lean(world, a));
   }
   ctx.globalAlpha = 1;
@@ -155,10 +162,11 @@ export function drawAlienLights(ctx, world, look, t, k) {
   const colors = look.palette.alien;
   ctx.globalCompositeOperation = 'lighter';
   for (const a of world.aliens) {
+    if (drawnAlive(a)) continue;
     const y = a.y + bobOf(A, a, t);
     ctx.globalAlpha = 0.45 * k;
     ctx.drawImage(glow(colors[a.role]), a.x - 46, y - 46, 92, 92);
-    const set = roleSprites(look, a.role);
+    const set = roleSprites(look, craftRole(a));
     const f = frameOf(A, a, t);
     const rot = lean(world, a);
     blit(ctx, set.lights[f], set, a.x, y, k, rot);

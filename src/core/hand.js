@@ -1,4 +1,4 @@
-import { stepScale } from './math.js';
+import { stepToward } from './math.js';
 
 // The autopilot plays with a mouse, and a mouse is a hand (R68): the ship now stands wherever the pointer
 // does, so the autopilot must not teleport it. Its pointer target, and every flight dodge.js plans, stay
@@ -8,10 +8,7 @@ export const HAND = 1800; // px/s: a quick human wrist; 2.5 times the keys' top 
 
 // `to`, or the farthest point toward it that a hand reaches from `from` in `dt` seconds.
 export function handToward(from, to, dt) {
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
-  const k = stepScale(dx, dy, HAND * dt);
-  return { x: from.x + dx * k, y: from.y + dy * k };
+  return stepToward(from, to, HAND * dt);
 }
 
 // The same step as a pointer target, which is whole pixels (the input is quantized, input-codec.js). Rounding

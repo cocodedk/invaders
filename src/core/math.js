@@ -3,6 +3,9 @@ export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const TAU = Math.PI * 2;
 
+// The point `p` held inside the box { x0, x1, y0, y1 }.
+export const clampTo = ({ x, y }, box) => ({ x: clamp(x, box.x0, box.x1), y: clamp(y, box.y0, box.y1) });
+
 // Smoothstep (flat at both ends) and a cubic ease-out, both of a 0..1 progress, clamped.
 export const smooth = (x) => {
   const v = clamp(x, 0, 1);
@@ -22,11 +25,34 @@ export const approach = (v, target, step) =>
 // is divided by 1, not 0 (times it, it is still no step).
 export const stepScale = (dx, dy, reach) => Math.min(1, reach / (Math.hypot(dx, dy) || 1));
 
+// `to`, or the farthest point toward it that a move of at most `reach` px gets to from `from`.
+export function stepToward(from, to, reach) {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const k = stepScale(dx, dy, reach);
+  return { x: from.x + dx * k, y: from.y + dy * k };
+}
+
 // Squared distance between two points (compare against r * r, no sqrt).
 export const dist2 = (a, b) => (b.x - a.x) ** 2 + (b.y - a.y) ** 2;
 
+// The first of `list` nearest to `from` among those `ok` takes, or null.
+export function nearestTo(list, from, ok = () => true) {
+  let best = null;
+  let bestD = Infinity;
+  for (const t of list) {
+    if (!ok(t)) continue;
+    const d = dist2(t, from);
+    if (d < bestD) [best, bestD] = [t, d];
+  }
+  return best;
+}
+
 // Angle in radians from `a` to `b`; 0 is +x, and +y points down the screen.
 export const angleTo = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
+
+// The point at angle `a` and distance `r` from the centre `c`.
+export const polar = (c, a, r) => ({ x: c.x + Math.cos(a) * r, y: c.y + Math.sin(a) * r });
 
 // Squared distance from the point (px, py) to the segment (ax, ay)-(bx, by).
 export function segDist2(ax, ay, bx, by, px, py) {
@@ -58,6 +84,9 @@ export function segSegDist2(ax, ay, bx, by, cx, cy, dx, dy) {
   return Math.min(segDist2(ax, ay, bx, by, cx, cy), segDist2(ax, ay, bx, by, dx, dy),
     segDist2(cx, cy, dx, dy, ax, ay), segDist2(cx, cy, dx, dy, bx, by));
 }
+
+// How far the point `t` is from the box of width w and height h centred on `p` (0 inside it).
+export const boxGap = (t, p, w, h) => Math.hypot(Math.max(Math.abs(t.x - p.x) - w / 2, 0), Math.max(Math.abs(t.y - p.y) - h / 2, 0));
 
 // Squared distance from the segment (ax, ay)-(bx, by) to the box of width w and height h centred on
 // (cx, cy): 0 when it touches or crosses it. A segment that starts inside the box is 0. One that starts

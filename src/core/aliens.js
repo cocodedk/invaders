@@ -4,10 +4,12 @@ import { makeSlots, slotPosition, entryPosition, diveCurve, clockRate } from './
 import { emitPattern } from './patterns.js';
 import { rand, randBetween, randPick } from './rng.js';
 import { awardKill } from './scoring.js';
+import { dropTrophy } from './trophy.js';
 import { dropOnKill } from './powerups.js';
 import { markShell, lightFuse } from './fireworks.js';
 import { knockOut } from './tumble.js';
 import { emit } from './util.js';
+import { aimPoint } from './stealth.js';
 
 // A wave of aliens: spawn, fly in, hold the formation, swoop, shoot back.
 //   alien = { id, role, x, y, hp, maxHp, slot, mode, t, dive }  (+ shell: true on a world 14 shell)
@@ -23,7 +25,7 @@ import { emit } from './util.js';
 
 export const ENTER_TIME = 1.5; // formations-2.js: entryPosition's length
 export const DIVE_TIME = 2.2; // formations-2.js: diveCurve's length
-const MAX_BULLETS = 400;
+export const MAX_BULLETS = 400;
 
 // Is the alien swooping (out on a dive, or on its way home)?
 export const isSwooping = (a) => a.mode === 'dive' || a.mode === 'return';
@@ -49,15 +51,18 @@ const place = (a, p) => {
   a.y = p.y;
 };
 
-// Spawn the next wave (world.wave counts the waves spawned so far). R2: armorBonus is extra hp for
-// armored and gunner aliens only.
+// The hp an alien of `role` is made with. R2: armorBonus is extra hp for armored and gunner aliens only. A
+// course's air craft (course-air.js) are made with the same.
+export const roleHp = (world, role) =>
+  ROLES[role].hp + (role === 'armored' || role === 'gunner' ? world.scale.armorBonus : 0);
+
+// Spawn the next wave (world.wave counts the waves spawned so far).
 export function spawnWave(world) {
   const spec = world.level.waves[world.wave];
   world.wave += 1;
   const slots = makeSlots(spec);
   for (const slot of slots) {
-    const bonus = slot.role === 'armored' || slot.role === 'gunner' ? world.scale.armorBonus : 0;
-    const hp = ROLES[slot.role].hp + bonus;
+    const hp = roleHp(world, slot.role);
     const a = {
       id: world.nextId++, role: slot.role, x: 0, y: 0, hp, maxHp: hp,
       slot, mode: 'enter', t: 0, dive: null,
@@ -83,8 +88,9 @@ export function hurtAlien(world, a, dmg) {
     emit(world, 'hit', { id: a.id, role: a.role, x: a.x, y: a.y, hp: a.hp, dmg });
     return;
   }
-  awardKill(world, a);
-  dropOnKill(world, a);
+  awardKill(world, a, a.unscored !== true); // a craft marked unscored scores nothing: a phoenix risen from ash (course-ash.js), no farming the heap
+  if (a.trophy) dropTrophy(world, a.trophy, a.x, a.y); // a craft that carries a trophy always leaves it: the Smudge's curtain (course-air.js)
+  else dropOnKill(world, a);
   knockOut(world, a);
   if (a.shell) lightFuse(world, a);
 }
@@ -124,15 +130,19 @@ function startDives(world, dt) {
   a.dive = { fx: a.x, fy: a.y, ax: world.ship.x, ay: world.ship.y };
 }
 
+// An enemy craft `a` fired `pattern`: the event the sounds and the view read.
+export const emitEnemyFire = (world, a, pattern) => emit(world, 'fire', { side: 'enemy', id: a.id, role: a.role, x: a.x, y: a.y, pattern });
+
 // Each alien (each that `shoots`, for boss minions) fires ROLES[role].fire * fireMult times a
 // second, `pattern` at the ship: the wave's pattern, or a boss level's plain aimed shot.
 export function fire(world, dt, pattern, shoots = null) {
-  const { bullets, ship, scale } = world;
+  const { bullets, scale } = world;
+  const ship = aimPoint(world); // the decoy while the ship is stealthed (stealth.js)
   for (const a of world.aliens) {
     const rate = ROLES[a.role].fire * scale.fireMult;
     if (rate <= 0 || (shoots && !shoots(a)) || bullets.length >= MAX_BULLETS || rand(world.rng) >= rate * dt) continue;
     addBullets(world, emitPattern(pattern, a, ship, { speed: scale.bulletSpeed }, world.rng));
-    emit(world, 'fire', { side: 'enemy', id: a.id, role: a.role, x: a.x, y: a.y, pattern });
+    emitEnemyFire(world, a, pattern);
   }
 }
 

@@ -12,8 +12,8 @@ import { levelById } from '../../src/core/levels.js';
 import { TICK, react } from './fx-kit.js';
 import { sampleEvent } from '../event-sample.js';
 
-// Events the core emits that fx deliberately leaves to the screens.
-const SILENT = ['failed'];
+// Events the core emits that fx deliberately leaves to the screens (the sounds and the screens tell the rest).
+const SILENT = ['failed', 'shardBounce', 'flockScatter', 'gustIn', 'coilLock', 'dragonBreath', 'craneClang', 'phoenixLock', 'ashStir', 'phoenixRise', 'singe', 'emberPen', 'stackPuff', 'stealthOn', 'stealthOff', 'lockOn', 'missileLaunch', 'superReady', 'superOn']; // the shard's return is a bullet, the view and the sounds tell it; Leg 5's dragonBreath and craneClang are the sounds' (Task 12)
 
 test('every event type the core emits has a reaction, or is listed as silent here', () => {
   const dir = fileURLToPath(new URL('../../src/core/', import.meta.url));
@@ -65,6 +65,8 @@ test('a storm of events cannot pass 600 particles', () => {
   for (let i = 0; i < 200; i++) {
     applyEvent(fx, { type: 'explode', x: 100 + i * 5, y: 300, size: 3 }, rng);
     applyEvent(fx, { type: 'kill', role: 'carrier', x: 300, y: 200, score: 250, mult: 1, scored: true }, rng);
+    applyEvent(fx, { type: 'groundKill', kind: i % 2 ? 'gate' : 'stone', x: 500, y: 300 }, rng);
+    applyEvent(fx, { type: 'groundHit', kind: 'turret', x: 700, y: 300 }, rng);
   }
   assert.equal(fx.particles.length, MAX_PARTICLES);
 });

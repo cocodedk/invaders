@@ -2,18 +2,19 @@ import { carveRect } from './bunkers.js';
 import { MUZZLE } from './ship.js';
 import { targets, inColumn, bombAll, drip } from './damage.js';
 import { emit } from './util.js';
+import { beamOn } from './super-meter.js';
 
 // The two weapons that are not shots: the laser power's beam and the smart bomb.
 
-const BEAM_W = 26; // px wide
-const BEAM_DPS = 8; // damage a second to every target in the column
+export const BEAM_W = 26; // px wide
+export const BEAM_DPS = 8; // damage a second to every target in the column (a ground object in a course too, course-shots.js)
 
 // The beam runs from the muzzle to the top of the screen while the laser power is active and fire
 // is held. It pierces: every target in the column burns, and the bunkers in the column lose a
 // 26 px slot. ship.beam says whether it is on this tick (the drawing reads it).
 export function stepBeam(world, dt, input) {
   const s = world.ship;
-  const on = s.alive && s.power?.kind === 'laser' && Boolean(input.fire);
+  const on = beamOn(s, 'laser', input);
   if (on && !s.beam) emit(world, 'fire', { side: 'ship', x: s.x, y: s.y - MUZZLE, power: 'laser' });
   s.beam = on;
   if (!on) return;

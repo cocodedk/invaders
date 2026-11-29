@@ -3,15 +3,17 @@
 // Full-frame flashes, glitch slices and tints are screen-view.js.
 import { INK, rgba, glow, soft } from './sprites.js';
 import { pageSprite } from './ambient-4.js';
-import { drawBloom } from './burst-view.js';
-import { drawBubble } from './bubble-view.js';
-import { drawMend, drawScatter } from './mending-fx-view.js';
 import { drawLeaf, drawTwinkle } from './breath-fx-view.js';
-import { drawArc } from './arc-fx-view.js';
 import { drawSuds } from './bath-fx-view.js';
+import { drawLoopFlash } from './loop-flash-view.js';
+import { drawKindRing } from './ring-kinds-view.js';
+import { drawKite } from './kite-fx-view.js';
 import { HUD_BOTTOM } from '../core/kinds.js';
 import { flashK } from '../fx/fx.js';
 import { TAU } from '../core/math.js';
+
+// The kinds with a drawing of their own: Leg 4's kite, world 19's opaque inked puff of foam or little star (bath-fx-view.js), world 17's leaf riding the breath's air (breath-fx-view.js).
+const OWN = { kite: drawKite, suds: drawSuds, leaf: drawLeaf };
 
 function plain(ctx, p) {
   const f = p.life / p.max;
@@ -39,22 +41,15 @@ function plain(ctx, p) {
   }
   if (p.kind === 'page') { // a loose sheet turning over as it flies (Starlit Archive's blink)
     const a = (p.max - p.life) * 9 + p.vx * 0.01;
-    ctx.save();
-    ctx.translate(p.x, p.y);
+    ctx.save(); ctx.translate(p.x, p.y);
     ctx.rotate(a * 0.7);
     ctx.scale((s / 20) * Math.cos(a * 1.3), s / 20);
     ctx.drawImage(pageSprite(p.color), -16, -20);
     ctx.restore();
     return;
   }
-  if (p.kind === 'suds') { // an opaque inked puff of foam or a little star (world 19): bath-fx-view.js
-    drawSuds(ctx, p);
-    return;
-  }
-  if (p.kind === 'leaf') { // a leaf riding the breath's air (world 17): breath-fx-view.js
-    drawLeaf(ctx, p);
-    return;
-  }
+  const own = OWN[p.kind];
+  if (own) { own(ctx, p); return; }
   if (p.kind === 'debris') { // tumbling chips: the box turns with the particle's age
     const a = (p.max - p.life) * 9 + p.vx * 0.01;
     const w = s * (0.6 + 0.4 * Math.abs(Math.cos(a)));
@@ -86,22 +81,7 @@ function hot(ctx, p) {
 
 function rings(ctx, fx) {
   for (const r of fx.rings) {
-    if (r.kind === 'bloom') { // a firework burst (world 14): its own baked flower, burst-view.js
-      drawBloom(ctx, r);
-      continue;
-    }
-    if (r.kind === 'mend' || r.kind === 'scatter') { // glass flying together or apart (world 16): the mending's rings, mending-fx-view.js
-      (r.kind === 'mend' ? drawMend : drawScatter)(ctx, r);
-      continue;
-    }
-    if (r.kind === 'arc') { // electric arcs (world 18): jagged bolts that crackle out of a point, arc-fx-view.js
-      drawArc(ctx, r);
-      continue;
-    }
-    if (r.kind === 'bubble') { // a bullet the maelstrom swallowed (world 15): a bubble spiralling down and popping, bubble-view.js
-      drawBubble(ctx, r);
-      continue;
-    }
+    if (drawKindRing(ctx, r)) continue; // the kinds with a drawing of their own: ring-kinds-view.js
     const f = r.life / r.max;
     const inward = r.kind === 'lens' || r.kind === 'charge';
     const a = inward ? 1 - f * 0.5 : f;
@@ -193,4 +173,5 @@ export function drawFx(ctx, fx) {
   ctx.globalCompositeOperation = 'source-over';
   flashes(ctx, fx);
   rings(ctx, fx);
+  drawLoopFlash(ctx, fx);
 }

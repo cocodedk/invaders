@@ -1,4 +1,4 @@
-// The alien sprite cache. Each world's painters (w1.js .. w21.js) are run once per role and frame into
+// The alien sprite cache. Each world's painters (w1.js .. w22.js) are run once per role and frame into
 // offscreen canvases: a body, its lights (drawn additively), a white hit-flash silhouette and the
 // body's damage (cracks.js). Per frame the game only blits these.
 //   art(look)                         the world's module with defaults filled in: rate (frames/s),
@@ -35,10 +35,11 @@ import w18 from './w18.js';
 import w19 from './w19.js';
 import w20 from './w20.js';
 import w21 from './w21.js';
+import w22 from './w22.js';
 
 export const SIZE = 96; // px, a sprite canvas's edge at scale 1; the alien's centre is its centre
 export const ROLE_LIST = ['grunt', 'diver', 'gunner', 'armored', 'carrier'];
-const ART = [w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, w13, w14, w15, w16, w17, w18, w19, w20, w21];
+const ART = [w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, w13, w14, w15, w16, w17, w18, w19, w20, w21, w22];
 const DEFAULTS = { rate: 2, sync: false, bob: 0, halo: 0.25, crack: null };
 
 const sets = new Map(); // world -> scale -> { [role or extra name]: set } (shelf, below)
@@ -89,7 +90,7 @@ function shelf(look, scale) {
 
 export function roleSprites(look, role, scale = 1) {
   const s = shelf(look, scale);
-  return (s[role] ??= bakeSet(art(look)[role], look.palette.alien[role], scale, ROLE_LIST.indexOf(role) + 1, art(look).crack, true));
+  return (s[role] ??= bakeSet(art(look)[role], look.palette.alien[role] ?? look.palette.alien.gunner, scale, ROLE_LIST.indexOf(role) + 1, art(look).crack, true));
 }
 
 export function extraSprites(look, name, scale = 1) {
@@ -98,10 +99,10 @@ export function extraSprites(look, name, scale = 1) {
 }
 
 export function warmAliens(look) {
-  for (const role of ROLE_LIST) roleSprites(look, role);
+  for (const role of [...ROLE_LIST, ...(art(look).roles ?? [])]) roleSprites(look, role);
   extraSprites(look, 'saucer');
   extraSprites(look, 'wreck');
-  for (const role of CRACKABLE) {
+  for (const role of [...CRACKABLE, ...(art(look).roles ?? [])]) { // a world's own extra roles (w22's Smudge) too
     const set = roleSprites(look, role);
     for (const f of [0, 1]) {
       for (const stage of [1, 2]) {

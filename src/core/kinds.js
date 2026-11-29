@@ -28,7 +28,24 @@ export const POWERS_13 = [...POWERS, WINGMEN];
 export const POWERS_15 = [...POWERS, PEARLS, TRIDENT];
 export const POWERS_16 = [...POWERS, MIRROR];
 export const POWERS_18 = [...POWERS, SIDE_GUNS];
-const DROPS = { 13: POWERS_13, 15: POWERS_15, 16: POWERS_16, 18: POWERS_18 };
+// World 22's arsenal: three timed powers and the stealth charge (a held charge, not a slot: powerups.js).
+export const SONIC = 'sonic';
+export const FLAME = 'flame';
+export const MISSILES = 'missiles';
+export const isArc = (s) => s.pattern === SONIC; // the sound wave's arc among world.shots (sonic.js): the shared shot rules skip it
+export const OWN_SHOTS = [SONIC, 'missile', 'mote']; // the patterns of the arsenal's own world.shots entries: the sound wave's arc, a missile, a mote. They hurt by their own rules (sonic-hit.js, missiles.js, trophy-motes.js) and fly on past bullets, so the shared bullet-cut and drawing loops skip them
+export const CURTAIN_T = 'curtain'; // the Smudge (Leg 2): an ink curtain above the glider
+export const THORNS_T = 'thorns'; // a thorn hedge (Leg 2): a ring of brambles round the glider
+export const MOTES_T = 'motes'; // the Flock (Leg 3): colour motes that dart at enemies
+export const KITES_T = 'kites'; // the Kite Train (Leg 4): kites that fire with the glider
+export const COIL_T = 'coil'; // the Margin Dragon (Leg 5): a paper dragon coiled round the glider
+export const REBIRTH_T = 'rebirth'; // the Cinder Phoenix (Leg 6): the next hit that would cost a life does not
+export const TROPHIES = [CURTAIN_T, THORNS_T, MOTES_T, KITES_T, COIL_T, REBIRTH_T];
+export const trophyInit = () => ({ motes: [], moteCool: 0, kitePath: [], coilA: 0, biteCool: 0, reborn: false }); // what a ship carries for the trophies' sake (trophy-motes.js, trophy-kites.js, trophy-coil.js, ship.js hitShip)
+export const STEALTH = 'stealth';
+export const STEALTH_MAX = 3; // charges the ship holds at most
+export const POWERS_22 = [...POWERS, SONIC, FLAME, MISSILES, STEALTH];
+const DROPS = { 13: POWERS_13, 15: POWERS_15, 16: POWERS_16, 18: POWERS_18, 22: POWERS_22 };
 export const powersFor = (level) => DROPS[level.world] ?? POWERS;
 
 // World order: WORLDS[i].twist is TWISTS[i] and WORLDS[i].boss is BOSSES[i].
@@ -48,7 +65,9 @@ export const powersFor = (level) => DROPS[level.world] ?? POWERS;
 // World 20's echo is a twist of its own (R72): a carbon copy flies the ship's path late and fires when the ship
 // fired (echo.js). Its boss is the editor. World 21's quiver is a twist of its own (R73): a ship shot that reaches the top
 // of the field turns once and flies back to where the ship stood on that tick (quiver.js). Its boss is crowns, the Ten-Crowned King.
-export const TWISTS = ['bunkers', 'darkness', 'gusts', 'shuriken', 'acid', 'glitch', 'reassemble', 'gravity', 'gusts', 'darkness', 'shuriken', 'glitch', 'broadside', 'fireworks', 'gravity', 'reassemble', 'breath', 'free', 'bonk', 'echo', 'quiver'];
+// World 22's journey is a twist of its own: its one level is a course that scrolls past the ship (course.js), which has no wave, no boss
+// and no entry in BOSSES (so WORLDS[21].boss is undefined).
+export const TWISTS = ['bunkers', 'darkness', 'gusts', 'shuriken', 'acid', 'glitch', 'reassemble', 'gravity', 'gusts', 'darkness', 'shuriken', 'glitch', 'broadside', 'fireworks', 'gravity', 'reassemble', 'breath', 'free', 'bonk', 'echo', 'quiver', 'journey'];
 export const BOSSES = ['mothership', 'pyramid', 'fortress', 'shogun', 'queen', 'agent', 'titan', 'singularity', 'behemoth', 'count', 'wyrm', 'grimoire', 'galleon', 'carousel', 'angler', 'moth', 'craving', 'ray', 'duck', 'editor', 'crowns'];
 
 // The playfield: a fixed 1920x1080 frame, y down. Its top is the HUD band, whose panels end at

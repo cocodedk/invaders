@@ -49,6 +49,46 @@ const quiverParts = ({ shots }) => {
   return turned.length ? ['q', ...turned] : [];
 };
 
+// A course (world 22), when it is that world: how far it has scrolled and how many entries have come up, the hold's clock and the
+// death's beat (or '-'), how many abilities and burst marks there are, then each ground object's kind, place and hp, and each
+// seed's place and time, then the line (world 22 from Leg 2, once the ship has drawn any, else nothing is added). Air craft are in
+// world.aliens, so they are hashed already.
+const lineParts = ({ line, pen }) => (line.length > 0
+  ? ['line', line.length, ...line.map((s) => `${round(s.x1)},${round(s.y1)},${round(s.x2)},${round(s.y2)},${round(s.t)}${s.w === undefined ? '' : `,${round(s.w)},${s.n}`}${s.c === undefined ? '' : `,c${round(s.c)}`}`), pen ? `${round(pen.x)},${round(pen.y)}` : '-']
+  : []);
+// Leg 5's called dragon, while it flies, and how many have been called, once any has (Legs 1-4 add nothing).
+const allyParts = ({ ally, called }) => [
+  ...(called > 0 ? ['called', called] : []),
+  ...(ally ? ['ally', round(ally.t), ally.path.length, ...points(ally.path), ally.wake.length, ...points(ally.wake)] : []),
+];
+// The thorn hedges that have paid their trophy (world 22), by row, once any has; else nothing is added.
+const hedgeParts = ({ hedgesPaid }) => (hedgesPaid?.length ? ['hedges', ...hedgesPaid.map(round)] : []);
+const courseParts = ({ course }) => {
+  if (!course) return [];
+  const { held, respawn, ground, seeds } = course;
+  return ['course', round(course.dist), course.next, held ? round(held.t) : '-', respawn === null ? '-' : round(respawn),
+    course.abilities.length, course.marks.length,
+    ground.length, ...ground.map((g) => `${g.kind},${round(g.x)},${round(g.y)},${g.hp}${g.washed === undefined ? '' : `,${round(g.washed)}`}${g.rise === undefined ? '' : `,r${round(g.rise)}`}`),
+    seeds.length, ...seeds.map((s) => `${round(s.x)},${round(s.at)},${round(s.t)}`), ...lineParts(course), ...allyParts(course),
+    ...(course.abilities.includes('lasso') ? ['lasso', round(course.lassoCool)] : []), // Leg 3's lasso rest, once held, else nothing is added
+    ...(course.fire ? ['fire', round(course.fire.t), round(course.fire.x), round(course.fire.y), round(course.fire.a), course.fire.trail.length] : []),
+    ...(course.kindled > 0 ? ['kindled', course.kindled] : []), // Leg 6's kindles, once any
+    ...hedgeParts(course)];
+};
+
+// World 22's arsenal, on the ship, when any of it is in play (a world without it adds nothing): the stealth charges and clock and where the decoy
+// stands, the lock sweep (its time, cooldown and the ids marked), the super's meter and clock and the sound wave's rest, and the slot the super paused.
+const slotParts = (p) => (p ? [p.power?.kind, round(p.power?.left ?? 0), p.reserve?.kind, round(p.reserve?.left ?? 0)] : ['-']);
+const arsenalParts = ({ ship: s }) => {
+  const { lock, decoy, paused } = s;
+  if (!(s.stealthCharges || s.stealth || decoy || lock || s.meter || s.super || paused)) return [];
+  return ['arsenal', s.stealthCharges, round(s.stealth), decoy ? points([decoy])[0] : '-',
+    lock ? [round(lock.t), round(lock.cd), ...lock.ids].join(',') : '-', s.meter, round(s.super), round(s.arc), ...slotParts(paused)];
+};
+
+// The Flock's motes (their angles and the wait), the Kite Train's path and the dragon's coil (angle and bite wait), on the ship while the power runs; else nothing is added.
+const trophyParts = ({ ship: s }) => (s.motes.length || s.kitePath.length || s.coilA ? ['trophy', ...s.motes.map(round), round(s.moteCool), ...points(s.kitePath), ...(s.coilA ? ['coil', round(s.coilA), round(s.biteCool)] : [])] : []);
+
 export function stateHash(world) {
   const { ship, boss } = world;
   const parts = [
@@ -61,6 +101,9 @@ export function stateHash(world) {
     ...bodyParts(world), // world 19's bodies; none elsewhere, so nothing is added
     ...echoParts(world), // world 20's copy; no path elsewhere, so nothing is added
     ...quiverParts(world), // world 21's turned shots; none elsewhere, so nothing is added
+    ...courseParts(world), // world 22's course; none elsewhere, so nothing is added
+    ...arsenalParts(world), // world 22's arsenal; none elsewhere, so nothing is added
+    ...trophyParts(world), // world 22's trophies; none elsewhere, so nothing is added
     world.aliens.length, ...world.aliens.map((a) => `${a.id},${round(a.x)},${round(a.y)},${a.hp},${a.mode}`),
     world.shots.length, ...points(world.shots),
     world.bullets.length, ...points(world.bullets),

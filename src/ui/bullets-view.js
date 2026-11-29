@@ -5,6 +5,9 @@
 import { glow } from './sprites.js';
 import { bulletKit } from './bullet-sprites.js';
 import { drawDragged } from './bullets-dragged.js';
+import { drawCurtain } from './bullets-curtain.js';
+
+const OWN = { curtain: drawCurtain }; // the patterns drawn opaque by their own painter, with no glow under them (laser has its own view)
 
 // A bullet's own animation offset: its heading and speed, which belong to the bullet (an index into
 // the list does not: it shifts whenever an earlier bullet is removed, and every star after it would
@@ -31,7 +34,7 @@ export function drawBullets(ctx, world, look, t, quality = 1) {
     const g = glow(enemy);
     const mine = glow(look.palette.accent); // a dragged bullet (world 18) glows in the ship's colour
     for (const b of list) {
-      if (b.pattern === 'laser') continue;
+      if (b.pattern === 'laser' || OWN[b.pattern]) continue; // a curtain bulb is opaque, no glow
       const r = b.r * (b.pattern === 'shuriken' ? 2.2 : b.dragged ? 3.4 : 2.8);
       ctx.drawImage(b.pattern === 'acid' ? glow('#b8ff3a') : b.dragged ? mine : g, b.x - r, b.y - r, r * 2, r * 2);
     }
@@ -44,7 +47,8 @@ export function drawBullets(ctx, world, look, t, quality = 1) {
   for (const b of list) {
     const p = b.pattern;
     if (p === 'laser') continue;
-    if (p === 'shuriken') rotated(ctx, m, b.x, b.y, t * 9 + phaseOf(b), K.star, 48 * (b.r / 18));
+    if (OWN[p]) OWN[p](ctx, b, t); // the Smudge's LED bulbs (bullets-curtain.js)
+    else if (p === 'shuriken') rotated(ctx, m, b.x, b.y, t * 9 + phaseOf(b), K.star, 48 * (b.r / 18));
     else if (p === 'rain') rotated(ctx, m, b.x, b.y, heading(b.vx, b.vy), K.drop);
     else if (p === 'acid') rotated(ctx, m, b.x, b.y, heading(b.vx, b.vy || 1), K.acid);
     else if (b.dragged) drawDragged(ctx, m, b, look, t, phaseOf(b), quality); // the ship's now (world 18, bullets-dragged.js)

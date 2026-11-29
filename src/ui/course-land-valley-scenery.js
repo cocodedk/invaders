@@ -1,0 +1,109 @@
+// The scenery of Leg 1's land (world 22, Dawn Valley): farm houses with roofs, hedgerows, a lane and haystacks beside the valley's fields, river and trees, drawn
+// into a strip as pencil or as colour (course-land-valley.js calls it). As the rest of the valley, a function of `at` and of the seed, never of a clock or dice: each
+// piece lies whole inside its strip, rolled from the strip's own dice, in the band, off the river and before the land's end.
+// Scenery is quieter than any target: on the sketch open pencil lines only (no fill, no closed ring, ink no darker than the valley's scatter) and every piece is
+// smaller than a ground target (GROUND_R); the colour lives on the painted twin, which a seed's burst lets through.
+//   scatterValleyScenery(seed, k, course) -> { pieces }   the strip's pieces, { x, y, kind, turn } with kind 'house', 'hedge', 'lane' or 'stack' (y down from the strip's top)
+//   paintValleyScenery(g, painted, k, seed, course, end)  draws them
+import { PAL } from './wander-kit.js';
+import { landEnd } from './course-land-end.js';
+import { riverAt } from './course-land-valley.js';
+import { SKETCH_INK, ink, scatterPieces, pieceOf, sceneryPainter } from './course-land-kit.js';
+
+const VALLEY_TRIES = 60; // pieces tried on a strip: the ones in the band, off the river and before the end stay
+const VALLEY_MARGIN = 40; // px one keeps from its strip's edges
+const HOUSE_SHARE = 0.15; // shares of the tries: a house, a hedge, a lane; the rest are haystacks
+const HEDGE_SHARE = 0.3;
+const LANE_SHARE = 0.2;
+export const HOUSE = { w: 11, h: 8, roof: 9 }; // px: a house's half width, its wall's height, and how high its roof peaks
+export const HEDGE_LEN = 60; // px: a hedgerow's length, made of bumps of HEDGE_BUMP px radius
+const HEDGE_BUMP = 5;
+export const LANE_LEN = 70; // px: a lane's length along the course; its edge wanders LANE_SWAY px
+const LANE_SWAY = 6;
+const LANE_STEP = 7;
+export const STACK_R = 9; // px: a haystack's radius
+const VALLEY_GAP = 12; // px a piece keeps from the band's edge and the river
+const REACH = Math.max(HOUSE.w + 2, HEDGE_LEN / 2, LANE_LEN / 2, STACK_R);
+
+const SHARES = [['house', HOUSE_SHARE], ['hedge', HOUSE_SHARE + HEDGE_SHARE], ['lane', HOUSE_SHARE + HEDGE_SHARE + LANE_SHARE]];
+
+export function scatterValleyScenery(seed, k, course) {
+  const end = landEnd(course);
+  return { pieces: scatterPieces({ seed: seed + 11, k, course, end, tries: VALLEY_TRIES, make: pieceOf(VALLEY_MARGIN, SHARES, 'stack'), fit: () => [REACH, REACH, VALLEY_GAP], centre: riverAt }) };
+}
+
+// Houses: on the sketch the walls as an open U and a roof as a chevron; in colour a pale wall under a brick roof.
+function houses(g, list, painted) {
+  const { w, h, roof } = HOUSE;
+  if (painted) {
+    for (const p of list) {
+      g.fillStyle = PAL.paper;
+      g.fillRect(p.x - w, p.y, 2 * w, h);
+      g.fillStyle = PAL.brick;
+      g.beginPath();
+      g.moveTo(p.x - w - 2, p.y);
+      g.lineTo(p.x, p.y - roof);
+      g.lineTo(p.x + w + 2, p.y);
+      g.fill();
+    }
+  }
+  ink(g, painted, PAL.brickDark, SKETCH_INK.width);
+  g.beginPath();
+  for (const p of list) {
+    g.moveTo(p.x - w, p.y);
+    g.lineTo(p.x - w, p.y + h);
+    g.lineTo(p.x + w, p.y + h);
+    g.lineTo(p.x + w, p.y);
+    g.moveTo(p.x - w - 2, p.y);
+    g.lineTo(p.x, p.y - roof);
+    g.lineTo(p.x + w + 2, p.y);
+  }
+  g.stroke();
+}
+
+// Hedgerows: a row of round bumps, open arcs.
+function hedges(g, list, painted) {
+  ink(g, painted, PAL.canopy, 3);
+  g.beginPath();
+  for (const p of list) {
+    for (let x = p.x - HEDGE_LEN / 2 + HEDGE_BUMP; x < p.x + HEDGE_LEN / 2; x += 2 * HEDGE_BUMP) {
+      g.moveTo(x + HEDGE_BUMP, p.y);
+      g.arc(x, p.y, HEDGE_BUMP, 0, Math.PI, true);
+    }
+  }
+  g.stroke();
+}
+
+// Lanes: one wandering line along the course, wider and sandy in colour.
+function lanes(g, list, painted) {
+  ink(g, painted, PAL.sand, 6);
+  g.beginPath();
+  for (const p of list) {
+    for (let s = -LANE_LEN / 2; s <= LANE_LEN / 2; s += LANE_STEP) {
+      const x = p.x + Math.sin(s / 12 + p.turn * 6) * LANE_SWAY;
+      if (s === -LANE_LEN / 2) g.moveTo(x, p.y + s); else g.lineTo(x, p.y + s);
+    }
+  }
+  g.stroke();
+}
+
+// Haystacks: a dome on a base line.
+function stacks(g, list, painted) {
+  if (painted) {
+    g.fillStyle = PAL.brass;
+    g.beginPath();
+    for (const p of list) { g.moveTo(p.x + STACK_R, p.y); g.arc(p.x, p.y, STACK_R, 0, Math.PI, true); }
+    g.fill();
+  }
+  ink(g, painted, PAL.goldDeep, SKETCH_INK.width);
+  g.beginPath();
+  for (const p of list) {
+    g.moveTo(p.x + STACK_R, p.y);
+    g.arc(p.x, p.y, STACK_R, 0, Math.PI, true);
+    g.moveTo(p.x - STACK_R - 2, p.y);
+    g.lineTo(p.x + STACK_R + 2, p.y);
+  }
+  g.stroke();
+}
+
+export const paintValleyScenery = sceneryPainter(scatterValleyScenery, [['lane', lanes], ['hedge', hedges], ['stack', stacks], ['house', houses]]);

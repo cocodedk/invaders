@@ -1,0 +1,36 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { fingerprint } from './fingerprint-kit.js';
+import { flyCourse } from './course-clear-kit.js';
+import { levelById } from '../../src/core/levels.js';
+import { stateHash } from '../../src/core/state-hash.js';
+
+// World 22's Leg 4 (the Kite Highlands: your brush, the Kite Train, gust lanes) adds to the course core behind its own level's data,
+// the 'brush' ability, the 'train' path and a course's gusts: none of it may touch Leg 3 (`w22-3`). These are Leg 3 as it played on commit bae9a47, the last before
+// any of that core changed, pinned two ways, as in leg-1-unchanged.test.js:
+//   - the autopilot's fingerprint for up to 60 s (its pilot is mortal), and
+//   - the clear kit's flight: when it clears, its tick, its score and the state hash.
+// They are data measured from play and have no script: to re-take them, import fingerprint (fingerprint-kit.js) and flyCourse
+// (course-clear-kit.js), run fingerprint('w22-3') and flyCourse(levelById('w22-3')), and write down what comes out (the state, the
+// tick, the score and stateHash(world)). Re-take them only on purpose: if a change to the course core moves them, it leaked into Leg 3.
+// Re-taken on purpose for the pacing design (2026-11-29): Leg 3's data gained stones at its start and lanterns and between its first Flocks (harmless,
+// shootable ground objects that fill the quiet and bare stretches), so the fold, the end state, the pickups, the kills, the shots, the score, the clear tick and the
+// hash moved (before: kill 66, shipHit 1; after: kill 55, shipHit 1).
+// Re-taken again on purpose (2026-11-29, task 0b): the ground wakes green wherever an enemy dies, one more mark in course.marks per kill, and the marks count is in the state hash (only the fold, the end state and the hash moved; the tick, score and every count did not).
+// Re-taken again on purpose (2026-11-29, arsenal task 1): world 22 gained four drops (sound wave, flame, missiles, stealth), so the drop list changed length and every rng pick moved; the flights differ in what they catch (kill 18, shipHit 6; the clear tick is 7839).
+// Re-taken again on purpose (2026-11-29, the arsenal's final review): the state hash now covers the arsenal on the ship (lock, meter, stealth, super, decoy), so every hash moved, and the pacing gate now counts the calm through each lantern's window, so Leg 3's data did not change.
+// Re-taken again on purpose (2026-11-29, trophies task 1): a defeated Smudge, Flock, Kite Train, dragon, phoenix and the first piece of a hedge now drop a trophy instead of a random pickup (no rng draw), so the drops, and with them every flight, moved.
+// Re-taken again on purpose (2026-11-29, trophies task 2): the curtain and the thorns now act when the flight catches them (bullets they break pay the cut score, thorns hurt what they touch), so the values they changed moved (the counts of kills, hits and fire hardly did).
+// Re-taken again on purpose (2026-11-29, trophies task 3): the Flock's motes and the Kite Train's kites now act when the flight catches them (motes dart and kill, kites fire a bolt each), so the fold, the end state, the kills, the shots and the hash moved.
+// Re-taken again on purpose (2026-11-29, trophies task 10): flights moved to half a screen after each new creature, the owner's halved alone time (Leg 3's data).
+const LEG_3_FINGERPRINT = {fold: 2001287628, end: '3600:33840:51a0b8571279d237', pickup: 12, power: 11, kill: 46, shipHit: 0, fire: 441};
+const LEG_3_CLEAR = {state: 'cleared', tick: 7695, score: 176140, hash: '7695:176140:5185d05ef8e91998'};
+
+test('w22-3 plays out exactly as it did before Leg 4, flown by the autopilot', () => {
+  assert.deepEqual(fingerprint('w22-3'), LEG_3_FINGERPRINT);
+});
+
+test('w22-3 clears exactly as it did before Leg 4, flown by the clear kit: the same tick, score and state', () => {
+  const { world } = flyCourse(levelById('w22-3'));
+  assert.deepEqual({ state: world.state, tick: world.tick, score: world.score, hash: stateHash(world) }, LEG_3_CLEAR);
+});

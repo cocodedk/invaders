@@ -4,6 +4,7 @@
 // swell) and winds down when it ends, the laser hums while it burns, and the bomb inhales before it lands.
 // A patch is (a, o) -> seconds (audio-kit.js).
 import { tone, hiss, fm, wobble, noteHz, panOf } from './audio-kit.js';
+import { TROPHY_ON } from './sfx-trophy.js';
 
 export const ON = {
   spread(a) { // a fan opening
@@ -69,7 +70,7 @@ export const POWER = {
     return 0.4;
   },
   powerOn(a, o) {
-    (ON[o.kind] ?? ON.spread)(a);
+    (ON[o.kind] ?? TROPHY_ON[o.kind] ?? ON.spread)(a);
     return 0.6;
   },
   powerOff(a) {

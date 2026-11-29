@@ -41,7 +41,7 @@ test('it is a pure function of the world: no mutation, no draw from the world rn
 test('a finished world gets an idle input, and the intro already gets a flight plan', () => {
   const world = oneAlien();
   world.state = 'cleared';
-  assert.deepEqual(autopilot(world), { dx: 0, dy: 0, fire: false, bomb: false, target: null });
+  assert.deepEqual(autopilot(world), { ...IDLE });
   world.state = 'failed';
   assert.equal(autopilot(world).target, null);
   const fresh = createWorld(level([wave({ rows: 1, cols: 1 })]));

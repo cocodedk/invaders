@@ -1,5 +1,5 @@
 import { segDist2, sweepRel2 } from './math.js';
-import { ALIEN_R, NEAR_MISS } from './kinds.js';
+import { ALIEN_R, NEAR_MISS, isArc } from './kinds.js';
 import { laserHits } from './patterns.js';
 import { SHIP_R, hitShip, fromOf, pathDist2 } from './ship.js';
 import { hurtAlien, isSwooping, firstAlien } from './aliens.js';
@@ -33,7 +33,7 @@ function pierceAliens(world, s, dt) {
 // Each shot is spent on the alien it meets first.
 function shotsVsAliens(world, dt) {
   for (const s of world.shots) {
-    if (s.life <= 0) continue;
+    if (s.life <= 0 || isArc(s)) continue; // the sound wave pierces by itself (sonic.js)
     if (s.trident) {
       pierceAliens(world, s, dt);
       continue;
@@ -69,6 +69,7 @@ function rams(world) {
     if (a.hp <= 0 || !(free || isSwooping(a))) continue;
     if (pathDist2(world.ship, a) <= reach && hitShip(world, 'ram')) {
       a.hp = 0;
+      a.rammed = true; // not downed: a creature it kills drops no trophy (trophy.js dropFor)
       awardKill(world, a, false);
       if (a.shell) lightFuse(world, a);
     }
