@@ -13,6 +13,8 @@ import { collide } from './collide.js';
 import { sonicHits } from './sonic-hit.js';
 import { stepCourse } from './course.js';
 import { cutBullets } from './course-cut.js';
+import { stepCurtain } from './trophy-curtain.js';
+import { stepThorns } from './trophy-thorns.js';
 import { drawLine, lineStops } from './course-line.js';
 import { stepRun } from './course-run.js';
 import { stepEmber } from './course-ember.js';
@@ -114,6 +116,8 @@ export function stepPlay(world, dt, input) {
     stepEmber(world, dt); // after the run, so a segment it has just wetted is wet to the coal (Leg 6)
     stepFire(world, dt); // Leg 6's firebird beside it (course-firebird.js)
     stepAlly(world, dt); // after the ship has moved and the loop has called it, before collide (course-voice.js)
+    stepCurtain(world); // the Smudge's trophy breaks what touches it before the gun's shots and the collisions weigh it (trophy-curtain.js)
+    stepThorns(world, dt); // a hedge's trophy (trophy-thorns.js)
     cutBullets(world, dt, slow);
   }
   collide(world, dt, slow);

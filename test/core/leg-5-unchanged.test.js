@@ -23,7 +23,8 @@ import { stateHash } from '../../src/core/state-hash.js';
 // Re-taken again on purpose (2026-11-29, the arsenal's final review): the state hash now covers the arsenal on the ship (lock, meter, stealth, super, decoy), so every hash moved, and the pacing gate now counts the calm through each lantern's window, so Leg 5's first dragon came up 80 rows sooner.
 // Re-taken again on purpose (2026-11-29, trophies task 1): a defeated Smudge, Flock, Kite Train, dragon, phoenix and the first piece of a hedge now drop a trophy instead of a random pickup (no rng draw), so the drops, and with them every flight, moved.
 const LEG_5_FINGERPRINT = {fold: -1619266283, end: '3600:16360:76747cdc1a562258', pickup: 5, power: 9, kill: 31, shipHit: 3, fire: 408};
-const LEG_5_CLEAR = {state: 'cleared', tick: 7616, score: 65580, hash: '7616:65580:af9355a311d3d403'};
+// Re-taken again on purpose (2026-11-29, trophies task 2): the curtain and the thorns now act when the flight catches them (bullets they break pay the cut score, thorns hurt what they touch), so the values they changed moved (the counts of kills, hits and fire hardly did).
+const LEG_5_CLEAR = {state: 'cleared', tick: 7616, score: 65590, hash: '7616:65590:a2408bb7fd199335'};
 
 test('w22-5 plays out exactly as it did before Leg 6, flown by the autopilot', () => {
   assert.deepEqual(fingerprint('w22-5'), LEG_5_FINGERPRINT);
