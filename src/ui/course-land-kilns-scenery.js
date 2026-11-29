@@ -7,8 +7,7 @@
 //   paintKilnsScenery(g, painted, k, seed, course, end)  draws them
 import { PAL } from './wander-kit.js';
 import { landEnd } from './course-land-end.js';
-import { STRIP_SPAN } from './course-land-valley.js';
-import { ink, scatterPieces, pieceOf, paintPieces, keepOff } from './course-land-kit.js';
+import { ink, scatterPieces, pieceOf, keepOff, sceneryPainter, along } from './course-land-kit.js';
 import { scatterDowns, HEAP_R } from './course-land-kilns.js';
 
 const KILNS_TRIES = 90; // pieces tried on a strip: the ones in the band, clear of the downs' marks and before the end stay
@@ -36,7 +35,7 @@ function meadows(g, list, painted) {
   g.beginPath();
   for (const p of list) {
     for (let j = 0; j < MEADOW.stripes; j++) {
-      const x = p.x - MEADOW.half + ((j + 0.5) / MEADOW.stripes) * 2 * MEADOW.half;
+      const x = along(p.x, MEADOW.half, MEADOW.stripes, j);
       g.moveTo(x, p.y - MEADOW.deep);
       g.lineTo(x, p.y + MEADOW.deep);
     }
@@ -63,7 +62,7 @@ function hedges(g, list, painted) {
   g.beginPath();
   for (const p of list) {
     for (let j = 0; j < HEDGE.bumps; j++) {
-      const x = p.x - HEDGE.half + ((j + 0.5) / HEDGE.bumps) * 2 * HEDGE.half;
+      const x = along(p.x, HEDGE.half, HEDGE.bumps, j);
       g.moveTo(x - HEDGE.r, p.y);
       g.arc(x, p.y, HEDGE.r, Math.PI, 0);
     }
@@ -97,7 +96,7 @@ function streams(g, list, painted) {
   g.beginPath();
   for (const p of list) {
     for (let j = 0; j < STREAM.stars; j++) {
-      const x = p.x - STREAM.half + ((j + 0.5) / STREAM.stars) * 2 * STREAM.half;
+      const x = along(p.x, STREAM.half, STREAM.stars, j);
       const y = p.y + (j % 2 ? 1 : -1) * 2 * STREAM.rise + STREAM.rise;
       g.moveTo(x - STREAM.star, y);
       g.lineTo(x + STREAM.star, y);
@@ -108,8 +107,4 @@ function streams(g, list, painted) {
   g.stroke();
 }
 
-export function paintKilnsScenery(g, painted, k, seed, course, end) {
-  if (k * STRIP_SPAN >= end) return; // the strip lies wholly past the land's end
-  const { pieces } = scatterKilnsScenery(seed, k, course);
-  paintPieces(g, painted, pieces, [['meadow', meadows], ['stream', streams], ['hedge', hedges], ['rick', ricks], ['kiln', kilns]]);
-}
+export const paintKilnsScenery = sceneryPainter(scatterKilnsScenery, [['meadow', meadows], ['stream', streams], ['hedge', hedges], ['rick', ricks], ['kiln', kilns]]);

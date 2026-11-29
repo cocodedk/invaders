@@ -4,11 +4,11 @@
 // head rears (larger, jaws wide, settling over REAR_SECS); it follows with its whiskers and fins fluttering; when its time is up it climbs away freed,
 // in colour, drawn the same. Tinted sprites are baked once (cached) from the grey ones with 'source-atop': no gradient and no shadow blur a frame.
 import { DRAGON_N } from '../core/course-dragon.js';
-import { clamp } from '../core/math.js';
+import { clamp, angleTo } from '../core/math.js';
 import { PAL } from './wander-kit.js';
-import { tinted as tintedSprite } from './course-creature-kit.js';
+import { tinted as tintedSprite, edged } from './course-creature-kit.js';
 import { DRAGON_SIZE, JAW_STEPS, partKind, headSprite, bodySprite } from './course-sprites-dragon.js';
-import { whiskers, fins, TAPER, RIBBON, FLUTTER, FLUTTER_RATE } from './course-dragon-view.js';
+import { whiskers, fins, TAPER, FLUTTER, FLUTTER_RATE } from './course-dragon-view.js';
 
 export const ALLY_COLOURS = [PAL.vermilion, PAL.gold]; // harbour vermilion, lamp gold: part i takes colour i % 2
 export const TINT_ALPHA = 0.62; // how strongly the colour covers the paper (the pencil still shows through)
@@ -25,7 +25,7 @@ export const rearOf = (t) => 1 + (REAR_SCALE - 1) * clamp(1 - t / REAR_SECS, 0, 
 // The heading of part i of `parts`: from the part behind it to the one before it (the ends use their one neighbour).
 export function headingOf(parts, i) {
   const [front, back] = [parts[Math.max(0, i - 1)], parts[Math.min(parts.length - 1, i + 1)]];
-  return Math.atan2(front.y - back.y, front.x - back.x);
+  return angleTo(back, front);
 }
 
 const tinted = tintedSprite('ally', DRAGON_SIZE, TINT_ALPHA);
@@ -39,14 +39,10 @@ function ribbon(ctx, parts, t) { // colour joining each part to the next, up to 
   ctx.globalAlpha = 1;
   for (let i = 1; i < reached.length; i++) {
     const [p, q] = [reached[i - 1], reached[i]];
-    for (const [colour, width] of [[PAL.kiteLine, RIBBON.width + 2 * RIBBON.edge], [tintOf(i), RIBBON.width]]) {
-      ctx.strokeStyle = colour;
-      ctx.lineWidth = width;
-      ctx.beginPath();
+    edged(ctx, tintOf(i), () => {
       ctx.moveTo(p.x, p.y);
       ctx.lineTo(q.x, q.y);
-      ctx.stroke();
-    }
+    });
   }
 }
 

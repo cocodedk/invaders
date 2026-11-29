@@ -7,8 +7,7 @@
 //   paintMoorScenery(g, painted, k, seed, course, end)  draws them
 import { PAL } from './wander-kit.js';
 import { landEnd } from './course-land-end.js';
-import { STRIP_SPAN } from './course-land-valley.js';
-import { ink, scatterPieces, pieceOf, paintPieces, keepOff } from './course-land-kit.js';
+import { ink, scatterPieces, pieceOf, keepOff, sceneryPainter, along } from './course-land-kit.js';
 import { scatterMoor } from './course-land-moor.js';
 
 export const MOOR_TRIES = 120; // pieces tried on a strip: the ones in the band, clear of the patches and before the end stay
@@ -44,7 +43,7 @@ function walls(g, list, painted) {
       }
       if (!stones) continue;
       for (let j = 0; j < WALL.stones; j++) {
-        const x = p.x - WALL.len + ((j + 0.5) / WALL.stones) * 2 * WALL.len;
+        const x = along(p.x, WALL.len, WALL.stones, j);
         g.moveTo(x, p.y - WALL.tick);
         g.lineTo(x, p.y + WALL.tick);
       }
@@ -118,8 +117,4 @@ function burns(g, list, painted) {
   trace();
 }
 
-export function paintMoorScenery(g, painted, k, seed, course, end) {
-  if (k * STRIP_SPAN >= end) return; // the strip lies wholly past the land's end
-  const { pieces } = scatterMoorScenery(seed, k, course);
-  paintPieces(g, painted, pieces, [['burn', burns], ['wall', walls], ['heath', heaths], ['gorse', gorses], ['cairn', cairns]]);
-}
+export const paintMoorScenery = sceneryPainter(scatterMoorScenery, [['burn', burns], ['wall', walls], ['heath', heaths], ['gorse', gorses], ['cairn', cairns]]);

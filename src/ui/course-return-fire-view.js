@@ -3,10 +3,10 @@
 // (course-fire-view.js bird) on an ellipse above the glider, the birds spread evenly round it, wings beating. UI only, art only: nothing here writes the world.
 import { lastHoldBroken } from '../core/course-hold.js';
 import { MID_X } from '../core/kinds.js';
-import { TAU } from '../core/math.js';
-import { CREST_STEPS, WING_STEPS } from './course-sprites-phoenix.js';
+import { CREST_STEPS } from './course-sprites-phoenix.js';
+import { wingStep } from './course-phoenix-view.js';
 import { orbitAngle } from './course-return-view.js';
-import { bird, FIREBIRD, FIRE_SCALE, FIRE_FLAP } from './course-fire-view.js';
+import { bird, FIREBIRD, FIRE_SCALE, flapLift } from './course-fire-view.js';
 
 export const RETURN_FIRE_Y = 250; // screen y of the circle's middle: above the glider's lane, over the dragons' circle
 const RETURN_FIRE_RX = 560; // px, the circle's half-width
@@ -28,7 +28,6 @@ export function drawReturnFire(ctx, world, t) {
   if (n <= 0 || !lastHoldBroken(world)) return;
   for (let k = 0; k < n; k++) {
     const { x, y, heading } = returnFirebird(k, n, t);
-    const lift = 0.5 + 0.5 * Math.sin((t + k / n) * FIRE_FLAP * TAU);
-    bird(ctx, x, y, heading, FIRE_SCALE, CREST_STEPS - 1, Math.round(lift * (WING_STEPS - 1)), FIREBIRD);
+    bird(ctx, x, y, heading, FIRE_SCALE, CREST_STEPS - 1, wingStep(flapLift(t + k / n)), FIREBIRD);
   }
 }

@@ -11,7 +11,7 @@
 // Cached sprites and plain strokes: no gradient and no shadow blur a frame.
 import { heading, LOCK_T, STOOP_WARN } from '../core/course-phoenix.js';
 import { elderPos } from '../core/course-elder-phoenix.js';
-import { TAU, clamp } from '../core/math.js';
+import { TAU, clamp, angleTo } from '../core/math.js';
 import { PAL } from './wander-kit.js';
 import { wrap } from './sprites.js';
 import { makeKick, place } from './course-creature-kit.js';
@@ -33,7 +33,7 @@ const kickOf = makeKick(FLINCH_PX, FLINCH_SECS);
 function headingOf(a) {
   if (a.elder) {
     const [p, q] = [elderPos(a.t + ELDER_SPAN, a.orbit), elderPos(a.t - ELDER_SPAN, a.orbit)];
-    return Math.atan2(p.y - q.y, p.x - q.x);
+    return angleTo(q, p);
   }
   const h = heading(a.t, a.x0, a.aim, a.y0);
   return Math.atan2(h.y, h.x);

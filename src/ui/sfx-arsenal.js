@@ -6,7 +6,7 @@
 //   sonicArc                a round, ringing bell that drops a little as the wave leaves (one for each arc)
 //   flameBurn               a soft puff of noise, a band lifting and falling, one for each beat of a lit flame (flame.js FLAME_BEAT)
 //   superOn                 the super begins: a low tone dropping under a chord of bells
-import { fm, hiss, noteHz, tone, TAIL_SECS } from './audio-kit.js';
+import { fm, noteHz, tone, whoosh, TAIL_SECS } from './audio-kit.js';
 
 export const STEALTH_IN = { f0: 4200, f1: 900, q: 1.2, attack: 0.05, dur: 0.45, peak: 0.07 }; // the shimmer's band sinks f0 -> f1 Hz
 export const STEALTH_OUT = { f0: 900, f1: 4200, q: 1.2, attack: 0.03, dur: 0.3, peak: 0.07 }; // and lifts
@@ -17,14 +17,8 @@ export const ON = { degrees: [0, 4, 7], octave: 4, dur: 0.9, peak: 0.07, ratio: 
 export const SONIC_BELL = { degree: 0, octave: 4, ratio: 1.5, index: 1.2, dur: 0.3, peak: 0.1, drop: { f0: 900, f1: 380, dur: 0.18, peak: 0.07 } };
 export const FLAME_PUFF = { f0: 500, f1: 1500, q: 0.7, attack: 0.03, dur: 0.2, peak: 0.07 };
 
-const stealthOn = (a) => {
-  hiss(a, { type: 'bandpass', ...STEALTH_IN });
-  return STEALTH_IN.dur + TAIL_SECS;
-};
-const stealthOff = (a) => {
-  hiss(a, { type: 'bandpass', ...STEALTH_OUT });
-  return STEALTH_OUT.dur + TAIL_SECS;
-};
+const stealthOn = whoosh(STEALTH_IN);
+const stealthOff = whoosh(STEALTH_OUT);
 
 function lockOn(a, o) {
   const n = Math.min(o.n ?? 0, LOCK.steps);
@@ -32,10 +26,7 @@ function lockOn(a, o) {
   return LOCK.dur + TAIL_SECS;
 }
 
-function missileLaunch(a) {
-  hiss(a, { type: 'bandpass', ...LAUNCH });
-  return LAUNCH.dur + TAIL_SECS;
-}
+const missileLaunch = whoosh(LAUNCH);
 
 function superReady(a) {
   READY.degrees.forEach((deg, i) => fm(a, { t: a.t + i * READY.gap, f0: noteHz(a.kit, deg, READY.octave), ratio: READY.ratio, index: READY.index, dur: READY.dur, peak: READY.peak, cut: 6000 }));
@@ -56,10 +47,7 @@ function sonicArc(a) {
   return SONIC_BELL.dur + TAIL_SECS;
 }
 
-function flameBurn(a) {
-  hiss(a, { type: 'bandpass', ...FLAME_PUFF });
-  return FLAME_PUFF.dur + TAIL_SECS;
-}
+const flameBurn = whoosh(FLAME_PUFF);
 
 export const ARSENAL = {
   sounds: { sonicArc, flameBurn, stealthOn, stealthOff, lockOn, missileLaunch, superReady, superOn },

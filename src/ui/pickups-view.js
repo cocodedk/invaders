@@ -2,7 +2,8 @@
 // glow and turning dashes so it reads as "catch me" on any sky. Icons are shared by the HUD. Each
 // world reskins the capsule's rim and some icons (pickup-skins.js, keyed by look.world).
 import { INK, cached, glow, rgba } from './sprites.js';
-import { FRAMES, ICONS, disc, ring } from './pickup-skins.js';
+import { FRAMES, ICONS } from './pickup-skins.js';
+import { disc, ring } from './pickup-kit.js';
 import { FAN } from './pickup-icons.js';
 import { TAU } from '../core/math.js';
 

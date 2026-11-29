@@ -7,6 +7,7 @@ import { made, recorder, tracker, LOOKS } from './aliens-bath-kit.js';
 const H = await import('../../src/ui/course-sprites-highlands.js');
 const G = await import('../../src/ui/course-gust-view.js');
 const M = await import('../../src/ui/aliens/w22-flock.js');
+const { craftRole } = await import('../../src/ui/aliens/w22.js');
 const { smudgeRole } = await import('../../src/ui/aliens/w22-smudge.js');
 const { roleSprites, warmAliens } = await import('../../src/ui/aliens/bake.js');
 const { drawAliens } = await import('../../src/ui/aliens/index.js');
@@ -24,10 +25,10 @@ const draw = (aliens) => {
 const images = (calls) => calls.filter(([k]) => k === 'drawImage').map(([, img]) => img);
 
 test('a train kite draws a box kite sprite, the head its own, cached; other craft keep their roles', () => {
-  assert.equal(M.craftRole(kite(1, 0)), H.TRAIN_HEAD);
-  assert.equal(M.craftRole(kite(2, 3)), H.TRAIN_BODY);
-  assert.equal(M.craftRole({ role: 'grunt', path: 'flock' }), 'mote');
-  for (const a of [{ role: 'grunt', path: 'swoop' }, { role: 'gunner', path: 'hang', t: 0, cool: 9 }, { role: 'carrier' }]) assert.equal(M.craftRole(a), smudgeRole(a));
+  assert.equal(craftRole(kite(1, 0)), H.TRAIN_HEAD);
+  assert.equal(craftRole(kite(2, 3)), H.TRAIN_BODY);
+  assert.equal(craftRole({ role: 'grunt', path: 'flock' }), 'mote');
+  for (const a of [{ role: 'grunt', path: 'swoop' }, { role: 'gunner', path: 'hang', t: 0, cool: 9 }, { role: 'carrier' }]) assert.equal(craftRole(a), smudgeRole(a));
   const [body, head] = [roleSprites(w22, H.TRAIN_BODY), roleSprites(w22, H.TRAIN_HEAD)];
   assert.equal(roleSprites(w22, H.TRAIN_BODY), body, 'baked once');
   assert.notEqual(body.body[0], head.body[0]);

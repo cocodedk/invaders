@@ -4,6 +4,8 @@
 //                                           is false to drop it, else [half, reach, gap] for clear() (course-land-valley.js); `seed` is the dice's seed
 //   pieceOf(margin, shares, last) -> make   a scenery piece { x, y, kind, turn }: kind by the cumulative `shares` of one roll, `last` when none holds
 //   paintPieces(g, painted, pieces, order)  draws each kind of `order` ([kind, draw] pairs) that has pieces, in that order
+//   sceneryPainter(scatter, order) -> paint(g, painted, k, seed, course, end)  a scenery leg's painter: its strip's pieces (from `scatter`), drawn in `order`, unless the strip lies wholly past the land's end
+//   along(x, half, n, j) -> px   the j-th of n evenly spaced places on the span x - half .. x + half
 //   paintRibbon(g, painted, k, end, { centreAt, step, fill, edge, ink })   the valley's river and the wood's path: one ribbon of strip k
 //   keepOff(REACH, gap, blocked) -> fit      the `fit` of a scenery leg: [reach, reach, gap] for a piece nothing blocks (reach from the REACH table by kind)
 import { W } from './sprites.js';
@@ -75,3 +77,10 @@ export function paintPieces(g, painted, pieces, order) {
     if (list.length) draw(g, list, painted);
   }
 }
+
+export const sceneryPainter = (scatter, order) => (g, painted, k, seed, course, end) => {
+  if (k * STRIP_SPAN >= end) return; // the strip lies wholly past the land's end
+  paintPieces(g, painted, scatter(seed, k, course).pieces, order);
+};
+
+export const along = (x, half, n, j) => x - half + ((j + 0.5) / n) * 2 * half;

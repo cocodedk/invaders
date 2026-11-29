@@ -6,6 +6,7 @@
 //   env     gain that rises to `peak` in `attack` and falls to silence over `decay`
 //   tone    an oscillator gliding f0 -> f1 (exponential, or in steps for chiptune); `hold` keeps it at its peak a while
 //   hiss    filtered noise, the filter sweeping f0 -> f1
+//   whoosh  a patch of one bandpass hiss made from its spec { f0, f1, q, attack, dur, peak }: it lasts spec.dur and a tail
 //   fm      a metallic / bell tone: a sine modulator on the carrier's frequency (ratio, index)
 //   wobble  an LFO on any AudioParam (tremolo, vibrato, sizzle)
 //   crush   a soft-clip waveshaper (one shared curve per amount)
@@ -83,6 +84,11 @@ export function hiss(a, o) {
   s.stop(t + attack + o.dur + 0.05);
   return g;
 }
+
+export const whoosh = (spec) => (a) => {
+  hiss(a, { type: 'bandpass', ...spec });
+  return spec.dur + TAIL_SECS;
+};
 
 // o: { f0, f1, ratio, index, t, dur, peak, attack, type, dest, cut }
 export function fm(a, o) {

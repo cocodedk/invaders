@@ -19,7 +19,6 @@ import { lotus } from './pickup-isle.js';
 import { paper } from './pickup-wander.js';
 import { ICONS22 } from './pickup-arsenal.js';
 import { TROPHY_ICONS } from './pickup-trophy.js';
-export { disc, ring }; // pickups-view.js takes them from here
 export const FRAMES = {
   1(g, color) { // a ring of phosphor pixels
     for (let i = -7; i <= 7; i++) {

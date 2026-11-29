@@ -44,32 +44,13 @@ export const SILENT = {
   emberPen: 'Leg 6: the coal reaches the pen; left silent on purpose until the owner\'s flight',
 };
 
-// The world 22 events that only sound a patch at the event's x: event type -> patch name (the patches are in sfx-road.js, sfx-flats.js, sfx-highlands.js,
-// sfx-harbour.js, sfx-kilns.js, sfx-arsenal.js and sfx-trophy.js).
-const AT_SOUND = {
-  checkpoint: 'checkpoint',
-  seedBurst: 'seedBurst',
-  chip: 'chip',
-  lineStop: 'lineScratch',
-  respawn: 'respawn',
-  shardBounce: 'shardBounce',
-  flockScatter: 'flockScatter',
-  runBurst: 'runBurst',
-  brushCut: 'brushCut',
-  dragonCall: 'dragonCall',
-  dragonBreath: 'dragonBreath',
-  craneClang: 'craneClang',
-  dragonFold: 'dragonFold',
-  kindle: 'kindle',
-  phoenixFold: 'phoenixFold',
-  emberOut: 'emberOut',
-  stackPuff: 'stackPuff',
-  stealthOn: 'stealthOn',
-  stealthOff: 'stealthOff',
-  superReady: 'superReady',
-  superOn: 'superOn',
-  rebirth: 'rebirth',
-};
+// The world 22 events that only sound a patch at the event's x (the patches are in sfx-road.js, sfx-flats.js, sfx-highlands.js, sfx-harbour.js, sfx-kilns.js,
+// sfx-arsenal.js and sfx-trophy.js): each plays the patch of its own name, but for the ones RENAMED.
+const AT_SOUND = new Set([
+  'checkpoint', 'seedBurst', 'chip', 'lineStop', 'respawn', 'shardBounce', 'flockScatter', 'runBurst', 'brushCut', 'dragonCall', 'dragonBreath',
+  'craneClang', 'dragonFold', 'kindle', 'phoenixFold', 'emberOut', 'stackPuff', 'stealthOn', 'stealthOff', 'superReady', 'superOn', 'rebirth',
+]);
+const RENAMED = { lineStop: 'lineScratch' };
 
 const at = (e) => ({ x: e.x });
 const groundRole = (kind) => (BIG_GROUND.includes(kind) ? 'armored' : 'grunt');
@@ -166,7 +147,7 @@ export function eventSounds(events, world, play) {
       case 'lockOn': play('lockOn', { x: e.x, n: e.n }); break; // a tick a step higher for each target
       case 'missileLaunch': play('missileLaunch', { x: e.x, n: e.n }); break; // a whoosh
       default:
-        if (Object.hasOwn(AT_SOUND, e.type)) play(AT_SOUND[e.type], at(e));
+        if (AT_SOUND.has(e.type)) play(RENAMED[e.type] ?? e.type, at(e));
         break; // the rest is SILENT
     }
   }

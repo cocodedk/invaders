@@ -7,8 +7,7 @@
 //   paintWoodScenery(g, painted, k, seed, course, end)  draws them
 import { PAL } from './wander-kit.js';
 import { landEnd } from './course-land-end.js';
-import { STRIP_SPAN } from './course-land-valley.js';
-import { SKETCH_INK, ink, scatterPieces, pieceOf, paintPieces, keepOff } from './course-land-kit.js';
+import { SKETCH_INK, ink, scatterPieces, pieceOf, keepOff, sceneryPainter } from './course-land-kit.js';
 import { pathAt, scatterWood } from './course-land-wood.js';
 
 const WOOD_TRIES = 200; // pieces tried on a strip: the ones in the band, off the path, clear of the crowns and before the end stay
@@ -115,8 +114,4 @@ function sidepaths(g, list, painted) {
   trace();
 }
 
-export function paintWoodScenery(g, painted, k, seed, course, end) {
-  if (k * STRIP_SPAN >= end) return; // the strip lies wholly past the land's end
-  const { pieces } = scatterWoodScenery(seed, k, course);
-  paintPieces(g, painted, pieces, [['sidepath', sidepaths], ['log', logs], ['fern', ferns], ['toadstool', toadstools], ['copse', copses]]);
-}
+export const paintWoodScenery = sceneryPainter(scatterWoodScenery, [['sidepath', sidepaths], ['log', logs], ['fern', ferns], ['toadstool', toadstools], ['copse', copses]]);

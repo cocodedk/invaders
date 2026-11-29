@@ -9,10 +9,10 @@
 //   recoil    a hit throws the part back along its way by RECOIL_PX and it settles over RECOIL_SECS
 // A ribbon of paper joins each part to the next (the gaps between parts show it), the coil's pencil circle is drawn from the lock until the last
 // part has flown it, and the parts are drawn tail first so the head is on top. Cached sprites and plain strokes: no gradient and no shadow blur a frame.
-import { TAU, clamp } from '../core/math.js';
+import { TAU, clamp, angleTo } from '../core/math.js';
 import { COIL_R, DRAGON_N, ELDER_N, BREATH_WIND, dragonPos, orbitPos, coilTimes } from '../core/course-dragon.js';
 import { PAL } from './wander-kit.js';
-import { makeKick, place } from './course-creature-kit.js';
+import { makeKick, place, edged, RIBBON } from './course-creature-kit.js';
 import { DRAGON_SIZE, JAW_STEPS, partKind, headSprite, bodySprite } from './course-sprites-dragon.js';
 
 export const SWAY_PX = 5; // px: how far a part slides across its way
@@ -30,14 +30,13 @@ const FIN_LEN = 14; // px: a spine fin's length; FIN_ANGLE: rad from forward at 
 const FIN_ANGLE = 2;
 const WHISKERS = [{ at: 5, len: 44, sweep: 2.1 }, { at: 3, len: 32, sweep: 2.6 }]; // per side: where it leaves the snout (y), its length, its angle from forward
 const WHISKER_NOSE = 36; // px: how far forward of the head's middle they leave
-export const RIBBON = { width: 22, edge: 3, max: 110 }; // px: the joining paper's width, its pencil edge, the longest gap it joins
 export const CIRCLE = { alpha: 0.4, width: 2.5, dash: [14, 10] }; // the coil's pencil circle
 
 const wrap = (a) => a - TAU * Math.round(a / TAU);
 const pathAt = (a, u) => (a.orbit ? orbitPos(u, a.orbit) : dragonPos(u, a.x0, a.aim));
 function headingAt(a, u) {
   const [p, q] = [pathAt(a, u + HEAD_SPAN), pathAt(a, u - HEAD_SPAN)];
-  return Math.atan2(p.y - q.y, p.x - q.x);
+  return angleTo(q, p);
 }
 
 const kickOf = makeKick(RECOIL_PX, RECOIL_SECS);
@@ -98,22 +97,16 @@ function drawPart(ctx, a, p, t) {
 }
 
 function ribbon(ctx, live, poses) { // paper from each part to the next, a pencil edge under a paper stroke
-  const links = new Map(live.map((a, k) => [a.id, [a, poses[k]]]));
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  for (const [colour, width] of [[PAL.kiteLine, RIBBON.width + 2 * RIBBON.edge], [PAL.kiteShade, RIBBON.width]]) {
-    ctx.strokeStyle = colour;
-    ctx.lineWidth = width;
-    ctx.beginPath();
-    let prev = null;
-    for (const [a, p] of links.values()) {
-      const joined = prev && prev[0].group === a.group && prev[0].i === a.i - 1 && Math.hypot(p.x - prev[1].x, p.y - prev[1].y) < RIBBON.max;
+  edged(ctx, PAL.kiteShade, () => {
+    for (let k = 0; k < live.length; k++) {
+      const [a, p, prev, pp] = [live[k], poses[k], live[k - 1], poses[k - 1]];
+      const joined = prev && prev.group === a.group && prev.i === a.i - 1 && Math.hypot(p.x - pp.x, p.y - pp.y) < RIBBON.max;
       if (joined) ctx.lineTo(p.x, p.y);
       else ctx.moveTo(p.x, p.y);
-      prev = [a, p];
     }
-    ctx.stroke();
-  }
+  });
 }
 
 function coils(ctx, live) { // the pencil circle of each dragon that has locked and has a part still to fly its coil

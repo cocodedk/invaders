@@ -7,8 +7,7 @@
 //   paintHarbourScenery(g, painted, k, seed, course, end)  draws them
 import { PAL } from './wander-kit.js';
 import { landEnd } from './course-land-end.js';
-import { STRIP_SPAN } from './course-land-valley.js';
-import { ink, scatterPieces, pieceOf, paintPieces, keepOff } from './course-land-kit.js';
+import { ink, scatterPieces, pieceOf, keepOff, sceneryPainter, along } from './course-land-kit.js';
 import { scatterWater, BUOY_R } from './course-land-harbour.js';
 
 const HARBOUR_TRIES = 90; // pieces tried on a strip: the ones in the band, clear of the water's marks and before the end stay
@@ -40,7 +39,7 @@ function quays(g, list, painted) {
       g.moveTo(p.x - QUAY.len, p.y);
       g.lineTo(p.x + QUAY.len, p.y);
       if (!bollards) continue;
-      for (let j = 0; j < QUAY.bollards; j++) dot(g, p.x - QUAY.len + ((j + 0.5) / QUAY.bollards) * 2 * QUAY.len, p.y - QUAY.bollard - 1, QUAY.bollard);
+      for (let j = 0; j < QUAY.bollards; j++) dot(g, along(p.x, QUAY.len, QUAY.bollards, j), p.y - QUAY.bollard - 1, QUAY.bollard);
     }
     g.stroke();
   };
@@ -79,7 +78,7 @@ function piers(g, list, painted) {
         g.lineTo(x, p.y + PIER.len);
         if (!posts) continue;
         for (let j = 0; j < PIER.posts; j++) {
-          const y = p.y - PIER.len + ((j + 0.5) / PIER.posts) * 2 * PIER.len;
+          const y = along(p.y, PIER.len, PIER.posts, j);
           g.moveTo(x - PIER.tick, y);
           g.lineTo(x + PIER.tick, y);
         }
@@ -114,8 +113,4 @@ function wlines(g, list, painted) {
   g.stroke();
 }
 
-export function paintHarbourScenery(g, painted, k, seed, course, end) {
-  if (k * STRIP_SPAN >= end) return; // the strip lies wholly past the land's end
-  const { pieces } = scatterHarbourScenery(seed, k, course);
-  paintPieces(g, painted, pieces, [['wline', wlines], ['pier', piers], ['quay', quays], ['boat', boats], ['coil', coils]]);
-}
+export const paintHarbourScenery = sceneryPainter(scatterHarbourScenery, [['wline', wlines], ['pier', piers], ['quay', quays], ['boat', boats], ['coil', coils]]);

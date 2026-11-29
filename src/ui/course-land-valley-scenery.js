@@ -7,8 +7,8 @@
 //   paintValleyScenery(g, painted, k, seed, course, end)  draws them
 import { PAL } from './wander-kit.js';
 import { landEnd } from './course-land-end.js';
-import { STRIP_SPAN, riverAt } from './course-land-valley.js';
-import { SKETCH_INK, ink, scatterPieces, pieceOf, paintPieces } from './course-land-kit.js';
+import { riverAt } from './course-land-valley.js';
+import { SKETCH_INK, ink, scatterPieces, pieceOf, sceneryPainter } from './course-land-kit.js';
 
 const VALLEY_TRIES = 60; // pieces tried on a strip: the ones in the band, off the river and before the end stay
 const VALLEY_MARGIN = 40; // px one keeps from its strip's edges
@@ -106,8 +106,4 @@ function stacks(g, list, painted) {
   g.stroke();
 }
 
-export function paintValleyScenery(g, painted, k, seed, course, end) {
-  if ((k + 1) * STRIP_SPAN - STRIP_SPAN >= end) return; // the strip lies wholly past the land's end
-  const { pieces } = scatterValleyScenery(seed, k, course);
-  paintPieces(g, painted, pieces, [['lane', lanes], ['hedge', hedges], ['stack', stacks], ['house', houses]]);
-}
+export const paintValleyScenery = sceneryPainter(scatterValleyScenery, [['lane', lanes], ['hedge', hedges], ['stack', stacks], ['house', houses]]);

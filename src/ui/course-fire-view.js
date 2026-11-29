@@ -7,15 +7,15 @@
 //                runs; the trail is the ring of flame, a soft rose flame with a gold heart on every RING_STEP-th place, fainter and smaller toward the old end.
 //                Freed (its time is up, trail empty) it has no ring: it climbs away in colour, wings up.
 // A pose is a pure function of the state and t. Cached sprites: no gradient and no shadow blur a frame.
-import { cached, soft, glow, addGlow } from './sprites.js';
+import { soft, glow, addGlow } from './sprites.js';
 import { path, circle, ellipse } from './aliens/kit.js';
 import { PAL, SHADOW_SOFT } from './wander-kit.js';
-import { tinted as tintedSprite } from './course-creature-kit.js';
+import { tinted as tintedSprite, centred } from './course-creature-kit.js';
 import { REBIRTH_WARN, ASH_FLOOR_Y } from '../core/course-ash.js';
-import { PLUME_TAPER } from './course-phoenix-view.js';
+import { PLUME_TAPER, wingStep } from './course-phoenix-view.js';
 import { WING_DX, TAIL_GAP } from '../core/course-phoenix.js';
-import { PHOENIX_SIZE, CREST_STEPS, WING_STEPS, bodySprite, wingSprite, plumeSprite } from './course-sprites-phoenix.js';
-import { TAU, clamp } from '../core/math.js';
+import { PHOENIX_SIZE, CREST_STEPS, bodySprite, wingSprite, plumeSprite } from './course-sprites-phoenix.js';
+import { TAU, clamp, angleTo } from '../core/math.js';
 
 export const ASH_SIZE = 96; // px, the cone's canvas edge
 const ASH_TWITCH_PX = 3; // px a stirring heap shakes, at its fullest
@@ -33,12 +33,14 @@ const COAL_GLOW_R = 46; // px
 export const EMBER_RED = '#e0361f';
 export const KILN_ROSE = PAL.kilnRose;
 export const FIRE_SCALE = 0.7; // the firebird's size, of a phoenix's
-export const FIRE_FLAP = 2.4; // strokes a second
+const FIRE_FLAP = 2.4; // strokes a second
 export const RING_STEP = 3; // a flame on every this-many places of the trail
 export const RING_R = [14, 34]; // px: a flame's radius at the old end of the trail and at the new
 const RING_ALPHA = [0.25, 0.9]; // and its alpha
 export const TINT_ALPHA = 0.7; // how strongly the gold and the rose cover the paper
 const UP = -Math.PI / 2; // a sprite faces +x: turned this it faces up the screen
+
+export const flapLift = (t) => 0.5 + 0.5 * Math.sin(t * FIRE_FLAP * TAU); // 0 wings down, 1 up, at time t
 
 export const stirOf = (g) => clamp(1 - g.rise / REBIRTH_WARN, 0, 1); // 0 asleep, 1 about to rise
 export const unfoldOf = (g) => clamp(1 - g.rise / RISE_SECS, 0, 1); // 0 not yet, 1 risen
@@ -62,10 +64,8 @@ export function paintAsh(g) { // a cone of grey paper about the middle: its shad
   for (const [x, y] of [[-12, 10], [8, 2], [16, 14]]) circle(g, x, y, 2.5), (g.fillStyle = PAL.kiteLine), g.fill();
 }
 
-export const ashSprite = () => cached('ashHeap', ASH_SIZE, ASH_SIZE, (g) => {
-  g.translate(ASH_SIZE / 2, ASH_SIZE / 2);
-  paintAsh(g);
-});
+const bakeAsh = centred(ASH_SIZE);
+export const ashSprite = () => bakeAsh('ashHeap', paintAsh);
 
 const tinted = tintedSprite('fire', PHOENIX_SIZE, TINT_ALPHA);
 
@@ -112,7 +112,7 @@ export function drawAsh(ctx, g, t) {
   const up = unfoldOf(g);
   if (up <= 0) return;
   ctx.globalAlpha = up;
-  bird(ctx, 0, -RISE_PX * up, UP, RISE_SCALE * up, 0, Math.round(up * (WING_STEPS - 1)), PLAIN);
+  bird(ctx, 0, -RISE_PX * up, UP, RISE_SCALE * up, 0, wingStep(up), PLAIN);
   ctx.globalAlpha = 1;
 }
 
@@ -145,7 +145,7 @@ export function drawFire(ctx, fire, t) {
   ring(ctx, trail);
   const last = trail[trail.length - 1];
   const prev = trail[trail.length - 2];
-  const heading = prev ? Math.atan2(last.y - prev.y, last.x - prev.x) : UP;
-  const lift = prev ? 0.5 + 0.5 * Math.sin(t * FIRE_FLAP * TAU) : 1; // freed, it climbs wings up
-  bird(ctx, fire.x, fire.y, heading, FIRE_SCALE, CREST_STEPS - 1, Math.round(lift * (WING_STEPS - 1)), FIREBIRD);
+  const heading = prev ? angleTo(prev, last) : UP;
+  const lift = prev ? flapLift(t) : 1; // freed, it climbs wings up
+  bird(ctx, fire.x, fire.y, heading, FIRE_SCALE, CREST_STEPS - 1, wingStep(lift), FIREBIRD);
 }

@@ -2,6 +2,7 @@
 // to the cone's end, swelling and cooling from white-yellow through orange to red as they go, additive. Where each puff is comes from t and
 // its index alone (no random numbers), so it needs no state. The cone's edge is two pencil lines so the fire reads on bare parchment too.
 import { glow, addGlow, rgba } from './sprites.js';
+import { lerp } from '../core/math.js';
 import { MUZZLE } from '../core/ship.js';
 import { FLAME_RANGE, FLAME_HALF } from '../core/flame.js';
 import { ARSENAL, FLAME_PARTICLES, FLAME_RATE } from './arsenal-kit.js';
@@ -28,7 +29,7 @@ export function drawFlame(ctx, ship, t) {
   for (let i = 0; i < FLAME_PARTICLES; i++) {
     const run = (t * FLAME_RATE + (i * GOLDEN) % 1) % 1; // 0 at the muzzle, 1 at the end
     const side = (((i * GOLDEN * 3.7) % 1) * 2 - 1) * SPREAD;
-    const r = PUFF_R0 + (PUFF_R1 - PUFF_R0) * run;
+    const r = lerp(PUFF_R0, PUFF_R1, run);
     const stage = STAGES[Math.min(STAGES.length - 1, Math.floor(run * STAGES.length))];
     addGlow(ctx, glow(stage), x + side * reach * run, y - FLAME_RANGE * run, r, 0.95 * (1 - run * 0.55));
   }

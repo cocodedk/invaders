@@ -4,11 +4,11 @@ import { bulb } from './bullet-sprites.js';
 import { wrap } from './sprites.js';
 import { CURTAIN_GAP } from '../core/patterns.js';
 
-export const LED_COLOURS = ['#ff2a2a', '#ffe030', '#30ff5a', '#30f0ff', '#3a5aff', '#ff30e0'];
+const LED_COLOURS = ['#ff2a2a', '#ffe030', '#30ff5a', '#30f0ff', '#3a5aff', '#ff30e0'];
 export const LED_RATE = 8; // colour steps a second
-export const LED_RIM = 3; // px a bulb's disc is wider than the bullet's radius
+const LED_RIM = 3; // px a bulb's disc is wider than the bullet's radius
 export const LED_DARK_EVERY = 4; // one bulb in this many is dark at a time, the dark one walking along the row
-export const LED_OFF = '#2a2630'; // an unlit bulb
+const LED_OFF = '#2a2630'; // an unlit bulb
 export const ledLit = (b, t) => (Math.floor(t * LED_RATE) + Math.round(b.x / CURTAIN_GAP)) % LED_DARK_EVERY !== 0;
 export const ledColour = (b, t) => {
   const n = LED_COLOURS.length;

@@ -1,12 +1,10 @@
 // World 22's Flock (Leg 3): a mote is a small grey speck of the Hush with two flicking wings, pencilled like the kites but far smaller and plainer,
-// so a wheel of a dozen reads as a swarm and not as a dozen kites. One painter, baked as the role 'mote' (bake.js) and picked by craftRole for any
+// so a wheel of a dozen reads as a swarm and not as a dozen kites. One painter, baked as the role 'mote' (bake.js) and picked by craftRole (w22.js) for any
 // craft on the 'flock' path; every other craft keeps the role it had (the Smudge's rule, w22-smudge.js, or its own). The body, its wings and its
 // shadow all lie within MOTE_REACH of the middle, inside the ALIEN_R disc the shots and the loop test against. Plain colours, as the kites.
 import { path, circle, ellipse } from './kit.js';
 import { tidy } from './w16-kit.js';
 import { PAL, SHADOW_SOFT } from '../wander-kit.js';
-import { smudgeRole } from './w22-smudge.js';
-import { trainRole } from '../course-sprites-highlands.js';
 
 export const MOTE_ROLES = ['mote'];
 export const MOTE_SIZE = 64; // px, a sprite canvas's edge
@@ -47,6 +45,3 @@ const mote = tidy((b, l, f) => {
 mote.size = MOTE_SIZE;
 
 export const motePainters = { mote };
-
-// The role a craft is drawn as: a flock's mote is the mote, a train's kite its box kite (course-sprites-highlands.js), any other craft as w22-smudge.js says.
-export const craftRole = (a) => (a.path === 'flock' ? 'mote' : (trainRole(a) ?? smudgeRole(a)));

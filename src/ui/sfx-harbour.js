@@ -3,7 +3,7 @@
 //   dragonBreath  a dragon breathes: a heavy paper hiss, noise only, its filter falling as the breath leaves
 //   craneClang    a crane's bell clangs at the end of its swing: an iron bell, two tones beating, ringing long
 //   dragonFold    a dragon folds: paper crumpling, a run of short bandpassed rustles, each lower than the last
-import { fm, hiss, noteHz, TAIL_SECS } from './audio-kit.js';
+import { fm, hiss, noteHz, whoosh, TAIL_SECS } from './audio-kit.js';
 
 export const CHIME = { degrees: [0, 4], bells: 2, octave: 4, gap: 0.16, dur: 0.9, peak: 0.09, ratio: 2.76, index: 0.7 }; // the strokes climb the scale, one degree each
 export const HISS = { f0: 2600, f1: 700, q: 0.7, dur: 0.45, attack: 0.05, peak: 0.1 }; // the hiss's filter falls f0 -> f1 Hz
@@ -17,10 +17,7 @@ function dragonCall(a) {
   return (CHIME.bells - 1) * CHIME.gap + CHIME.dur + TAIL_SECS;
 }
 
-function dragonBreath(a) {
-  hiss(a, { type: 'bandpass', ...HISS });
-  return HISS.dur + TAIL_SECS;
-}
+const dragonBreath = whoosh(HISS);
 
 function craneClang(a) {
   fm(a, { f0: noteHz(a.kit, CLANG.degree, CLANG.octave), ratio: CLANG.ratio, index: CLANG.index, dur: CLANG.dur, peak: CLANG.peak, cut: 4000 });

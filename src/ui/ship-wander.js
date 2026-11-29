@@ -8,6 +8,7 @@ import { cached, glow, addGlow } from './sprites.js';
 import { TAU } from '../core/math.js';
 import { SHIP_R } from '../core/ship.js';
 import { PAL, SHADOW_DEEP } from './wander-kit.js';
+import { path } from './aliens/kit.js';
 
 export const BODY_RY = 18; // the brass body's half height in the mockup, which SHIP_R is as big as in the game
 export const GLIDER_SCALE = SHIP_R / BODY_RY;
@@ -27,20 +28,14 @@ const FLAME_R = 46; // the glow's radius in the mockup, and how far it swells
 const FLAME_SWELL = 4;
 const STRANDS = [[PAL.gold, 9, 0], [PAL.teal, 5, 4]]; // colour, width and shift of the ribbon's two strands
 
-const poly = (g, pts) => {
-  g.beginPath();
-  pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-  g.closePath();
-};
-
 function paintBody(g) {
   g.scale(GLIDER_SCALE, GLIDER_SCALE);
   g.lineJoin = 'round';
-  poly(g, [[26, -6], [86, 44], [26, 26], [-34, 44]]); // its shadow on the ground, off to one side: the glider is in the air
+  path(g, [[26, -6], [86, 44], [26, 26], [-34, 44]]); // its shadow on the ground, off to one side: the glider is in the air
   g.fillStyle = SHADOW_DEEP;
   g.fill();
   const wing = [[0, -34], [62, 20], [0, 6], [-62, 20]];
-  poly(g, wing);
+  path(g, wing);
   g.fillStyle = PAL.paper;
   g.fill();
   g.strokeStyle = PAL.paperLine;

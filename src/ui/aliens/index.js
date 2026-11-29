@@ -19,7 +19,7 @@ import { clamp } from '../../core/math.js';
 import { WRECK_TIME } from '../../core/twists-2.js';
 import { isSwooping } from '../../core/aliens.js';
 import { art, roleSprites, extraSprites } from './bake.js';
-import { craftRole } from './w22-flock.js';
+import { craftRole } from './w22.js';
 import { drawTrainStrings } from '../course-sprites-highlands.js';
 import { drawnAlive, drawCourseCreatures } from '../course-creatures-view.js';
 import { cracked, crackLights } from './cracks.js';

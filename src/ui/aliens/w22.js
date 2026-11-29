@@ -9,9 +9,9 @@
 import { path, circle, ellipse, shade, rgba } from './kit.js';
 import { tidy } from './w16-kit.js';
 import { PAL, SHADOW_SOFT } from '../wander-kit.js';
-import { smudgePainters, SMUDGE_ROLES } from './w22-smudge.js';
+import { smudgePainters, SMUDGE_ROLES, smudgeRole } from './w22-smudge.js';
 import { motePainters, MOTE_ROLES } from './w22-flock.js';
-import { trainPainters, TRAIN_ROLES } from '../course-sprites-highlands.js';
+import { trainPainters, TRAIN_ROLES, trainRole } from '../course-sprites-highlands.js';
 
 const SIZE = 160; // px, a sprite canvas's edge: a kite, its tail and its shadow stand in it
 const WAVER = 6; // px: how far the tail swings out of line, and the frame swings it the other way
@@ -112,6 +112,9 @@ function sparkleMark(b, l) { // the Gift's sparkle: a four-point star, pale on t
     g.fill();
   }
 }
+
+// The role a craft is drawn as: a flock's mote is the mote, a train's kite its box kite (course-sprites-highlands.js), any other craft as w22-smudge.js says.
+export const craftRole = (a) => (a.path === 'flock' ? 'mote' : (trainRole(a) ?? smudgeRole(a)));
 
 export default {
   rate: 2,

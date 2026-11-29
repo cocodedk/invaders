@@ -8,6 +8,7 @@ const { drawObjects } = await import('../../src/ui/course-objects.js');
 const F = await import('../../src/ui/course-sprites-flats.js');
 const S = await import('../../src/ui/course-sprites.js');
 const M = await import('../../src/ui/aliens/w22-flock.js');
+const { craftRole } = await import('../../src/ui/aliens/w22.js');
 const { smudgeRole } = await import('../../src/ui/aliens/w22-smudge.js');
 const { roleSprites, warmAliens } = await import('../../src/ui/aliens/bake.js');
 const { drawAliens } = await import('../../src/ui/aliens/index.js');
@@ -19,8 +20,8 @@ const w22 = LOOKS[21];
 const level = levelById('w22-3');
 
 test('a flock mote draws the mote sprite, cached, and the kites and Smudges keep their own', () => {
-  assert.equal(M.craftRole({ role: 'grunt', path: 'flock' }), 'mote');
-  for (const a of [{ role: 'grunt', path: 'swoop' }, { role: 'gunner', path: 'hang', t: 0, cool: 9 }, { role: 'carrier' }]) assert.equal(M.craftRole(a), smudgeRole(a));
+  assert.equal(craftRole({ role: 'grunt', path: 'flock' }), 'mote');
+  for (const a of [{ role: 'grunt', path: 'swoop' }, { role: 'gunner', path: 'hang', t: 0, cool: 9 }, { role: 'carrier' }]) assert.equal(craftRole(a), smudgeRole(a));
   const set = roleSprites(w22, 'mote');
   assert.equal(roleSprites(w22, 'mote'), set, 'baked once');
   assert.ok(set.body.every((c) => made.includes(c)));

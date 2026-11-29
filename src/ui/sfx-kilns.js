@@ -3,7 +3,7 @@
 //   phoenixFold  a phoenix folds: one soft whoosh of noise, its band sweeping up as the bird gutters into ash
 //   emberOut     the coal goes out: a short soft hiss of steam, noise only, its band sinking
 //   stackPuff    a stack puffs: a low round pop, a tone dropping, with a breath of air
-import { fm, hiss, noteHz, tone, TAIL_SECS } from './audio-kit.js';
+import { fm, hiss, noteHz, tone, whoosh, TAIL_SECS } from './audio-kit.js';
 
 export const KINDLE = { degrees: [0, 2, 4, 7], octave: 4, gap: 0.08, dur: 0.7, peak: 0.08, ratio: 2, index: 0.5 };
 export const FOLD = { f0: 500, f1: 2400, q: 0.8, attack: 0.08, dur: 0.6, peak: 0.1 }; // the whoosh's filter rises f0 -> f1 Hz
@@ -15,15 +15,8 @@ function kindle(a) {
   return (KINDLE.degrees.length - 1) * KINDLE.gap + KINDLE.dur + TAIL_SECS;
 }
 
-function phoenixFold(a) {
-  hiss(a, { type: 'bandpass', ...FOLD });
-  return FOLD.dur + TAIL_SECS;
-}
-
-function emberOut(a) {
-  hiss(a, { type: 'bandpass', ...HISS_OUT });
-  return HISS_OUT.dur + TAIL_SECS;
-}
+const phoenixFold = whoosh(FOLD);
+const emberOut = whoosh(HISS_OUT);
 
 function stackPuff(a) {
   const k = a.kit.pitch;
