@@ -18,14 +18,13 @@ test('the constants: a heap is put out within BREAK_SECS.ash, well before the st
   assert.ok(GROUND_SCORE.ash > 0);
 });
 
-test('a fold leaves one heap where the body was, with its countdown, the bird x, and drifting with the land', () => {
+test('a fold leaves one heap where the body was, with its countdown, and drifting with the land', () => {
   const { w, at } = folded();
   const [g, ...more] = heaps(w);
   assert.equal(more.length, 0);
   assert.equal(w.aliens.length, 0);
   assert.ok(Math.abs(g.x - at.x) < 1e-9);
   assert.ok(Math.abs(g.y - at.y) < 1e-6, 'it stands where the body was');
-  assert.equal(g.x0, at.x0);
   assert.ok(g.hp > 0 && g.rise > REBIRTH_SECS - 0.1 && g.rise <= REBIRTH_SECS);
   const y = g.y;
   seconds(w, 1);
@@ -154,7 +153,7 @@ test('the countdown runs while the scroll stands still', () => {
 test('at the leg\'s own speed a heap downed in the top third rises while it is in view', () => {
   const w = launched([], { starts: [], speed: SPEED });
   const y = HEIGHT / 3;
-  dropAsh(w, X, y, X);
+  dropAsh(w, X, y);
   const [rise, ...more] = ofType(drained(w, REBIRTH_SECS + 0.2), 'phoenixRise');
   assert.ok(rise && more.length === 0, 'it rose');
   assert.ok(rise.y <= HEIGHT, 'on the screen, at y ' + rise.y);

@@ -11,9 +11,10 @@ export { stepBullet, laserSegment, laserHits, LASER_WARN, LASER_BEAM } from './p
 // in radians or the rain's width in px. `rng` is the core { s } state (world.rng); only the
 // patterns that scatter draw from it. Every bullet has a bright core and a dark rim, r is both.
 
-const LIFE = 6; // s; long enough to cross the screen at the slowest speed, short enough to be culled
+export const BULLET_LIFE = 6; // s; long enough to cross the screen at the slowest speed, short enough to be culled
 const HOMING_TURN = Math.PI / 3; // 60 degrees a second
 const HOMING_LIFE = 4;
+export const RAIN_R = 7; // px: a rain shot's radius
 export const LASER_R = 9; // half of the 18 px beam
 export const BULLET_R = 8; // px: the plain enemy bullet's radius (aimed, fan, ring, spiral)
 export const HEAVY_R = 16; // px: big next to the small bullets, so it reads as heavy
@@ -33,21 +34,21 @@ const countOf = (p, fallback) => Math.max(1, Math.floor(p.count ?? fallback));
 const each = (n, make) => Array.from({ length: n }, (_, i) => make(i));
 
 const EMIT = {
-  aimed: (from, target, p) => [shot('aimed', from, angleTo(from, target), p.speed, BULLET_R, LIFE)],
+  aimed: (from, target, p) => [shot('aimed', from, angleTo(from, target), p.speed, BULLET_R, BULLET_LIFE)],
 
   // count bullets across `spread` radians, centred on the aim; one bullet is just an aimed shot.
   fan: (from, target, p) => {
     const n = countOf(p, 5);
     const spread = p.spread ?? 0.8;
     const aim = angleTo(from, target);
-    return each(n, (i) => shot('fan', from, n > 1 ? aim + (i / (n - 1) - 0.5) * spread : aim, p.speed, BULLET_R, LIFE));
+    return each(n, (i) => shot('fan', from, n > 1 ? aim + (i / (n - 1) - 0.5) * spread : aim, p.speed, BULLET_R, BULLET_LIFE));
   },
 
   // count bullets evenly round the circle, the whole ring turned by a random fraction of one gap.
   ring: (from, target, p, rng) => {
     const n = countOf(p, 12);
     const base = rand(rng) * (TAU / n);
-    return each(n, (i) => shot('ring', from, base + (i * TAU) / n, p.speed, BULLET_R, LIFE));
+    return each(n, (i) => shot('ring', from, base + (i * TAU) / n, p.speed, BULLET_R, BULLET_LIFE));
   },
 
   // One burst whose angle and speed both climb along the list, so it winds outward like a pinwheel.
@@ -55,7 +56,7 @@ const EMIT = {
     const n = countOf(p, 14);
     const base = rand(rng) * TAU;
     return each(n, (i) =>
-      shot('spiral', from, base + (i * TAU) / n, p.speed * (0.55 + (0.45 * i) / Math.max(n - 1, 1)), BULLET_R, LIFE));
+      shot('spiral', from, base + (i * TAU) / n, p.speed * (0.55 + (0.45 * i) / Math.max(n - 1, 1)), BULLET_R, BULLET_LIFE));
   },
 
   // Straight down from a scatter of x around the emitter, each at a slightly different speed.
@@ -63,7 +64,7 @@ const EMIT = {
     const spread = p.spread ?? 360;
     return each(countOf(p, 5), () => {
       const x = from.x + (rand(rng) - 0.5) * spread;
-      return { pattern: 'rain', x, y: from.y, vx: 0, vy: p.speed * (0.85 + 0.3 * rand(rng)), r: 7, life: LIFE };
+      return { pattern: 'rain', x, y: from.y, vx: 0, vy: p.speed * (0.85 + 0.3 * rand(rng)), r: RAIN_R, life: BULLET_LIFE };
     });
   },
 

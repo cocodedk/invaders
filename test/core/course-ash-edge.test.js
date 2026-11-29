@@ -26,8 +26,8 @@ test('a heap draws no rng', () => {
 
 test('a heap that is due while it is out of view waits, and rises only once it is in view', () => {
   const w = launched([], { starts: [], speed: 0 });
-  dropAsh(w, X, 1100, X); // below the bottom edge, still on the list
-  dropAsh(w, X, -40, X); // above the top edge
+  dropAsh(w, X, 1100); // below the bottom edge, still on the list
+  dropAsh(w, X, -40); // above the top edge
   for (const g of heaps(w)) g.rise = 0.05;
   const evs = drained(w, 0.5);
   assert.equal(ofType(evs, 'phoenixRise').length, 0);

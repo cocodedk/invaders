@@ -6,6 +6,7 @@ import { dropPickup } from './powerups.js';
 import { clamp } from './math.js';
 import { emit } from './util.js';
 import { SPAWN_Y, SHOT_SECS, inView } from './course-kinds.js';
+import { RAIN_R, BULLET_LIFE } from './patterns.js';
 import { dropAsh } from './course-ash.js';
 
 // The Cinder Phoenixes (world 22, Leg 6): PHOENIX_N parts of grey fire-bird, one air entry with the path 'phoenix'. They sit in world.aliens like any
@@ -43,8 +44,6 @@ export const ASH_COOL = 1.5; // s between one fan and the next
 export const PHOENIX_HP_SECS = 2; // s of steady fire that fold the body
 export const PHOENIX_HP = Math.round(PHOENIX_HP_SECS / SHOT_SECS);
 export const PHOENIX_PLUME_HP = 3; // hp of a wing or a tail plume
-export const ASH_R = 7; // px: an ash shot's radius, the rain pattern's
-export const ASH_LIFE = 6; // s an ash shot lives, the rain pattern's
 export const PHOENIX_SCORE = ROLES.armored.score; // points for a body shot down (a hurtAlien kill): the role the kit gives it is armored
 
 const CENTRE_Y = SPAWN_Y + PHOENIX_VY * FALL_SECS; // the swoop's centre row
@@ -122,7 +121,7 @@ export function shed(world, body, dt) {
   if (body.cool > EPS) return;
   body.cool += ASH_COOL;
   addBullets(world, Array.from({ length: ASH_N }, (_, k) => ({
-    pattern: 'rain', x: body.x + (k - (ASH_N - 1) / 2) * ASH_SPACING, y: body.y, vx: 0, vy: world.scale.bulletSpeed, r: ASH_R, life: ASH_LIFE,
+    pattern: 'rain', x: body.x + (k - (ASH_N - 1) / 2) * ASH_SPACING, y: body.y, vx: 0, vy: world.scale.bulletSpeed, r: RAIN_R, life: BULLET_LIFE,
   })));
   emit(world, 'fire', { side: 'enemy', id: body.id, role: body.role, x: body.x, y: body.y, pattern: 'rain' });
 }
@@ -133,7 +132,7 @@ function fold(world, body, all) {
   const reborn = body.reborn === true;
   emit(world, 'phoenixFold', { x: body.x, y: body.y, reborn });
   if (!reborn) dropPickup(world, body);
-  dropAsh(world, body.x, body.y, body.x0);
+  dropAsh(world, body.x, body.y);
 }
 
 const leftTop = (a) => a.t > LOCK_T && a.y < SPAWN_Y; // a dive that aims up leaves through the top

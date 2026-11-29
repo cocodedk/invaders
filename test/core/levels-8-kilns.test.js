@@ -129,7 +129,7 @@ test('stacks leave BAND_MIN open, and a plume never spans the band: a row of sta
   assert.deepEqual(stacks(withSpawns(shut.map((x) => STACKED(5000, x)).map((g) => ({ ...g, kind: 'pillar', w: STACK_W, h: STACK_H })), walls)), [], 'boxes alone leave the way');
 });
 
-test('Leg 6 can be cleared: a steered, unhittable flight reaches the end of its hold within its pars, the elder phoenix by the gun', () => {
+test('Leg 6 can be cleared: a steered, unhittable flight reaches the end of its hold within its pars', () => {
   const { world, held } = flyCourse(leg);
   assert.equal(world.state, 'cleared');
   assert.ok(held, 'the scroll stopped at the hold');

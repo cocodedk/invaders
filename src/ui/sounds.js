@@ -37,10 +37,10 @@ export const SILENT = {
   cleared: 'the results screen plays the stinger after the slow motion',
   coilLock: 'Leg 5: a dragon locks its coil; the view draws the pencil circle and the sounds leave it to it',
   phoenixLock: 'Leg 6: a phoenix locks its stoop; the view draws the pencil line and the sounds leave it to it',
-  ashStir: 'Leg 6: a heap stirs; its rustle is Task 15 (sfx-kilns.js)',
-  phoenixRise: 'Leg 6: a phoenix rises again; its sound is Task 15 (sfx-kilns.js)',
-  singe: 'Leg 6: a phoenix sets the line alight; its crackle is Task 15 (sfx-kilns.js)',
-  emberPen: 'Leg 6: the coal reaches the pen; its sound is Task 15 (sfx-kilns.js)',
+  ashStir: 'Leg 6: a heap stirs; left silent on purpose until the owner\'s flight',
+  phoenixRise: 'Leg 6: a phoenix rises again; left silent on purpose until the owner\'s flight',
+  singe: 'Leg 6: a phoenix sets the line alight; left silent on purpose until the owner\'s flight',
+  emberPen: 'Leg 6: the coal reaches the pen; left silent on purpose until the owner\'s flight',
 };
 
 const at = (e) => ({ x: e.x });

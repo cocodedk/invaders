@@ -16,13 +16,18 @@ export const STEAM_COLOURS = ['#efe9dc', '#d9d3c4'];
 export const KINDLE = { sparks: 22, puffs: 6, spread: 40, speed: 380, size: [2, 5], life: [0.5, 1], gravity: 160, drag: 1.6, puffSize: 20, puffGrow: 36, puffRise: 70 }; // the eruption: sparks (px/s at most, radius px, life s), warm puffs
 export const FIREFLIES = { n: 14, life: [1.6, 2.6], size: [2, 4], speed: 120, rise: 90, lift: 60, drag: 0.8 }; // a freed bird's motes: how many, life (s), radius (px), scatter and rise (px/s), the upward pull (px/s^2)
 export const FOLD_ASH = { flakes: 16, speed: 240, size: [10, 18], life: [1, 1.8], gravity: 90, drag: 1.4 };
+export const KINDLE_PUFF_DRIFT = 40; // px/s: a warm puff drifts sideways this much at most, either way
+export const KINDLE_PUFF_LIFE = [0.9, 1.4]; // s a warm puff lives
+export const SPARK_SPEED_MIN = 0.3; // x KINDLE.speed: the slowest spark
+export const PUFF_RISE_MIN = 0.5; // x the rise: the slowest puff or mote
+export const STEAM_DRIFT = 20; // px/s: a steam puff drifts sideways this much at most, either way
 export const STEAM = { puffs: 4, spread: 10, size: 12, grow: 22, rise: 70, life: [0.8, 1.3] };
 
 function kindle(fx, ev, rng) {
   const colours = [...GOLDS, ...GOLDS, ...KILN_ROSES]; // mostly gold
   for (let i = 0, m = count(fx, KINDLE.sparks); i < m; i++) {
     const a = rng() * TAU;
-    const v = between(rng, KINDLE.speed * 0.3, KINDLE.speed);
+    const v = between(rng, KINDLE.speed * SPARK_SPEED_MIN, KINDLE.speed);
     addParticle(fx, {
       x: ev.x + between(rng, -KINDLE.spread, KINDLE.spread) * 0.5, y: ev.y + between(rng, -KINDLE.spread, KINDLE.spread) * 0.5,
       vx: Math.cos(a) * v, vy: Math.sin(a) * v - KINDLE.speed * 0.2, life: between(rng, KINDLE.life[0], KINDLE.life[1]),
@@ -31,14 +36,14 @@ function kindle(fx, ev, rng) {
   }
   for (let i = 0, m = count(fx, KINDLE.puffs); i < m; i++) {
     addParticle(fx, {
-      x: ev.x + between(rng, -KINDLE.spread, KINDLE.spread), y: ev.y + between(rng, -KINDLE.spread, KINDLE.spread) * 0.5, vx: between(rng, -40, 40),
-      vy: -KINDLE.puffRise * between(rng, 0.5, 1), life: between(rng, 0.9, 1.4), size: KINDLE.puffSize, grow: KINDLE.puffGrow, color: pick(rng, KILN_ROSES), kind: 'smoke', drag: 1.2,
+      x: ev.x + between(rng, -KINDLE.spread, KINDLE.spread), y: ev.y + between(rng, -KINDLE.spread, KINDLE.spread) * 0.5, vx: between(rng, -KINDLE_PUFF_DRIFT, KINDLE_PUFF_DRIFT),
+      vy: -KINDLE.puffRise * between(rng, PUFF_RISE_MIN, 1), life: between(rng, KINDLE_PUFF_LIFE[0], KINDLE_PUFF_LIFE[1]), size: KINDLE.puffSize, grow: KINDLE.puffGrow, color: pick(rng, KILN_ROSES), kind: 'smoke', drag: 1.2,
     });
   }
   if (!ev.freed) return;
   for (let i = 0, m = count(fx, FIREFLIES.n); i < m; i++) {
     addParticle(fx, {
-      x: ev.x, y: ev.y, vx: between(rng, -FIREFLIES.speed, FIREFLIES.speed), vy: -between(rng, FIREFLIES.rise * 0.5, FIREFLIES.rise),
+      x: ev.x, y: ev.y, vx: between(rng, -FIREFLIES.speed, FIREFLIES.speed), vy: -between(rng, FIREFLIES.rise * PUFF_RISE_MIN, FIREFLIES.rise),
       life: between(rng, FIREFLIES.life[0], FIREFLIES.life[1]), size: between(rng, FIREFLIES.size[0], FIREFLIES.size[1]), grow: -0.5,
       color: pick(rng, GOLDS), kind: 'spark', gravity: -FIREFLIES.lift, drag: FIREFLIES.drag,
     });
@@ -59,8 +64,8 @@ function phoenixFold(fx, ev, rng) {
 function emberOut(fx, ev, rng) {
   for (let i = 0, m = count(fx, STEAM.puffs); i < m; i++) {
     addParticle(fx, {
-      x: ev.x + between(rng, -STEAM.spread, STEAM.spread), y: ev.y + between(rng, -STEAM.spread, STEAM.spread), vx: between(rng, -20, 20),
-      vy: -STEAM.rise * between(rng, 0.5, 1), life: between(rng, STEAM.life[0], STEAM.life[1]), size: STEAM.size, grow: STEAM.grow, color: pick(rng, STEAM_COLOURS), kind: 'smoke', drag: 1.2,
+      x: ev.x + between(rng, -STEAM.spread, STEAM.spread), y: ev.y + between(rng, -STEAM.spread, STEAM.spread), vx: between(rng, -STEAM_DRIFT, STEAM_DRIFT),
+      vy: -STEAM.rise * between(rng, PUFF_RISE_MIN, 1), life: between(rng, STEAM.life[0], STEAM.life[1]), size: STEAM.size, grow: STEAM.grow, color: pick(rng, STEAM_COLOURS), kind: 'smoke', drag: 1.2,
     });
   }
 }

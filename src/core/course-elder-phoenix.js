@@ -77,7 +77,7 @@ function fold(world, b, all) {
   b.folded = true;
   emit(world, 'phoenixFold', { x: b.x, y: b.y, reborn: false });
   dropPickup(world, b);
-  dropAsh(world, b.orbit.x, b.orbit.y, b.orbit.x).elder = true;
+  dropAsh(world, b.orbit.x, b.orbit.y).elder = true;
 }
 
 // One tick of the elder, `dt` being the enemy time: a body that has just died folds, then the parts fly on and the body sheds.
