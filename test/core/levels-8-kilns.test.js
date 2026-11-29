@@ -1,3 +1,4 @@
+import { ON_LINE } from './course-lively-kit.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { JOURNEY } from '../../src/core/levels-8.js';
@@ -116,8 +117,8 @@ test('the first phoenix and the first after the lantern that grants the light co
 test('no phoenix or stack comes up in a lantern\'s quiet stretch: the quiet rule catches both', () => {
   const rules = (spawns) => unfair({ ...leg, course: withSpawns(spawns, { length: 20000 }) }).filter((v) => v.startsWith('quiet'));
   assert.deepEqual(rules([lamp(5000, null)]), []);
-  assert.equal(rules([lamp(5000, null), BIRD(5100)]).length, 1);
-  assert.equal(rules([lamp(5000, null), STACKED(5100, 960)]).length, 1);
+  assert.equal(rules([lamp(5000, null), BIRD(5000 + ON_LINE + 100)]).length, 1);
+  assert.equal(rules([lamp(5000, null), STACKED(5000 + ON_LINE + 100, 960)]).length, 1);
 });
 
 test('stacks leave BAND_MIN open, and a plume never spans the band: a row of stacks whose plumes close it is caught, which their boxes alone would not', () => {
@@ -139,5 +140,5 @@ test('Leg 6 can be cleared: a steered, unhittable flight reaches the end of its 
 
 // A swallowed entry once slipped through; re-take this number from `levelById('w22-6').course.spawns.length` when the course data is changed on purpose.
 test('Leg 6 keeps every spawn it was authored with', () => {
-  assert.equal(leg.course.spawns.length, 77);
+  assert.equal(leg.course.spawns.length, 80);
 });

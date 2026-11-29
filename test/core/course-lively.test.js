@@ -1,12 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { HEIGHT, WIDTH } from '../../src/core/kinds.js';
-import { SPAWN_Y } from '../../src/core/course-kinds.js';
+import { SPAWN_Y, RESPAWN_SAFE } from '../../src/core/course-kinds.js';
 import { HOLD_Y } from '../../src/core/course-hold.js';
 import { quietStretches } from './course-fair-kit.js';
 import { stoneless, bareGround, pacing, ACTION_GAP_MAX, GROUND_GAP_MAX, LIVELY, ON_LINE, ENTRY_GAP } from './course-lively-kit.js';
 import { levelById } from '../../src/core/levels.js';
-import { courseLevel, FAIR_COURSE, air, col } from './course-kit.js';
+import { courseLevel, FAIR_COURSE, FAIR_CP_AT, air, col } from './course-kit.js';
 
 // The pacing rules (world 22): a leg listed in LIVELY keeps them. A leg's data task adds its id.
 
@@ -27,10 +27,13 @@ const covering = (lo, hi) => { // stones so that one is on the screen from the l
   return ats;
 };
 
-test('quietStretches gives the start and every checkpoint a spawn-row range', () => {
-  const stretches = quietStretches(bare());
-  assert.equal(stretches.length, 2);
-  for (const [lo, hi] of stretches) assert.ok(lo < hi);
+const arrivals = (level) => quietStretches(level).map(([lo, hi]) => [lo - ON_LINE, hi]); // from the lantern's arrival, as stoneless counts
+
+test('quietStretches gives the start and every checkpoint the respawn window: (record, record + speed * RESPAWN_SAFE]', () => {
+  const level = bare();
+  const { speed } = level.course;
+  const record = FAIR_CP_AT + ON_LINE;
+  assert.deepEqual(quietStretches(level), [[0, speed * RESPAWN_SAFE], [record, record + speed * RESPAWN_SAFE]]);
 });
 
 test('stoneless fails a stretch with no stone', () => {
@@ -41,14 +44,14 @@ test('stoneless fails a stretch with no stone', () => {
 
 test('stoneless fails a stretch whose stones leave a dist with none on the screen', () => {
   const level = bare();
-  const ats = quietStretches(level).flatMap(([lo, hi]) => covering(lo, hi));
+  const ats = arrivals(level).flatMap(([lo, hi]) => covering(lo, hi));
   assert.deepEqual(stoneless(withStones(ats)), []);
   assert.equal(stoneless(withStones(ats.slice(1))).length, 1);
 });
 
 test('stoneless fails a stretch whose only cover is a stone a respawn does not bring back', () => {
   const level = bare();
-  const stretches = quietStretches(level);
+  const stretches = arrivals(level);
   const ats = stretches.flatMap(([lo, hi]) => covering(lo, hi));
   const [lo] = stretches[1];
   const old = lo + ON_LINE - HEIGHT / 2; // spawned before the record's dist, so gone after a respawn
@@ -58,7 +61,7 @@ test('stoneless fails a stretch whose only cover is a stone a respawn does not b
 
 test('stoneless fails a checkpoint whose lantern comes down over bare ground', () => {
   const level = bare();
-  const ats = quietStretches(level).flatMap(([lo, hi], i) => covering(lo, hi).filter((at) => i === 0 || at > lo + ENTRY_GAP));
+  const ats = arrivals(level).flatMap(([lo, hi], i) => covering(lo, hi).filter((at) => i === 0 || at > lo + ENTRY_GAP));
   assert.equal(stoneless(withStones(ats)).length, 1);
 });
 

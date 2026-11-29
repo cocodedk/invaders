@@ -102,14 +102,15 @@ function buried(course) {
   return [...ground, ...piers];
 }
 
-// A checkpoint is reached when its row `at` comes down to RESPAWN_Y, which is the record's dist: at + onLine. A respawn puts the ship on
-// that row, so the stretch runs from there (the row itself is the checkpoint's) up to the top of the screen at that dist, and RESPAWN_SAFE s
-// of scroll more. The start is checkpoint 0 (course-check.js startCheck, dist 0), so the same code gives its stretch.
+// A checkpoint is reached when its row `at` comes down to RESPAWN_Y, which is the record's dist: at + onLine. A respawn rebuilds the ground from
+// the rows after that dist, so the stretch is the respawn's own window: the spawn rows (record, record + speed * RESPAWN_SAFE], RESPAWN_SAFE s of
+// scroll (the owner's word, 2026-11-29: the lantern's calm was 6 s and burned a weapon). The start is checkpoint 0 (course-check.js startCheck,
+// dist 0), so the same code gives its stretch.
 const stretchesOf = (level) => { // [name, lo, hi] of the start's and each checkpoint's stretch, the spawn rows (lo, hi]
   const { speed, spawns } = level.course;
   const onLine = RESPAWN_Y - SPAWN_Y;
-  const reached = spawns.filter((e) => e.kind === 'checkpoint').map((e) => [`the checkpoint at ${e.at}`, e.at + onLine]);
-  return [['the start', startCheck(level).dist], ...reached].map(([name, dist]) => [name, dist - onLine, dist + speed * RESPAWN_SAFE]);
+  const reached = spawns.filter((e) => e.kind === 'checkpoint').map((e) => [`the checkpoint at ${e.at}`, e.at + onLine]); // [name, the record's dist]
+  return [['the start', startCheck(level).dist], ...reached].map(([name, dist]) => [name, dist, dist + speed * RESPAWN_SAFE]);
 };
 export const namedStretches = stretchesOf;
 export const quietStretches = (level) => stretchesOf(level).map(([, lo, hi]) => [lo, hi]);

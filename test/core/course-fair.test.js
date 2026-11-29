@@ -9,6 +9,7 @@ import { HOLD_Y, GATE_DY_MAX, stopAt } from '../../src/core/course-hold.js';
 import { bandAt } from '../../src/core/course-terrain.js';
 import { CURTAIN_W } from '../../src/core/patterns.js';
 import { unfair, HARMLESS } from './course-fair-kit.js';
+import { ON_LINE } from './course-lively-kit.js';
 import { curtains, CURTAIN } from './course-fair-wood.js';
 import { courseLevel, air, col, checkpoint, hold, thorn, hedge, pillarInWay, OPEN_HEDGE, THORN_W, FAIR_COURSE, FAIR_SPEED, FAIR_CP_AT, FAIR_QUIET_END, FAIR_HEDGE_AT } from './course-kit.js';
 
@@ -85,9 +86,9 @@ const BROKEN = [
     put(d, pillarInWay(open));
   }],
   ['shoot', 'a hedge across the band whose pieces take longer to break than it takes to scroll to the free zone', (d) => putAll(d, hedge(FAIR_HEDGE_AT, { hp: TOUGH }))],
-  ['quiet', 'an entry just after the checkpoint', (d) => put(d, air({ at: FAIR_CP_AT + 50 }))],
+  ['quiet', 'an entry just after the checkpoint\'s record', (d) => put(d, air({ at: FAIR_CP_AT + ON_LINE + 1 }))],
   ['quiet', 'an entry on the last px of the checkpoint\'s stretch', (d) => put(d, air({ at: FAIR_QUIET_END }))],
-  ['quiet', 'an entry in the start\'s stretch', (d) => put(d, air({ at: 0 }))],
+  ['quiet', 'an entry in the start\'s stretch', (d) => put(d, air({ at: 1 }))],
   ['open', 'the walls closing in at the end of the checkpoint\'s stretch', (d) => { d.walls[5][1] = 100; }],
   ['open', 'the start not open to the width', (d) => { d.walls[0][2] = WIDTH - 100; }],
   ['length', 'a leg that ends on its hold but runs past its run-out', (d) => { d.length += 100; }],
@@ -117,6 +118,8 @@ test('the edges of the rules: what is allowed', () => {
   assert.deepEqual(unfair(courseLevel(changed(steepest))).map(ruleOf).filter((r) => r === 'slope'), [], 'a slope of exactly the most is allowed');
   const edges = (d) => { // an entry at the checkpoint's own row, and one the px past the stretch
     put(d, air({ at: FAIR_CP_AT }));
+    put(d, air({ at: FAIR_CP_AT + ON_LINE })); // the record's own row is the last row before the window
+    put(d, air({ at: 0 })); // the start's own row too
     put(d, air({ at: FAIR_QUIET_END + 1 }));
     put(d, air({ at: FAIR_SPEED * RESPAWN_SAFE + 1 })); // past the start's stretch, and before the first entry
   };
@@ -138,9 +141,9 @@ test('the edges of the rules: what is allowed', () => {
 
 test('a stone may stand in a quiet stretch (it never rams or fires), and a turret may not', () => {
   assert.deepEqual(HARMLESS, ['stone']);
-  const stone = { kind: 'stone', at: FAIR_CP_AT + 50, x: MID_X };
+  const stone = { kind: 'stone', at: FAIR_CP_AT + ON_LINE + 50, x: MID_X };
   assert.deepEqual(unfair(courseLevel(changed((d) => put(d, stone)))), []);
-  const turret = { ...first(FAIR_COURSE, 'turret'), at: FAIR_CP_AT + 50, x: MID_X };
+  const turret = { ...first(FAIR_COURSE, 'turret'), at: FAIR_CP_AT + ON_LINE + 50, x: MID_X };
   assert.deepEqual(rulesOf(changed((d) => put(d, turret))), ['quiet']);
 });
 

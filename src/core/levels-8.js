@@ -45,12 +45,13 @@ const STRETCH_1 = [
   air(4200, 'g', 'swoop', 1260, 'fan'), air(4400, 'd', 'cross', LEFT, 'aimed'), air(4700, 'g', 'swoop', 560, 'aimed'),
   stone(5120, 1360), // the lantern's quiet stretch: a stone on the screen from its arrival
   lantern(LANTERN_1, 'seed'),
+  air(5450, 'g', 'swoop', 1000, 'aimed'), air(5750, 'g', 'cross', LEFT, 'aimed') // the freed rows: a respawn (record 6180) skips these, so only the window after it is quiet
 ];
 
 // Stretch 2, the ground wakes: turrets fire, crates hold pickups, pillars stand in the river (the shots wear one down, as they do a turret: hp
 // is course-ground.js GROUND_HP), the walls pinch into a gorge, and a bridge carries a pair of turrets side by side (a seed between them hurts both).
 const STRETCH_2 = [
-  stone(5900, 600), stone(6200, 1300), stone(6200, 640), // the quiet stretch goes on: the stones a respawn at the lantern rebuilds
+  stone(5900, 600), air(6050, 'g', 'swoop', 700, 'aimed'), stone(6200, 1300), stone(6200, 640), // the quiet stretch goes on: the stones a respawn at the lantern rebuilds
   turret(6700, 700), air(6900, 'g', 'swoop', 1344, 'aimed'),
   crate(7200, 1130, 2), air(7400, 'u', 'cross', LEFT, 'fan'),
   turret(7700, 1100), crate(8000, 560, 2, 'bomb'),
@@ -61,6 +62,7 @@ const STRETCH_2 = [
   crate(11000, 960, 2, 'life'), air(11300, 'd', 'dive', 800, 'aimed'), air(11600, 'u', 'swoop', 1200, 'ring'),
   stone(12120, 1360), // the second lantern's arrival
   lantern(LANTERN_2),
+  air(12700, 'g', 'swoop', 900, 'aimed'), air(13000, 'g', 'cross', RIGHT, 'aimed'), // the freed rows (record 13180)
 ];
 
 // Stretch 3, the Grey Gate: faster craft and dives, turrets on both banks, a last bomb before the hold. Then the hold itself: the dolmen,

@@ -11,7 +11,7 @@ import { namedStretches, quietStretches } from './course-fair-kit.js';
 import { steer, CLEAR_PARS } from './course-clear-kit.js';
 
 // The pacing rules of world 22 (the pacing design, 2026-11-29). A leg's id joins LIVELY in its own data task, and from then on it keeps them.
-//   stones   a stone stands on the screen all through the quiet stretch of the start and of every checkpoint, from the lantern's arrival to hi. At every dist
+//   stones   a stone stands on the screen from the lantern's arrival (the record's dist less ON_LINE) to the end of the quiet stretch (hi) of the start and of every checkpoint. At every dist
 //            (course.dist) some stone's screen row, SPAWN_Y + dist - at, lies in [0, HEIGHT]. A respawn clears the ground and rebuilds it from the rows after
 //            the record's dist (lo + ON_LINE), so after that dist only a stone with at > record counts, and it counts ENTRY_GAP rows before it spawns
 //   action   on the clear kit's flight (invulnerable, steer), no run of more than ACTION_GAP_MAX s with no live air craft in view, no enemy bullet and no live turret in view;
@@ -28,14 +28,14 @@ export const LIVELY = ['w22-1', 'w22-2', 'w22-3', 'w22-4', 'w22-5', 'w22-6']; //
 
 export function stoneless(level) {
   const stones = level.course.spawns.filter((e) => e.kind === 'stone');
-  return namedStretches(level).flatMap(([name, lo, hi]) => {
-    const record = lo + ON_LINE;
+  return namedStretches(level).flatMap(([name, record, hi]) => {
+    const lo = record - ON_LINE; // the lantern's arrival
     for (let dist = Math.max(lo, 0); dist <= hi; dist++) { // the start's dist runs from 0, a checkpoint's from its arrival at lo
       const seen = (s) => {
         const y = SPAWN_Y + dist - s.at;
         return dist <= record ? y >= 0 && y <= HEIGHT : s.at > record && s.at <= dist + ENTRY_GAP && y <= HEIGHT;
       };
-      if (!stones.some(seen)) return [`stones: no stone on the screen at dist ${dist}, in the stretch of ${name}, (${lo}, ${hi}]`];
+      if (!stones.some(seen)) return [`stones: no stone on the screen at dist ${dist}, in the stretch of ${name}, (${record}, ${hi}]`];
     }
     return [];
   });

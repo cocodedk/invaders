@@ -17,12 +17,13 @@ export const STRETCH_1 = [
   stone(1800, 500), stone(2500, 1400), turret(2800, 700), stack(3100, 1300), air(3500, 'g', 'swoop', 700, 'aimed'), turret(4300, 300), turret(4400, 1620), air(4400, 'g', 'swoop', 1300, 'aimed'), // the first kiln stack, alone: nothing else comes up for a screen of scroll on either side of it
   stone(4500, 600), turret(4540, 1000), stone(4800, 1300), phoenix(5700, 960), // the first phoenix, alone: it swoops, sheds ash, stoops; downed, its heap stirs and it rises again
   stone(6100, 700), stone(6900, 1240), stone(7200, 700), lantern(LANTERN_1, 'light'), // the lantern's quiet stretch: a stone on the screen from its arrival
-  stone(7800, 1240), stone(8200, 700), // the quiet stretch goes on: the stones a respawn at the lantern rebuilds
+  air(7350, 'g', 'swoop', 600, 'aimed'), air(7550, 'g', 'cross', RIGHT, 'aimed'), stone(7800, 1240), // the freed rows (the record is 8180): a respawn skips these; nothing but stones within the phoenix's 1160 (the bird rule)
+  stone(8200, 700), // the quiet stretch goes on: the stones a respawn at the lantern rebuilds
 ];
 
 export const STRETCH_2 = [
   phoenix(8800, 960), // right after the lantern: a phoenix over open meadow, alone
-  stone(9500, 1400), air(10300, 'g', 'swoop', 1300, 'aimed'), crate(10500, 960, 2, 'bomb'),
+  stone(9500, 1400), air(10300, 'g', 'swoop', 1300, 'aimed'), crate(10500, 960, 2, 'bomb'), turret(10850, 1500),
   stack(11100, 560), stack(11100, 1360), phoenix(11400, 960), stack(11800, 960), // the row, and a phoenix weaving between its stacks
   air(12300, 'u', 'cross', LEFT, 'fan'), smudge(12600, 700), turret(12900, 300), turret(12900, 1620),
   stack(13400, 420), stack(13400, 1500), phoenix(13800, 700), crate(14400, 1130, 2, 'life'), air(14800, 'd', 'dive', 800, 'aimed'),
