@@ -5,6 +5,7 @@ import { LOCK_T, STOOP_WARN, STOOP_V } from '../../src/core/course-phoenix.js';
 import { STACK_H, PLUME_R } from '../../src/core/course-stack.js';
 import { LIGHT } from '../../src/core/course-kindle.js';
 import { LONE_GAP } from './course-fair-flats.js';
+import { HARMLESS } from './course-fair-kit.js';
 import { rowsOf, blocksOf, widestGap } from './course-fair-rows.js';
 
 // The data rules of the Kiln Downs (world 22, Leg 6) that course-fair-kit.js unfair() adds to the course's own. Pure, as the kit is; each
@@ -12,8 +13,8 @@ import { rowsOf, blocksOf, widestGap } from './course-fair-rows.js';
 //   phoenix  no phoenix is still alive when a hold starts (the scroll stops): a phoenix is gone PHOENIX_STAY s after it spawns (its stoop is the
 //            longest it stays; a bird the player downs and its heap's rise are the player's own), so the last one comes up that long before the
 //            stop, and a hold's flights are never phoenixes (the hold's own elder is not a flight)
-//   bird     the first phoenix, and the first after the lantern that grants the light, come alone: no spawn but a lantern within LONE_GAP px of
-//            scroll of one, so the heap, the loop and the ring are met one at a time
+//   bird     the first phoenix, and the first after the lantern that grants the light, come alone: no spawn but a lantern or a HARMLESS one (a stone) within
+//            LONE_GAP px of scroll of one, so the heap, the loop and the ring are met one at a time (a stone is no one to call or loop round)
 //   stack    the stacks and their plumes (a disc of PLUME_R round the stack's top) leave BAND_MIN of the band open at every row they cover, so a
 //            plume never spans the band (a lantern's quiet stretch is course-fair-kit.js quiet())
 
@@ -42,7 +43,7 @@ export function bird(course) {
   const light = spawns.find((e) => e.kind === 'checkpoint' && e.grants === LIGHT);
   const after = light && all.find((d) => d.at > light.at);
   return [all[0], after].filter(Boolean).flatMap((d) => spawns
-    .filter((e) => e !== d && e.kind !== 'checkpoint' && Math.abs(e.at - d.at) < LONE_GAP)
+    .filter((e) => e !== d && e.kind !== 'checkpoint' && !HARMLESS.includes(e.kind) && Math.abs(e.at - d.at) < LONE_GAP)
     .map((e) => `bird: the ${e.kind} at ${e.at} is within ${LONE_GAP} of the phoenix at ${d.at}`));
 }
 

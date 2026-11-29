@@ -5,7 +5,7 @@
 import { WIDTH as W } from './kinds.js';
 import { hpFor, END_RUN } from './course-kinds.js';
 import { stopAt, ELDER_PHOENIX_DY_MAX } from './course-hold.js';
-import { course, LAND_KILNS, air, smudge, dragon, turret, crate, stack, phoenix, LEFT, RIGHT } from './levels-8-kit.js';
+import { course, LAND_KILNS, air, smudge, dragon, turret, crate, stack, phoenix, stone, LEFT, RIGHT } from './levels-8-kit.js';
 import { STRETCH_1, STRETCH_2 } from './levels-8-kilns-open.js';
 
 const GATE_HP = hpFor('gate');
@@ -18,12 +18,13 @@ const WALLS = [
 ];
 
 const STRETCH_3 = [
+  stone(16300, 700), stone(16650, 1240), stone(17000, 700), // the second lantern's quiet stretch, as the first
   phoenix(17300, 700), phoenix(17660, 1300), // two phoenixes at once: call the firebird round the first and let its ring cut the second
   stack(18400, 600), smudge(18700, 1300), stack(19000, 1400), turret(19300, 560), turret(19300, 1360), crate(19500, 960, 2, 'bomb'),
-  dragon(20900, 960), // a dragon coiling alone: call it and lead its wash over fresh ash
+  dragon(20900, 960), stone(21000, 1400), // a dragon coiling alone: call it and lead its wash over fresh ash
   phoenix(22100, 700), stack(22600, 1500), air(22900, 'u', 'cross', LEFT, 'homing'), stack(23400, 400), phoenix(23800, 1200),
   turret(24300, 700), turret(24300, 1220), crate(24600, 960, 2, 'life'), smudge(25000, 600), air(25500, 'g', 'dive', 640, 'aimed'),
-  air(25600, 'g', 'dive', 1280, 'aimed'), smudge(26000, 960), air(26400, 'u', 'cross', RIGHT, 'ring'),
+  air(25600, 'g', 'dive', 1280, 'aimed'), smudge(26000, 960), stone(26400, 1500), air(26400, 'u', 'cross', RIGHT, 'ring'),
   {
     // The Great Kiln: three fire-mouths in a row, a loop's width and more from one another; the elder phoenix circles them while it lives (course-hold.js,
     // course-elder-phoenix.js). Smudges and swoops come round again every `period` s once it is gone.

@@ -109,6 +109,7 @@ test('the first phoenix and the first after the lantern that grants the light co
   assert.match(bird(withSpawns(byAt([...base, near(3000 + LONE_GAP - 1)])))[0], /^bird: /);
   assert.match(bird(withSpawns(byAt([...base, near(9000 - LONE_GAP + 1)])))[0], /^bird: /);
   assert.deepEqual(bird(withSpawns(byAt([...base, near(9000 + LONE_GAP)]))), []);
+  assert.deepEqual(bird(withSpawns(byAt([...base, { kind: 'stone', at: 3000 + 50, x: 960 }]))), [], 'a stone is harmless: it may stand in the window');
   assert.deepEqual(bird(withSpawns(byAt([...base, BIRD(9000 + LONE_GAP), BIRD(9000 + LONE_GAP + 1)]))), [], 'the third and later may come together');
 });
 
@@ -138,5 +139,5 @@ test('Leg 6 can be cleared: a steered, unhittable flight reaches the end of its 
 
 // A swallowed entry once slipped through; re-take this number from `levelById('w22-6').course.spawns.length` when the course data is changed on purpose.
 test('Leg 6 keeps every spawn it was authored with', () => {
-  assert.equal(leg.course.spawns.length, 52);
+  assert.equal(leg.course.spawns.length, 75);
 });
