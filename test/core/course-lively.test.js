@@ -6,7 +6,7 @@ import { HOLD_Y } from '../../src/core/course-hold.js';
 import { quietStretches } from './course-fair-kit.js';
 import { stoneless, bareGround, pacing, respawnCalms, RESPAWN_CALM_MAX, ACTION_GAP_MAX, GROUND_GAP_MAX, LIVELY, ON_LINE, ENTRY_GAP } from './course-lively-kit.js';
 import { levelById } from '../../src/core/levels.js';
-import { aloneGaps, lonely, LONE } from './course-lively-hunt.js';
+import { aloneGaps, lonely, hunt, LONE } from './course-lively-hunt.js';
 import { courseLevel, FAIR_COURSE, FAIR_CP_AT, air, col, checkpoint } from './course-kit.js';
 
 // The pacing rules (world 22): a leg listed in LIVELY keeps them. A leg's data task adds its id.
@@ -76,6 +76,10 @@ test('every lively leg has a stone on the screen all through its quiet stretches
     assert.equal(calms.length, 2, id); // a death at each of the leg's two lanterns
     for (const c of calms) assert.ok(c.secs <= RESPAWN_CALM_MAX, `${id} lantern ${c.at}: ${c.secs} s`);
   }
+});
+
+test('a fast-shooting hunter meets no quiet stretch longer than ACTION_GAP_MAX in any lively leg', () => {
+  for (const id of LIVELY) assert.deepEqual(hunt(levelById(id)), [], id);
 });
 
 test('after a lone creature comes up, a hunter never waits longer than ACTION_GAP_MAX for the next fight (Legs 3-6)', () => {

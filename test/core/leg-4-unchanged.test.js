@@ -25,8 +25,9 @@ import { stateHash } from '../../src/core/state-hash.js';
 // Re-taken again on purpose (2026-11-29, trophies task 1): a defeated Smudge, Flock, Kite Train, dragon, phoenix and the first piece of a hedge now drop a trophy instead of a random pickup (no rng draw), so the drops, and with them every flight, moved.
 // Re-taken again on purpose (2026-11-29, trophies task 2): the curtain and the thorns now act when the flight catches them (bullets they break pay the cut score, thorns hurt what they touch), so the values they changed moved (the counts of kills, hits and fire hardly did).
 // Re-taken again on purpose (2026-11-29, trophies task 3): the Flock's motes and the Kite Train's kites now act when the flight catches them, so the fold, the end state, the kills and the shots moved (the clear kit catches none, so its clear did not).
+// Re-taken again on purpose (2026-11-29, trophies task 8): flights for a fast shooter, one more swoop before the second lantern, so the clear kit's flight moved (tick 7627 to 7429, score 164800 to 208450); the autopilot's fold did not.
 const LEG_4_FINGERPRINT = {fold: 1790419370, end: '3600:64290:9bff5e27e2802687', pickup: 9, power: 10, kill: 59, shipHit: 0, fire: 412};
-const LEG_4_CLEAR = {state: 'cleared', tick: 7627, score: 164800, hash: '7627:164800:5357ed7deb8c19fb'};
+const LEG_4_CLEAR = {state: 'cleared', tick: 7429, score: 208450, hash: '7429:208450:2d6d7bccff8e1bbf'};
 
 test('w22-4 plays out exactly as it did before Leg 5, flown by the autopilot', () => {
   assert.deepEqual(fingerprint('w22-4'), LEG_4_FINGERPRINT);
