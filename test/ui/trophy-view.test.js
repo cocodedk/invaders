@@ -25,6 +25,7 @@ const LOOK22 = LOOKS[21];
 const GRADIENTS = ['createRadialGradient', 'createLinearGradient', 'createConicGradient'];
 const MIN_CONTRAST = 3; // WCAG's floor for a graphic against its ground
 const MIN_HUE_GAP = 40; // degrees between any trophy colour and the enemy's violet
+const RED = '#ff0000'; // pure red, the hue of the arrows the owner took for incoming fire
 const hue = (hex) => {
   const [r, g, b] = rgb(hex).map((v) => v / 255);
   const d = Math.max(r, g, b) - Math.min(r, g, b);
@@ -90,6 +91,7 @@ test('no trophy colour is the enemy violet', () => {
 test('the motes read on the parchment: a contrast of at least 3, and not the enemy fire\'s hue', () => {
   assert.ok(contrast(TROPHY_COLOURS.motes, PAL.parchment) >= MIN_CONTRAST, String(contrast(TROPHY_COLOURS.motes, PAL.parchment)));
   assert.ok(gap(hue(TROPHY_COLOURS.motes), hue(PAL.violet)) >= MIN_HUE_GAP);
+  assert.ok(gap(hue(TROPHY_COLOURS.motes), hue(RED)) >= MIN_HUE_GAP, 'red reads as incoming fire'); // the owner, 2026-11-19 and 2026-11-29
   const { ctx } = recorder();
   const modes = [];
   const spy = new Proxy(ctx, { set: (o, k, v) => { if (k === 'globalCompositeOperation') modes.push(v); return Reflect.set(o, k, v); } });

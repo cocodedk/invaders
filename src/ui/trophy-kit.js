@@ -3,7 +3,7 @@
 export const TROPHY_COLOURS = {
   curtain: '#3a7f9a', // the Smudge's ink, turned to blue-teal
   thorns: '#5f8f2a', // bramble green
-  motes: '#c23a68', // the Flock's colour, a deeper rose: a contrast of 3 or more on the parchment (trophy-view.test.js)
+  motes: '#1f7f7a', // deep teal: a contrast of 3 or more on the parchment, and far from red, which the owner reads as incoming fire (trophy-view.test.js)
   kites: '#d9772f', // a kite's paper, orange
   coil: '#b3a02a', // the dragon's paper scales, olive gold
   rebirth: '#f26a3a', // the phoenix's ember
