@@ -31,11 +31,16 @@ function drawThorns(ctx, s, t) {
 
 function drawMotes(ctx, world) {
   const sprite = star(C.motes);
+  const put = (x, y, r, a) => { // solid, not 'lighter': light added to the parchment's light would vanish
+    ctx.globalAlpha = a;
+    ctx.drawImage(sprite, x - r, y - r, 2 * r, 2 * r);
+    ctx.globalAlpha = 1;
+  };
   for (const a of world.ship.motes) {
     const p = moteAt(world.ship, a);
-    addGlow(ctx, sprite, p.x, p.y, MOTE_GLOW, 0.95);
+    put(p.x, p.y, MOTE_GLOW, 0.95);
   }
-  for (const m of moteShots(world)) addGlow(ctx, sprite, m.x, m.y, MOTE_GLOW * (m.r / MOTE_R), 1);
+  for (const m of moteShots(world)) put(m.x, m.y, MOTE_GLOW * (m.r / MOTE_R), 1);
 }
 
 function drawKites(ctx, s) {

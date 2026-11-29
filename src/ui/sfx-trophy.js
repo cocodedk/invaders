@@ -22,6 +22,7 @@ export const CAUGHT = {
   motes: { degrees: [4, 7, 9, 11, 14], octave: 5, gap: 0.05, dur: 0.18, peak: 0.06, ratio: 3.51, index: 0.6 }, // a scatter of glass pips
   kites: { degrees: [0, 4, 7], octave: 5, gap: 0.09, dur: 0.3, peak: 0.07, wave: 'triangle', glide: { f0: 500, f1: 1100, dur: 0.35, peak: 0.05 } }, // a string tightening and a lift
   coil: { degrees: [0, 2, 4, 7, 4, 2], octave: 4, gap: 0.06, dur: 0.22, peak: 0.07, ratio: 2, index: 0.5 }, // a body winding round: notes up and back down the scale
+  rebirth: { degrees: [0, 4, 7], octave: 4, gap: 0.1, dur: 0.6, peak: 0.06, ratio: 2, index: 0.4 }, // a warm low chord rising: the flame is held, not yet spent (the burst is `rebirth` below)
 };
 const caught = (a, o) => o.degrees.forEach((deg, i) => (o.ratio
   ? fm(a, { t: a.t + i * o.gap, f0: noteHz(a.kit, deg, o.octave), ratio: o.ratio, index: o.index, dur: o.dur, peak: o.peak, cut: 7000 })
@@ -32,6 +33,7 @@ export const TROPHY_ON = {
   motes(a) { caught(a, CAUGHT.motes); },
   kites(a) { tone(a, { type: 'triangle', ...CAUGHT.kites.glide }); caught(a, CAUGHT.kites); },
   coil(a) { caught(a, CAUGHT.coil); },
+  rebirth(a) { caught(a, CAUGHT.rebirth); },
 };
 
 // A bullet the curtain breaks: a cloth's soft thud. One the coil breaks: a bright paper snap.

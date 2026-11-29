@@ -16,12 +16,14 @@ const { drawIcon, drawPickups } = await import('../../src/ui/pickups-view.js');
 const { drawArsenal } = await import('../../src/ui/arsenal-view.js');
 const { drawBolts } = await import('../../src/ui/shots-wander.js');
 const { LOOKS } = await import('../../src/ui/looks/index.js');
+const { contrast } = await import('./glass-env-kit.js');
 const { PAL } = await import('../../src/ui/wander-kit.js');
 const { rgb } = await import('../../src/ui/sprites.js');
 const { TROPHY_COLOURS } = await import('../../src/ui/trophy-kit.js');
 
 const LOOK22 = LOOKS[21];
 const GRADIENTS = ['createRadialGradient', 'createLinearGradient', 'createConicGradient'];
+const MIN_CONTRAST = 3; // WCAG's floor for a graphic against its ground
 const MIN_HUE_GAP = 40; // degrees between any trophy colour and the enemy's violet
 const hue = (hex) => {
   const [r, g, b] = rgb(hex).map((v) => v / 255);
@@ -83,6 +85,16 @@ test('no trophy colour is the enemy violet', () => {
   const violet = hue(PAL.violet);
   assert.equal(Object.keys(TROPHY_COLOURS).length, TROPHIES.length);
   for (const [kind, colour] of Object.entries(TROPHY_COLOURS)) assert.ok(gap(hue(colour), violet) >= MIN_HUE_GAP, kind + ' is too near the enemy fire');
+});
+
+test('the motes read on the parchment: a contrast of at least 3, and not the enemy fire\'s hue', () => {
+  assert.ok(contrast(TROPHY_COLOURS.motes, PAL.parchment) >= MIN_CONTRAST, String(contrast(TROPHY_COLOURS.motes, PAL.parchment)));
+  assert.ok(gap(hue(TROPHY_COLOURS.motes), hue(PAL.violet)) >= MIN_HUE_GAP);
+  const { ctx } = recorder();
+  const modes = [];
+  const spy = new Proxy(ctx, { set: (o, k, v) => { if (k === 'globalCompositeOperation') modes.push(v); return Reflect.set(o, k, v); } });
+  drawArsenal(spy, setUp[MOTES_T](withPower(MOTES_T)), LOOK22, 1.3);
+  assert.ok(!modes.includes('lighter'), 'drawn solid: light added to light would vanish on parchment');
 });
 
 test('each effect draws from cached sprites, with no gradient and no shadow blur in a frame, and nothing without its power', () => {

@@ -95,5 +95,5 @@ export function arsenal(ctx, world, look, hud, t) {
   const a = note(hud, world, t);
   meter(ctx, world.ship, look, t);
   pips(ctx, world.ship, look);
-  if (a.hint) hint(ctx, a, t);
+  if (a.hint && !(world.ship.super > 0)) hint(ctx, a, t); // the super running means its key was pressed: no hint to give
 }

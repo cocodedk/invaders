@@ -129,6 +129,16 @@ test('the super hint shows when the meter fills, with the super key', () => {
   assert.ok(!hud(world, state, 1 + HINT_SECS + 0.1).includes(hintText('super')));
 });
 
+test('the super hint is not drawn while the super runs', () => {
+  const world = w22();
+  const state = {};
+  world.ship.meter = SUPER_KILLS;
+  assert.ok(hud(world, state, 1).includes(hintText('super')), 'drawn when the meter fills');
+  world.ship.super = SUPER_SECS;
+  world.ship.meter = 0;
+  assert.ok(!hud(world, state, 1.5).includes(hintText('super')), 'not while it runs');
+});
+
 test('the sound wave and the flame have no key, so no hint', () => {
   for (const kind of [SONIC, FLAME]) {
     const world = w22();

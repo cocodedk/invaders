@@ -61,6 +61,8 @@ const allyParts = ({ ally, called }) => [
   ...(called > 0 ? ['called', called] : []),
   ...(ally ? ['ally', round(ally.t), ally.path.length, ...points(ally.path), ally.wake.length, ...points(ally.wake)] : []),
 ];
+// The thorn hedges that have paid their trophy (world 22), by row, once any has; else nothing is added.
+const hedgeParts = ({ hedgesPaid }) => (hedgesPaid?.length ? ['hedges', ...hedgesPaid.map(round)] : []);
 const courseParts = ({ course }) => {
   if (!course) return [];
   const { held, respawn, ground, seeds } = course;
@@ -70,7 +72,8 @@ const courseParts = ({ course }) => {
     seeds.length, ...seeds.map((s) => `${round(s.x)},${round(s.at)},${round(s.t)}`), ...lineParts(course), ...allyParts(course),
     ...(course.abilities.includes('lasso') ? ['lasso', round(course.lassoCool)] : []), // Leg 3's lasso rest, once held, else nothing is added
     ...(course.fire ? ['fire', round(course.fire.t), round(course.fire.x), round(course.fire.y), round(course.fire.a), course.fire.trail.length] : []),
-    ...(course.kindled > 0 ? ['kindled', course.kindled] : [])]; // Leg 6's kindles, once any
+    ...(course.kindled > 0 ? ['kindled', course.kindled] : []), // Leg 6's kindles, once any
+    ...hedgeParts(course)];
 };
 
 // World 22's arsenal, on the ship, when any of it is in play (a world without it adds nothing): the stealth charges and clock and where the decoy

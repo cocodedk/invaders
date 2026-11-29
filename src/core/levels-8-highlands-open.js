@@ -15,7 +15,7 @@ export const STRETCH_1 = [
   air(2100, 'g', 'cross', RIGHT, 'fan'), crate(2400, 960, 2), ...stoneRow(2600, 200, 760, 140), turret(2700, 1000), turret(2700, 1300),
   flock(3000, 1400), air(3200, 'g', 'swoop', 640, 'aimed'), smudge(3400, 1200), air(3600, 'd', 'cross', LEFT, 'aimed'),
   ...stoneRow(3700, 1200, 1600, 130), turret(3750, 900), air(3900, 'g', 'swoop', 900, 'aimed'),
-  stone(4900, 1240), train(5200, 960), stone(5900, 700), turret(6360, 1100), // the first Kite Train, alone: nothing else comes up for a screen of scroll on either side of it
+  stone(4900, 1240), train(5200, 960), stone(5900, 700), turret(6360, 1100), // the first Kite Train, alone: no flight fills the screen once it is gone: the alone time is halved (the owner, 2026-11-29; aloneGaps in test/core/course-lively-hunt.js)
   air(6750, 'g', 'swoop', 1000, 'aimed'), stone(6900, 700), air(7000, 'g', 'swoop', 1000, 'aimed'), stone(7200, 1240), lantern(LANTERN_1, 'brush'), // the lantern's quiet stretch: a stone on the screen from its arrival
   air(7350, 'g', 'swoop', 600, 'aimed'), air(7550, 'g', 'cross', RIGHT, 'aimed'), air(7750, 'g', 'swoop', 1300, 'aimed'), // the freed rows (the record is 8180): a respawn skips these
   stone(7800, 700), turret(8050, 1000), /* in view as the lantern is reached (see levels-8.js) */ stone(8200, 1240), // the quiet stretch goes on: the stones a respawn at the lantern rebuilds
