@@ -117,6 +117,8 @@ test('the first train and the first after the brush come alone: a spawn within L
   assert.match(alone(withSpawns([...base, near(3000 + LONE_GAP - 1)].sort((a, b) => a.at - b.at)))[0], /^alone: /);
   assert.match(alone(withSpawns([...base, near(9000 - LONE_GAP + 1)].sort((a, b) => a.at - b.at)))[0], /^alone: /);
   assert.deepEqual(alone(withSpawns([...base, near(9000 + LONE_GAP)].sort((a, b) => a.at - b.at))), []);
+  const rock = (at) => ({ kind: 'stone', at, x: 500 });
+  assert.deepEqual(alone(withSpawns([...base, rock(3000 + 1)].sort((a, b) => a.at - b.at))), [], 'a stone is harmless: it may stand in the window');
 });
 
 test('a gust lane over a hold\'s stop, in a lantern\'s quiet stretch, or faster than GUST_V_MAX is caught by the gust rule', () => {
@@ -141,5 +143,5 @@ test('Leg 4 can be cleared: a steered, unhittable flight reaches the end of its 
 
 // A swallowed entry once slipped through; re-take this number from `levelById('w22-4').course.spawns.length` when the course data is changed on purpose.
 test('Leg 4 keeps every spawn it was authored with', () => {
-  assert.equal(leg.course.spawns.length, 114);
+  assert.equal(leg.course.spawns.length, 129);
 });

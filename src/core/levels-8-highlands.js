@@ -5,7 +5,7 @@
 import { WIDTH as W } from './kinds.js';
 import { hpFor, END_RUN } from './course-kinds.js';
 import { stopAt, GATE_DY_MAX } from './course-hold.js';
-import { course, LAND_HIGHLANDS, air, smudge, flock, train, turret, crate, shardRow, shard, LEFT, RIGHT } from './levels-8-kit.js';
+import { course, LAND_HIGHLANDS, air, smudge, flock, train, turret, crate, shardRow, shard, stone, LEFT, RIGHT } from './levels-8-kit.js';
 import { LANTERN_2, STRETCH_1, STRETCH_2 } from './levels-8-highlands-open.js';
 
 const GATE_HP = hpFor('gate');
@@ -34,10 +34,11 @@ const GUSTS = [
 ];
 
 const STRETCH_3 = [
-  train(17200, 960), smudge(17500, 600), smudge(17700, 1300), flock(17900, 960), air(18100, 'u', 'cross', LEFT, 'fan'),
+  stone(16300, 700), stone(16600, 1240), // the second lantern's quiet stretch, as the first
+  train(17200, 960), stone(17500, 700), smudge(17500, 600), smudge(17700, 1300), flock(17900, 960), air(18100, 'u', 'cross', LEFT, 'fan'),
   air(18300, 'g', 'swoop', 640, 'aimed'), crate(18500, 960, 2, 'bomb'), ...shardRow(18700, 400, 1500, 275), air(19000, 'd', 'dive', 900, 'aimed'),
   train(19400, 700), turret(19900, 560), turret(19900, 1360), flock(20400, 1300), smudge(20600, 800), air(20900, 'a', 'swoop', 1000, 'homing'),
-  ...shardRow(21200, 300, 1700, 350), train(21900, 1200), air(22200, 'u', 'cross', RIGHT, 'ring'), flock(22800, 700), crate(23100, 960, 2, 'life'),
+  ...shardRow(21200, 300, 1700, 350), train(21900, 1200), stone(22100, 700), air(22200, 'u', 'cross', RIGHT, 'ring'), flock(22800, 700), crate(23100, 960, 2, 'life'),
   shard(23300, 960), turret(23400, 560), turret(23400, 1360), smudge(23700, 1000), air(23900, 'd', 'dive', 1100, 'aimed'), train(24300, 960),
   air(24800, 'a', 'swoop', 1000, 'homing'), turret(25000, 520), turret(25000, 1400), air(25200, 'd', 'dive', 800, 'aimed'),
   ...shardRow(25500, 500, 1420, 460), crate(26000, 960, 2), air(26200, 'g', 'dive', 640, 'aimed'), air(26300, 'g', 'dive', 1280, 'aimed'),

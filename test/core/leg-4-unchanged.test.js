@@ -12,8 +12,11 @@ import { stateHash } from '../../src/core/state-hash.js';
 //   - the clear kit's flight: when it clears, its tick, its score and the state hash.
 // They are data measured from play and have no script: to re-take them, run fingerprint('w22-4') and flyCourse(levelById('w22-4')) and write
 // down what comes out. Re-take them only on purpose: if a change to the course core moves them, it leaked into Leg 4.
-const LEG_4_FINGERPRINT = {fold: -1791178187, end: '3600:61550:4574a6e537ce5c89', pickup: 7, power: 9, kill: 58, shipHit: 0, fire: 465};
-const LEG_4_CLEAR = {state: 'cleared', tick: 7627, score: 152470, hash: '7627:152470:a2e33d3a31ef88e7'};
+// Re-taken on purpose for the pacing design (2026-11-29): Leg 4's data gained stones at its start and lanterns and in its bare ground (harmless, shootable
+// ground objects that fill the quiet and bare stretches), so the fold, the end state, the score and the hash moved (before: kill 58, shipHit 0; after: kill 58,
+// shipHit 0; the clear tick is the same, 7627).
+const LEG_4_FINGERPRINT = {fold: 1017011045, end: '3600:63650:e9ba55ca0eaaef6c', pickup: 7, power: 9, kill: 58, shipHit: 0, fire: 465};
+const LEG_4_CLEAR = {state: 'cleared', tick: 7627, score: 163160, hash: '7627:163160:12eb69762a0a2b3d'};
 
 test('w22-4 plays out exactly as it did before Leg 5, flown by the autopilot', () => {
   assert.deepEqual(fingerprint('w22-4'), LEG_4_FINGERPRINT);
