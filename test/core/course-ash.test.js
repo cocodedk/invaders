@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import { hurtAlien } from '../../src/core/aliens.js';
 import { SPAWN_Y, BREAK_SECS, SHOT_SECS } from '../../src/core/course-kinds.js';
 import { hurtGround, GROUND_SCORE } from '../../src/core/course-ground.js';
-import { REBIRTH_SECS, REBIRTH_WARN } from '../../src/core/course-ash.js';
+import { REBIRTH_SECS, REBIRTH_WARN, dropAsh } from '../../src/core/course-ash.js';
 import { FALL_SECS, PHOENIX_N, PHOENIX_SCORE } from '../../src/core/course-phoenix.js';
-import { heaps, birds, folded, drained } from './course-ash-kit.js';
+import { SPEED, X, heaps, birds, folded, drained } from './course-ash-kit.js';
 import { TICK, step, seconds, ofType } from './world-kit.js';
+import { launched } from './course-kit.js';
+import { HEIGHT } from '../../src/core/kinds.js';
 
 const SLACK = 2 * SHOT_SECS;
 
@@ -27,7 +29,7 @@ test('a fold leaves one heap where the body was, with its countdown, the bird x,
   assert.ok(g.hp > 0 && g.rise > REBIRTH_SECS - 0.1 && g.rise <= REBIRTH_SECS);
   const y = g.y;
   seconds(w, 1);
-  assert.ok(Math.abs(g.y - (y + 60)) < 1e-6, 'one second of scroll moves it by the scroll');
+  assert.ok(Math.abs(g.y - (y + SPEED)) < 1e-6, 'one second of scroll moves it by the scroll');
   assert.ok(Math.abs(g.y - (SPAWN_Y + w.course.dist - g.at)) < 1e-6);
 });
 
@@ -82,7 +84,7 @@ test('a reborn bird rises: it climbs from the heap to the swoop, in the time a b
 });
 
 test('a heap that scrolls off the bottom never rises', () => {
-  const { w } = folded(2, 600);
+  const { w } = folded(2, 10 * SPEED);
   const evs = drained(w, REBIRTH_SECS + 2);
   assert.equal(heaps(w).length, 0, 'gone with the land');
   assert.equal(ofType(evs, 'phoenixRise').length, 0);
@@ -148,3 +150,13 @@ test('the countdown runs while the scroll stands still', () => {
   assert.ok(Math.abs(g.rise - (rise - 1)) < 2 * TICK);
 });
 
+
+test('at the leg\'s own speed a heap downed in the top third rises while it is in view', () => {
+  const w = launched([], { starts: [], speed: SPEED });
+  const y = HEIGHT / 3;
+  dropAsh(w, X, y, X);
+  const [rise, ...more] = ofType(drained(w, REBIRTH_SECS + 0.2), 'phoenixRise');
+  assert.ok(rise && more.length === 0, 'it rose');
+  assert.ok(rise.y <= HEIGHT, 'on the screen, at y ' + rise.y);
+  assert.ok(Math.abs(rise.y - (y + SPEED * REBIRTH_SECS)) < 2 * SPEED * TICK);
+});

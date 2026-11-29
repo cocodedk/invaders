@@ -12,8 +12,8 @@ import { emit } from './util.js';
 // { x, y }; course-phoenix.js: straight up to the swoop's centre, then the swoop and the stoop round the heap's x). A heap that scrolls off the
 // bottom never rises. The ship's shots and seeds, a loop or a wash break it as any ground (hurtGround, BREAK_SECS.ash, quicker than the wait).
 
-export const REBIRTH_SECS = 6; // s from the fold to the rise
-export const REBIRTH_WARN = 2; // s before the rise that the heap stirs
+export const REBIRTH_SECS = 3; // s from the fold to the rise: at the leg's speed a heap downed in the top third is still in view when it is due
+export const REBIRTH_WARN = 1.5; // s before the rise that the heap stirs
 
 // A heap where a phoenix body folded at (x, y), its bird having been spawned at x0 (returned).
 export function dropAsh(world, x, y, x0) {

@@ -13,7 +13,7 @@ import { dropAsh } from './course-ash.js';
 // the centre's row, then circles for good: it never locks, never stoops, never leaves. Only the body sheds ash, as a young phoenix's (course-phoenix.js).
 // It counts as one flight (course-hold.js) and no other flight comes while it lives. The ring of fire never cuts it (course-firebird.js: elder).
 // Downed (the body at 0) every part folds with one 'phoenixFold' and one drop, and its heap falls on the orbit's centre, an 'ash' that is marked `elder`:
-// it stirs and rises as any heap, but the break of the hold takes it away with the elder (clearElderAsh).
+// it stirs and rises as any heap, but the break of the hold takes every heap away with the elder (clearElderAsh).
 
 export const ELDER_PHOENIX_N = 7; // parts, the body included
 export const ELDER_PHOENIX_HP = 2 * PHOENIX_HP; // hp of the body: twice a young phoenix's
@@ -93,7 +93,7 @@ export function stepElderPhoenix(world, dt) {
   }
 }
 
-// The break of the hold takes the elder's heap away with it (the aliens go with the flood, course-hold.js washAway).
+// The break of the hold takes every heap away with the elder, a reborn bird's too (the aliens go with the flood, course-hold.js washAway).
 export function clearElderAsh(world) {
-  for (const g of world.course.ground) if (g.kind === ASH && g.elder === true) g.hp = 0;
+  for (const g of world.course.ground) if (g.kind === ASH) g.hp = 0;
 }
