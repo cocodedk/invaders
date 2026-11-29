@@ -38,7 +38,7 @@ const STRETCH_1 = [
   ...hedge(4300, 90, 150, [380, 1180]), // a way round on the right
   air(4500, 'g', 'cross', RIGHT, 'aimed'), air(4600, 'g', 'swoop', 560, 'aimed'), smudge(4700, 1200),
   air(4900, 'u', 'swoop', 900, 'aimed'), air(5100, 'd', 'dive', 1000, 'aimed'), stone(5100, 700), // the lantern's quiet stretch: a stone on the screen from its arrival
-   crate(5300, 1100, 2, 'bomb'),
+  crate(5300, 1100, 2, 'bomb'),
   air(5500, 'g', 'swoop', 700, 'fan'), air(5700, 'g', 'cross', LEFT, 'aimed'), air(5900, 'c', 'swoop', 1300, 'aimed'),
   stone(6100, 700), // the lantern's quiet stretch: the stone that carries it on from the one at 5100
   lantern(LANTERN_1, 'line'),
@@ -57,7 +57,7 @@ const STRETCH_2 = [
   air(11700, 'u', 'swoop', 700, 'ring'), air(11900, 'g', 'cross', RIGHT, 'fan'), turret(12100, 640), turret(12100, 1280),
   air(12300, 'a', 'dive', 900, 'aimed'), air(12400, 'a', 'dive', 1020, 'aimed'), air(12600, 'g', 'swoop', 560, 'aimed'), air(12800, 'g', 'swoop', 1360, 'aimed'),
   crate(13100, 960, 2, 'bomb'), air(13300, 'd', 'cross', LEFT, 'aimed'), stone(13400, 1240), // the second lantern's arrival
-   air(13500, 'u', 'swoop', 1200, 'homing'),
+  air(13500, 'u', 'swoop', 1200, 'homing'),
   turret(13700, 520), turret(13700, 1400), air(13900, 'g', 'dive', 700, 'aimed'), air(14000, 'g', 'dive', 1220, 'aimed'), air(14200, 'c', 'swoop', 960, 'aimed'), stone(14300, 700),
   lantern(LANTERN_2),
 ];

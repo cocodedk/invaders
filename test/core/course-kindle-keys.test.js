@@ -74,7 +74,7 @@ test('the measure has KINDLE_STARTS starts, and keys and pointer each kindle a h
   const keys = measure('keys');
   const ptr = measure('ptr');
   assert.equal(keys.length, KINDLE_STARTS);
-  assert.equal(KINDLE_STARTS, 24);
+  assert.equal(KINDLE_STARTS, UNDER.length * RADII.length * LEADS.length * DELAYS.length, 'one start per combination of the parts');
   const n = (list) => list.filter((r) => r === 'kindle').length;
   assert.ok(n(ptr) >= POINTER_MIN, 'pointer ' + n(ptr) + ' of ' + KINDLE_STARTS + ': ' + ptr);
   assert.ok(n(keys) >= KEYS_MIN, 'keys ' + n(keys) + ' of ' + KINDLE_STARTS + ': ' + keys);

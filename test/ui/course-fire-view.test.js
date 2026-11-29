@@ -9,7 +9,7 @@ const F = await import('../../src/ui/course-fire-view.js');
 const P = await import('../../src/ui/course-sprites-phoenix.js');
 const { drawObjects } = await import('../../src/ui/course-objects.js');
 const { drawAliens } = await import('../../src/ui/aliens/index.js');
-const { REBIRTH_SECS, REBIRTH_WARN } = await import('../../src/core/course-ash.js');
+const { REBIRTH_SECS, REBIRTH_WARN, ASH_FLOOR_Y } = await import('../../src/core/course-ash.js');
 const { FIRE_SECS, TRAIL_N } = await import('../../src/core/course-firebird.js');
 const { WING_DX } = await import('../../src/core/course-phoenix.js');
 const { soft } = await import('../../src/ui/sprites.js');
@@ -65,6 +65,17 @@ test('a stirring heap glows and twitches, more as the rise draws near', () => {
   const coneX = (calls) => images(calls).find(([, img]) => img === F.ashSprite())[2];
   assert.notEqual(coneX(objects(heap(REBIRTH_WARN * 0.5), 0.1)), coneX(objects(heap(REBIRTH_WARN * 0.5), 0.2)), 'it twitches with time');
   assert.ok(F.stirOf(heap(REBIRTH_WARN)) === 0 && F.stirOf(heap(0)) === 1);
+});
+
+test('a heap waiting on the floor smoulders: a faint glow while calm, stronger in the last REBIRTH_WARN s', () => {
+  const floor = (rise) => ({ ...heap(rise), y: ASH_FLOOR_Y });
+  const extra = (calls) => images(calls).filter(([, img]) => img !== F.ashSprite());
+  assert.equal(extra(objects(heap(REBIRTH_SECS))).length, 0, 'a heap still falling is dark');
+  const waiting = extra(objects(floor(REBIRTH_SECS)));
+  assert.equal(waiting.length, 1, 'one cached glow sprite on the floor');
+  const calmA = waiting[0].alpha;
+  assert.ok(calmA > 0 && calmA < F.ASH_GLOW_ALPHA, 'faint: ' + calmA);
+  assert.ok(extra(objects(floor(REBIRTH_WARN * 0.25), 0.2))[0].alpha > calmA, 'stronger as it stirs');
 });
 
 test('a rising heap lets a bird unfold upward out of it: it climbs, grows and opens its wings', () => {

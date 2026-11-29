@@ -10,7 +10,7 @@
 import { cached, soft, glow, addGlow } from './sprites.js';
 import { path, circle, ellipse } from './aliens/kit.js';
 import { PAL } from './wander-kit.js';
-import { REBIRTH_WARN } from '../core/course-ash.js';
+import { REBIRTH_WARN, ASH_FLOOR_Y } from '../core/course-ash.js';
 import { PLUME_TAPER } from './course-phoenix-view.js';
 import { WING_DX, TAIL_GAP } from '../core/course-phoenix.js';
 import { PHOENIX_SIZE, CREST_STEPS, WING_STEPS, bodySprite, wingSprite, plumeSprite } from './course-sprites-phoenix.js';
@@ -20,6 +20,7 @@ export const ASH_TWITCH_PX = 3; // px a stirring heap shakes, at its fullest
 export const ASH_TWITCH_RATE = 31; // rad/s of the shake
 export const ASH_GLOW_R = 64; // px: the stirring ember's glow, at its fullest
 export const ASH_GLOW_ALPHA = 0.55;
+export const ASH_SMOULDER_ALPHA = 0.18; // the glow of a heap waiting on the floor, before it stirs
 export const RISE_SECS = 0.7; // s before the heap rises that the bird starts to unfold
 export const RISE_PX = 110; // px the unfolding bird climbs above the heap
 export const RISE_SCALE = 0.6; // the unfolding bird's size at its fullest, of a phoenix's
@@ -112,7 +113,7 @@ export function drawAsh(ctx, g, t) {
   const twitch = ASH_TWITCH_PX * stir * Math.sin(t * ASH_TWITCH_RATE);
   const at = -ASH_SIZE / 2;
   ctx.drawImage(ashSprite(), at + twitch, at);
-  if (stir > 0) addGlow(ctx, glow(PAL.vermilion), twitch, -4, ASH_GLOW_R * (0.4 + 0.6 * stir), ASH_GLOW_ALPHA * stir);
+  if (stir > 0 || g.y >= ASH_FLOOR_Y) addGlow(ctx, glow(PAL.vermilion), twitch, -4, ASH_GLOW_R * (0.4 + 0.6 * stir), ASH_SMOULDER_ALPHA + (ASH_GLOW_ALPHA - ASH_SMOULDER_ALPHA) * stir);
   const up = unfoldOf(g);
   if (up <= 0) return;
   ctx.globalAlpha = up;

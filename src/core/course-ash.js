@@ -14,7 +14,7 @@ import { emit } from './util.js';
 
 export const ASH_FLOOR_Y = 880; // screen y a heap waits at: the gun reaches it from below, and a loop round it fits above the free zone's bottom
 export const LOOP_FIT = 130; // px: the radius of a loop of LOOP_MIN_AREA with room to draw it
-export const REBIRTH_SECS = 3; // s from the fold to the rise: at the leg's speed a heap downed in the top third is still in view when it is due
+export const REBIRTH_SECS = 3; // s from the fold to the rise: a heap waits at ASH_FLOOR_Y, so it is always in view when it is due
 export const REBIRTH_WARN = 1.5; // s before the rise that the heap stirs
 
 // A heap where a phoenix body folded at (x, y) (returned).
