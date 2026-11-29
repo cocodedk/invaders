@@ -5,7 +5,7 @@
 import { WIDTH as W } from './kinds.js';
 import { hpFor, END_RUN } from './course-kinds.js';
 import { stopAt, GATE_DY_MAX } from './course-hold.js';
-import { course, LAND_HARBOUR, air, smudge, train, dragon, turret, crate, crane, LEFT, RIGHT } from './levels-8-kit.js';
+import { course, LAND_HARBOUR, air, smudge, train, dragon, turret, crate, crane, stone, LEFT, RIGHT } from './levels-8-kit.js';
 import { LANTERN_2, STRETCH_1, STRETCH_2 } from './levels-8-harbour-open.js';
 
 const GATE_HP = hpFor('gate');
@@ -22,12 +22,13 @@ const WALLS = [
 const GUSTS = [[2700, 700, 120], [19400, 1000, -140]];
 
 const STRETCH_3 = [
+  stone(16300, 700), stone(16600, 1240), // the second lantern's quiet stretch, as the first
   dragon(17300, 700), dragon(17660, 1300), // two dragons coiling at once: call one and set it on the other
-  crane(18500, 1840, 1), smudge(18700, 700), smudge(19000, 1300), train(19500, 960), air(19900, 'u', 'cross', LEFT, 'fan'),
-  dragon(20400, 1000), crane(21100, 80, -1), smudge(21300, 1300), turret(21700, 560), turret(21700, 1360),
+  stone(18200, 1240), crane(18500, 1840, 1), smudge(18700, 700), smudge(19000, 1300), train(19500, 960), air(19900, 'u', 'cross', LEFT, 'fan'),
+  stone(20300, 700), dragon(20400, 1000), crane(21100, 80, -1), smudge(21300, 1300), turret(21700, 560), turret(21700, 1360),
   crate(22100, 960, 2, 'bomb'), air(22300, 'g', 'swoop', 640, 'aimed'), air(22500, 'a', 'swoop', 1280, 'homing'),
   dragon(22900, 800), dragon(23300, 1200),
-  smudge(24000, 600), air(24200, 'd', 'dive', 900, 'aimed'), turret(24500, 700), turret(24500, 1220), crane(24700, 1840, 1),
+  stone(23900, 1240), smudge(24000, 600), air(24200, 'd', 'dive', 900, 'aimed'), turret(24500, 700), turret(24500, 1220), crane(24700, 1840, 1),
   air(24900, 'u', 'cross', RIGHT, 'ring'), crate(25100, 960, 2, 'life'), crane(25400, 80, -1), air(25700, 'g', 'dive', 640, 'aimed'),
   air(25800, 'g', 'dive', 1280, 'aimed'), smudge(26100, 960), air(26400, 'u', 'cross', LEFT, 'homing'),
   {

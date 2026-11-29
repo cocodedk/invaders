@@ -4,7 +4,7 @@
 // to be coiled round and shot at and slipped. Stretch 2 is the inner harbour: right after the lantern a dragon coils in open water with a Flock wheeling
 // beyond it, so the natural loop round the coil calls it and the called dragon is led through the Flock (the call found by placement); then dragons and
 // cranes apart, and a turret row to lead a called dragon down.
-import { air, smudge, flock, train, dragon, turret, crate, crane, lantern, LEFT, RIGHT } from './levels-8-kit.js';
+import { air, smudge, flock, train, dragon, turret, crate, crane, stone, lantern, LEFT, RIGHT } from './levels-8-kit.js';
 
 export const LANTERN_1 = 7200; // grants the voice
 export const LANTERN_2 = 15600;
@@ -12,20 +12,23 @@ const QUAY_L = 80; // x of a crane on the left quay (its arm reaches right)
 const QUAY_R = 1840; // and on the right quay
 
 export const STRETCH_1 = [
+  stone(-80, 700), stone(80, 1240), // on the screen from the first tick: the start's quiet stretch has stones too (the pacing design, 2026-11-29)
   air(600, 'g', 'swoop', 600, 'aimed'), turret(800, 140), air(900, 'g', 'swoop', 1300, 'aimed'), turret(1000, 1780),
   air(1100, 'g', 'cross', LEFT, 'aimed'), air(1300, 'u', 'swoop', 700, 'aimed'), smudge(1500, 960),
-  train(2800, 960), // the first Kite Train, alone: nothing else comes up for a screen of scroll on either side of it
-  crane(4100, QUAY_L, -1), // the first bell crane, alone
+  stone(2700, 1240), train(2800, 960), // the first Kite Train, alone: nothing else comes up for a screen of scroll on either side of it
+  crane(4100, QUAY_L, -1), air(4200, 'g', 'swoop', 1300, 'aimed'), // the first bell crane, alone
   dragon(5400, 960), // the first dragon, alone: it coils round the glider, loops slip off it, the gun plinks its body
-  lantern(LANTERN_1, 'voice'),
+  stone(5800, 700), air(6600, 'g', 'swoop', 640, 'aimed'),
+  stone(6900, 700), stone(7200, 1240), lantern(LANTERN_1, 'voice'), // the lantern's quiet stretch: a stone on the screen from its arrival
+  stone(7800, 700), stone(8200, 1240), // the quiet stretch goes on: the stones a respawn at the lantern rebuilds
 ];
 
 export const STRETCH_2 = [
   dragon(8800, 700), flock(9300, 1500), // right after the lantern: a dragon in open water, a Flock wheeling beyond it
-  air(10300, 'g', 'swoop', 1300, 'aimed'), crate(10500, 960, 2, 'bomb'), dragon(10900, 1300),
+  stone(9900, 1240), air(10300, 'g', 'swoop', 1300, 'aimed'), crate(10500, 960, 2, 'bomb'), dragon(10900, 1300),
   crane(11900, QUAY_R, 1), air(12100, 'u', 'cross', LEFT, 'fan'), smudge(12400, 700),
   dragon(12900, 960), turret(13500, 420), turret(13500, 760), turret(13500, 1100), turret(13500, 1440), // the row a called dragon is led down
   crate(14100, 1130, 2, 'life'), crane(14500, QUAY_L, -1), smudge(14800, 1300), air(15000, 'd', 'dive', 800, 'aimed'),
   air(15200, 'g', 'cross', RIGHT, 'aimed'),
-  lantern(LANTERN_2),
+  stone(15350, 700), stone(15600, 1240), lantern(LANTERN_2),
 ];

@@ -8,14 +8,15 @@ import { DRAGON_LOCK, COIL_SECS, DRAGON_N, DRAGON_GAP, APPROACH_V, EXIT_V, COIL_
 import { FREE_ZONE } from '../../src/core/ship.js';
 import { AIR_MARGIN } from '../../src/core/course-air.js';
 import { LONE_GAP } from './course-fair-flats.js';
+import { HARMLESS } from './course-fair-kit.js';
 import { rowsOf, blocksOf, widestGap } from './course-fair-rows.js';
 
 // The data rules of the Harbour of Bells (world 22, Leg 5) that course-fair-kit.js unfair() adds to the course's own. Pure, as the kit is; each
 // returns what breaks the rule, each as 'rule: what'.
 //   dragon  no dragon is still alive when a hold starts (the scroll stops): a dragon is gone DRAGON_STAY s after its head spawns, so the last
 //           one comes up that long before the stop, and a hold's flights are never dragons (the hold's own elder is not a flight)
-//   fresh   the first dragon, and the first after the lantern that grants the voice, come alone: no spawn but a lantern within LONE_GAP px of scroll
-//           of one (the second may have a Flock, which the call is led through)
+//   fresh   the first dragon, and the first after the lantern that grants the voice, come alone: no spawn but a lantern or a HARMLESS one (a stone) within LONE_GAP px of
+//           scroll of one (a stone cannot be called through or led, and the ground rule wants one a screen away at most) (the second may have a Flock, which the call is led through)
 //   crane   a crane stands on its quay with its pivot in the band, leaves BAND_MIN of the band open at the full reach of its arm, and is gone from
 //           the screen before a hold stops the scroll (the lantern's quiet stretch is course-fair-kit.js quiet())
 
@@ -46,7 +47,7 @@ export function fresh(course) {
   const voice = spawns.find((e) => e.kind === 'checkpoint' && e.grants === 'voice');
   const after = voice && all.find((d) => d.at > voice.at);
   return [all[0], after].filter(Boolean).flatMap((d) => spawns
-    .filter((e) => e !== d && e.kind !== 'checkpoint' && !(d === after && e.path === 'flock') && Math.abs(e.at - d.at) < LONE_GAP)
+    .filter((e) => e !== d && e.kind !== 'checkpoint' && !HARMLESS.includes(e.kind) && !(d === after && e.path === 'flock') && Math.abs(e.at - d.at) < LONE_GAP)
     .map((e) => `fresh: the ${e.kind} at ${e.at} is within ${LONE_GAP} of the dragon at ${d.at}`));
 }
 
