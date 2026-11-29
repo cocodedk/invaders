@@ -105,13 +105,17 @@ function buried(course) {
 // A checkpoint is reached when its row `at` comes down to RESPAWN_Y, which is the record's dist: at + onLine. A respawn puts the ship on
 // that row, so the stretch runs from there (the row itself is the checkpoint's) up to the top of the screen at that dist, and RESPAWN_SAFE s
 // of scroll more. The start is checkpoint 0 (course-check.js startCheck, dist 0), so the same code gives its stretch.
-function quiet(level) {
+const stretchesOf = (level) => { // [name, lo, hi] of the start's and each checkpoint's stretch, the spawn rows (lo, hi]
   const { speed, spawns } = level.course;
   const onLine = RESPAWN_Y - SPAWN_Y;
   const reached = spawns.filter((e) => e.kind === 'checkpoint').map((e) => [`the checkpoint at ${e.at}`, e.at + onLine]);
-  const records = [['the start', startCheck(level).dist], ...reached];
-  return records.flatMap(([name, dist]) => {
-    const [lo, hi] = [dist - onLine, dist + speed * RESPAWN_SAFE];
+  return [['the start', startCheck(level).dist], ...reached].map(([name, dist]) => [name, dist - onLine, dist + speed * RESPAWN_SAFE]);
+};
+export const namedStretches = stretchesOf;
+export const quietStretches = (level) => stretchesOf(level).map(([, lo, hi]) => [lo, hi]);
+function quiet(level) {
+  const { spawns } = level.course;
+  return stretchesOf(level).flatMap(([name, lo, hi]) => {
     const noisy = spawns.filter((e) => e.at > lo && e.at <= hi && !HARMLESS.includes(e.kind)).map((e) => `quiet: ${e.kind} at ${e.at} comes up in the stretch of ${name}, (${lo}, ${hi}]`);
     const shut = rowsOf(lo, hi).find((at) => !wide(level.course, at));
     return [...noisy, ...need(shut === undefined, 'open', `the walls leave less than the width open at ${shut}, in the stretch of ${name}`)];
