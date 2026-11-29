@@ -2,8 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { HEIGHT } from '../../src/core/kinds.js';
 import { SPAWN_Y } from '../../src/core/course-kinds.js';
+import { HOLD_Y } from '../../src/core/course-hold.js';
 import { quietStretches } from './course-fair-kit.js';
-import { stoneless, LIVELY, ON_LINE, ENTRY_GAP } from './course-lively-kit.js';
+import { stoneless, bareGround, GROUND_GAP_MAX, LIVELY, ON_LINE, ENTRY_GAP } from './course-lively-kit.js';
 import { levelById } from '../../src/core/levels.js';
 import { courseLevel, FAIR_COURSE } from './course-kit.js';
 
@@ -63,5 +64,48 @@ test('stoneless fails a checkpoint whose lantern comes down over bare ground', (
 
 test('every lively leg has a stone on the screen all through its quiet stretches', () => {
   assert.equal(LIVELY.length, 0);
-  for (const id of LIVELY) assert.deepEqual(stoneless(levelById(id)), [], id);
+  for (const id of LIVELY) {
+    assert.deepEqual(stoneless(levelById(id)), [], id);
+    assert.deepEqual(bareGround(levelById(id)), [], id);
+  }
+});
+
+// bareGround: a course of turrets at the given rows, speed 100, and a hold whose stop is at `stop` (none if null).
+const SPEED = 100;
+const LIMIT = GROUND_GAP_MAX * SPEED;
+const GAP_AT = LIMIT + HEIGHT; // the row spacing that leaves a bare gap of exactly the limit
+const stretch = (rows, stop = null, extra = []) => {
+  const spawns = [...rows.map((at) => ({ kind: 'turret', at, x: 500, hp: 3 })), ...extra].sort((a, b) => a.at - b.at);
+  if (stop !== null) spawns.push({ kind: 'hold', at: stop - HOLD_Y + SPAWN_Y, targets: [{ dy: 0, x: 900, hp: 5 }] });
+  return courseLevel({ speed: SPEED, length: 1e6, starts: [], walls: [], spawns });
+};
+const SEEN_AT = LIMIT + SPAWN_Y; // a turret first on the screen at the limit: the start's stretch is exactly the limit
+
+test('bareGround passes a ground target at each edge of its allowed gaps', () => {
+  assert.deepEqual(bareGround(stretch([SEEN_AT, SEEN_AT + GAP_AT, SEEN_AT + 2 * GAP_AT])), []);
+});
+
+test('bareGround fails a start with no ground target for longer than the limit', () => {
+  assert.equal(bareGround(stretch([SEEN_AT + 1])).length, 1);
+});
+
+test('bareGround fails two ground targets with a bare screen between them', () => {
+  const out = bareGround(stretch([SEEN_AT, SEEN_AT + GAP_AT + 1]));
+  assert.equal(out.length, 1);
+  assert.ok(out[0].startsWith('ground:'));
+});
+
+test('bareGround counts a stone, a crate and the other kinds in GROUND_SCORE, and not a checkpoint', () => {
+  const kinds = ['stone', 'crate', 'pillar', 'shard'];
+  const rows = kinds.map((kind, i) => ({ kind, at: SEEN_AT + i * GAP_AT, x: 500 }));
+  assert.deepEqual(bareGround(stretch([], null, rows)), []);
+  const cp = { kind: 'checkpoint', at: SEEN_AT + GAP_AT / 2, x: 500 };
+  assert.equal(bareGround(stretch([SEEN_AT, SEEN_AT + GAP_AT + 1], null, [cp])).length, 1);
+});
+
+test('bareGround ignores rows past the hold\'s stop and fails the bare run up to it', () => {
+  const stop = SEEN_AT + 2 * GAP_AT + HOLD_Y - SPAWN_Y; // its gate is the third target
+  const level = stretch([SEEN_AT, SEEN_AT + GAP_AT, stop * 3], stop);
+  assert.deepEqual(bareGround(level), []);
+  assert.equal(bareGround(stretch([SEEN_AT], stop + GAP_AT * 2)).length, 1);
 });
