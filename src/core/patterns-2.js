@@ -1,5 +1,6 @@
 import { clamp, angleTo, dist2, segSegDist2, wrapAngle } from './math.js';
 import { WIDTH, HEIGHT } from './kinds.js';
+import { aimPoint } from './stealth.js';
 
 // The life of one enemy bullet after it is fired, plus the laser's geometry. Bullets are the plain
 // objects emitPattern returns: { pattern, x, y, vx, vy, r, life, warn?, turn? }. A homing ship shot
@@ -45,7 +46,7 @@ export function stepBullet(b, dt, world) {
     b.warn = Math.max(0, b.warn - dt);
     return;
   }
-  if (b.turn && world?.ship) steer(b, b.turn, dt, world.ship);
+  if (b.turn && world?.ship) steer(b, b.turn, dt, aimPoint(world));
   if (b.seek && world?.aliens) {
     const to = seekTarget(b, world.aliens);
     if (to) steer(b, b.seek, dt, to);

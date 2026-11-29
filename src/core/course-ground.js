@@ -7,6 +7,7 @@ import { bloomAt } from './course-bloom.js';
 import { emit } from './util.js';
 import { inView, hpFor, BOXES, THORN, SHARD, CRANE, ASH, STACK } from './course-kinds.js';
 import { endsOf } from './course-crane.js';
+import { aimPoint } from './stealth.js';
 
 // Ground targets (world 22): objects on the ground that drift with the scroll (course.js sets their y), in
 // course.ground as { id, kind, at, x, y, hp } and, by kind,
@@ -52,7 +53,7 @@ export function stepGround(world, dt) {
     if (g.cool > EPS) continue;
     g.cool += TURRET_COOL;
     if (world.bullets.length >= MAX_BULLETS) continue;
-    addBullets(world, emitPattern(TURRET_PATTERN, g, world.ship, { speed: world.scale.bulletSpeed }, world.rng));
+    addBullets(world, emitPattern(TURRET_PATTERN, g, aimPoint(world), { speed: world.scale.bulletSpeed }, world.rng));
     emit(world, 'fire', { side: 'enemy', id: g.id, role: 'turret', x: g.x, y: g.y, pattern: TURRET_PATTERN }); // as an alien's shot says it (aliens.js fire)
   }
 }

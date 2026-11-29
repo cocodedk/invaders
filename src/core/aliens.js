@@ -8,6 +8,7 @@ import { dropOnKill } from './powerups.js';
 import { markShell, lightFuse } from './fireworks.js';
 import { knockOut } from './tumble.js';
 import { emit } from './util.js';
+import { aimPoint } from './stealth.js';
 
 // A wave of aliens: spawn, fly in, hold the formation, swoop, shoot back.
 //   alien = { id, role, x, y, hp, maxHp, slot, mode, t, dive }  (+ shell: true on a world 14 shell)
@@ -130,7 +131,8 @@ function startDives(world, dt) {
 // Each alien (each that `shoots`, for boss minions) fires ROLES[role].fire * fireMult times a
 // second, `pattern` at the ship: the wave's pattern, or a boss level's plain aimed shot.
 export function fire(world, dt, pattern, shoots = null) {
-  const { bullets, ship, scale } = world;
+  const { bullets, scale } = world;
+  const ship = aimPoint(world); // the decoy while the ship is stealthed (stealth.js)
   for (const a of world.aliens) {
     const rate = ROLES[a.role].fire * scale.fireMult;
     if (rate <= 0 || (shoots && !shoots(a)) || bullets.length >= MAX_BULLETS || rand(world.rng) >= rate * dt) continue;

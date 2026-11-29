@@ -7,6 +7,7 @@ import { dropPickup } from './powerups.js';
 import { clamp } from './math.js';
 import { emit } from './util.js';
 import { SPAWN_Y, SHOT_SECS, inView } from './course-kinds.js';
+import { aimPoint } from './stealth.js';
 
 // The Margin Dragons (world 22, Leg 5): DRAGON_N parts of grey paper, one air entry with the path 'dragon', built like the Kite Train
 // (course-train.js). They sit in world.aliens like any air craft ({ id, role, hp, mode: 'path', path: 'dragon', t, x0, aim, group, i, ... }):
@@ -118,7 +119,7 @@ export function spawnDragon(world, e) {
 
 // The head has reached the lock: the whole group takes the coil's centre, one shared record each.
 function lock(world, head, all) {
-  const aim = coilCentre(world.ship);
+  const aim = coilCentre(aimPoint(world));
   for (const a of all) if (a.group === head.group) a.aim = { ...aim };
   emit(world, 'coilLock', { ...aim, r: COIL_R });
 }
@@ -129,7 +130,7 @@ function breathe(world, head, dt) {
   head.cool -= dt;
   if (head.cool > EPS) return;
   head.cool += BREATH_COOL;
-  const [aimed] = emitPattern(head.pattern, head, world.ship, { speed: world.scale.bulletSpeed }, world.rng);
+  const [aimed] = emitPattern(head.pattern, head, aimPoint(world), { speed: world.scale.bulletSpeed }, world.rng);
   const shots = Array.from({ length: BREATH_N }, (_, k) => {
     const turn = (k - (BREATH_N - 1) / 2) * BREATH_SPREAD;
     const [c, s] = [Math.cos(turn), Math.sin(turn)];

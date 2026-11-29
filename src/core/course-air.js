@@ -10,6 +10,7 @@ import { trainPos, spawnTrain, stepTrains } from './course-train.js';
 import { dragonPos, spawnDragon, stepDragons } from './course-dragon.js';
 import { phoenixPos, spawnPhoenix, stepPhoenixes } from './course-phoenix.js';
 import { stepElderPhoenix } from './course-elder-phoenix.js';
+import { aimPoint } from './stealth.js';
 
 // Air craft (world 22): ordinary aliens that fly a path through a course instead of holding a formation, so
 // shots, rams, scoring and drops are the aliens' own (aliens.js, collide.js). They sit in world.aliens as
@@ -87,7 +88,7 @@ function stepHang(world, a, dt) {
   if (a.cool > EPS) return;
   a.cool += CURTAIN_COOL;
   if (world.bullets.length >= MAX_BULLETS) return;
-  addBullets(world, emitPattern(a.pattern, a, world.ship, { speed: world.scale.bulletSpeed }, world.rng));
+  addBullets(world, emitPattern(a.pattern, a, aimPoint(world), { speed: world.scale.bulletSpeed }, world.rng));
   emit(world, 'fire', { side: 'enemy', id: a.id, role: a.role, x: a.x, y: a.y, pattern: a.pattern });
 }
 
@@ -109,7 +110,7 @@ export function stepAir(world, dt) {
       continue;
     }
     a.t += dt;
-    if (a.path === 'dive' && a.aim === null && a.t >= DIVE_LOCK) a.aim = world.ship.x;
+    if (a.path === 'dive' && a.aim === null && a.t >= DIVE_LOCK) a.aim = aimPoint(world).x;
     Object.assign(a, pathPos(a.path, a.t, a.x0, a.aim));
     if (gone(a)) a.hp = 0;
     else if (a.path === 'hang') stepHang(world, a, dt);

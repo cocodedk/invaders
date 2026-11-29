@@ -8,6 +8,7 @@ import { emit } from './util.js';
 import { SPAWN_Y, SHOT_SECS, inView } from './course-kinds.js';
 import { RAIN_R, BULLET_LIFE } from './patterns.js';
 import { dropAsh } from './course-ash.js';
+import { aimPoint } from './stealth.js';
 
 // The Cinder Phoenixes (world 22, Leg 6): PHOENIX_N parts of grey fire-bird, one air entry with the path 'phoenix'. They sit in world.aliens like any
 // air craft ({ id, role, hp, mode: 'path', path: 'phoenix', t, x0, aim, group, i, ... }): group is the id of the body (the bird's), i the part's place
@@ -109,7 +110,7 @@ export function spawnPhoenix(world, e) {
 
 // The body has reached the lock: the whole group takes the ship's place, one shared record each.
 function lock(world, body, all) {
-  const aim = aimOf(world.ship);
+  const aim = aimOf(aimPoint(world));
   for (const a of all) if (a.group === body.group) a.aim = { ...aim };
   emit(world, 'phoenixLock', { x: body.x, y: body.y, ax: aim.x, ay: aim.y });
 }

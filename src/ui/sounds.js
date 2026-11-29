@@ -41,6 +41,8 @@ export const SILENT = {
   phoenixRise: 'Leg 6: a phoenix rises again; left silent on purpose until the owner\'s flight',
   singe: 'Leg 6: a phoenix sets the line alight; left silent on purpose until the owner\'s flight',
   emberPen: 'Leg 6: the coal reaches the pen; left silent on purpose until the owner\'s flight',
+  stealthOn: 'the arsenal: stealth begins; the view draws the shimmer and the sounds leave it to it until the owner\'s flight',
+  stealthOff: 'the arsenal: stealth ends; likewise',
 };
 
 const at = (e) => ({ x: e.x });
