@@ -101,3 +101,22 @@
 
 - [ ] **Step 1: Failing tests:** each new event has a sound; at each leg's speed with fire on and a vulnerable ship, each trophy granted costs no more lives than the plain gun over the same stretch, and Rebirth saves exactly one hit.
 - [ ] **Step 2:** Run: fail. **Step 3:** Implement the sounds in world 22's scale (bright, punchy); tune values only if the measure fails. **Step 4:** `npm test` passes. Commit `feat(world-22): trophy sounds, and the measure of the trophies`.
+
+### Task 8: A fast shooter meets no quiet stretch either
+
+**Files:** `test/core/course-lively.test.js`, the data of Legs 4 and 6 (`src/core/levels-8-highlands*.js`, `src/core/levels-8-kilns*.js`), `test/core/leg-4-unchanged.test.js`, the spawn-count tests.
+
+**Interfaces:** Consumes `hunt(level)` (`test/core/course-lively-hunt.js`), `LIVELY`, `ACTION_GAP_MAX`.
+
+- [ ] **Step 1: Failing test:** `hunt(level)` is `[]` for every leg in `LIVELY` (as `pacing` is). Today it fails: w22-4 from 15728 (3.35 s), w22-6 from 3364 (4.23 s) and from 15468 (7.9 s, round Leg 6's second lantern).
+- [ ] **Step 2:** Run: fails.
+- [ ] **Step 3:** Add the leg's own Hush flights or turrets in those stretches until it passes, with `unfair()`, the lone rules, `stoneless`, `bareGround`, `pacing` and `respawnCalms` still passing (no hostile in a lantern's quiet window).
+- [ ] **Step 4:** Re-take the Leg 4 pin (comment: flights for a fast shooter, 2026-11-29) and the spawn counts. `npm test` passes. Commit `feat(world-22): no quiet stretch for a fast shooter in Legs 4 and 6`.
+
+### Task 9: The trophies' loose ends
+
+**Files:** `src/ui/` trophy view (motes), the HUD file with the `R SUPER` hint, `src/ui/sfx-trophy.js`, `src/core/state-hash.js`, `src/core/trophy-coil.js` (and its importers), `src/fx/react-trophy.js`, the three level files' comments, `test/core/leg-5-unchanged.test.js`; their tests.
+
+- [ ] **Step 1: Failing tests:** the motes' colour has a contrast ratio of at least 3 against the parchment (`PAL`'s paper colour) and is outside the enemy fire's hue; the `R SUPER` hint is not drawn while the super runs; a caught Rebirth plays its own patch (`TROPHY_ON.rebirth`), not the spread's; `stateHash` changes when `course.hedgesPaid` changes, and adds nothing where it is absent.
+- [ ] **Step 2:** Run: fail. **Step 3:** Implement. Also: rename the trophy's `COIL_R` (`trophy-coil.js`) so it no longer shares a name with `course-dragon.js`'s; name the puff values in `react-trophy.js`; correct the "a screen of scroll" comments in `levels-8-harbour-open.js`, `levels-8-highlands-open.js`, `levels-8-kilns-open.js` to the halved alone time; put the Leg 5 pin's re-take comments in order. Re-take a Leg pin only if the hash moves it, with a comment.
+- [ ] **Step 4:** `npm test` passes. Commit `fix(world-22): motes that read, the super's hint, Rebirth's sound, the hedges in the hash`.
