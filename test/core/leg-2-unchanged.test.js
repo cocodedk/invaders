@@ -16,8 +16,9 @@ import { stateHash } from '../../src/core/state-hash.js';
 // Re-taken on purpose for the pacing design (2026-11-29): Leg 2's data gained stones at its start and lanterns (harmless, shootable ground
 // objects that fill the quiet stretches), so the fold, the end state, the score, the clear tick and the hash moved (kill 20 and shipHit 5 did not).
 // Re-taken again on purpose (2026-11-29, task 0b): the ground wakes green wherever an enemy dies, one more mark in course.marks per kill, and the marks count is in the state hash (only the fold, the end state and the hash moved; the tick, score and every count did not).
-const LEG_2_FINGERPRINT = {fold: -1747820900, end: '3600:6450:eae239a6629f89a5', pickup: 3, power: 4, kill: 20, shipHit: 5, fire: 422};
-const LEG_2_CLEAR = {state: 'cleared', tick: 8277, score: 91580, hash: '8277:91580:5456b7133c341c76'};
+// Re-taken again on purpose (2026-11-29, arsenal task 1): world 22 gained four drops (sound wave, flame, missiles, stealth), so the drop list changed length and every rng pick moved; the flights differ in what they catch (kill 16, shipHit 8; the clear tick is 7991).
+const LEG_2_FINGERPRINT = {fold: 1196977605, end: '3600:2250:669c112f02ff9350', pickup: 4, power: 3, kill: 16, shipHit: 8, fire: 421};
+const LEG_2_CLEAR = {state: 'cleared', tick: 7991, score: 100030, hash: '7991:100030:d6aa0fff1891cee2'};
 
 test('w22-2 plays out exactly as it did before Leg 3, flown by the autopilot', () => {
   assert.deepEqual(fingerprint('w22-2'), LEG_2_FINGERPRINT);

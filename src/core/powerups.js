@@ -1,6 +1,6 @@
 import { clamp } from './math.js';
 import { rand, randPick } from './rng.js';
-import { powersFor, HEIGHT, SIDE_GUNS } from './kinds.js';
+import { powersFor, HEIGHT, SIDE_GUNS, STEALTH, STEALTH_MAX } from './kinds.js';
 import { SHIP_R, ZONE, pathDist2 } from './ship.js';
 import { emit, prune } from './util.js';
 import { awardPickup } from './scoring.js';
@@ -79,6 +79,9 @@ function collect(world, p) {
     ship.bombs += 1;
   } else if (p.kind === 'life') {
     ship.lives += 1;
+  } else if (p.kind === STEALTH) {
+    ship.powersUsed += 1; // a charge is a power all the same: no medal; the slot is left alone
+    ship.stealthCharges = Math.min(STEALTH_MAX, ship.stealthCharges + 1);
   } else if (p.kind === SIDE_GUNS) {
     ship.powersUsed += 1; // a power all the same (R67): no medal for this level
     openBroadside(world);

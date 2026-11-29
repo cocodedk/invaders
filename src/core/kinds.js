@@ -28,7 +28,14 @@ export const POWERS_13 = [...POWERS, WINGMEN];
 export const POWERS_15 = [...POWERS, PEARLS, TRIDENT];
 export const POWERS_16 = [...POWERS, MIRROR];
 export const POWERS_18 = [...POWERS, SIDE_GUNS];
-const DROPS = { 13: POWERS_13, 15: POWERS_15, 16: POWERS_16, 18: POWERS_18 };
+// World 22's arsenal: three timed powers and the stealth charge (a held charge, not a slot: powerups.js).
+export const SONIC = 'sonic';
+export const FLAME = 'flame';
+export const MISSILES = 'missiles';
+export const STEALTH = 'stealth';
+export const STEALTH_MAX = 3; // charges the ship holds at most
+export const POWERS_22 = [...POWERS, SONIC, FLAME, MISSILES, STEALTH];
+const DROPS = { 13: POWERS_13, 15: POWERS_15, 16: POWERS_16, 18: POWERS_18, 22: POWERS_22 };
 export const powersFor = (level) => DROPS[level.world] ?? POWERS;
 
 // World order: WORLDS[i].twist is TWISTS[i] and WORLDS[i].boss is BOSSES[i].
