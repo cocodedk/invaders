@@ -130,7 +130,7 @@ export function stepShip(world, dt, input) {
   s.bombHeld = Boolean(input.bomb);
   if (s.alive) moveShip(s, dt, input, zoneOf(world.level));
   if (!s.alive || world.state !== 'play' || !input.fire || s.cooldown > EPS) return;
-  if (s.power?.kind !== 'laser') shoot(world);
+  if (s.power?.kind !== 'laser' && s.power?.kind !== 'flame') shoot(world); // the laser has its beam, the flame its cone (flame.js)
   else if (s.broadside > 0) {
     s.cooldown = COOLDOWN;
     sideGuns(world);

@@ -21,8 +21,9 @@ import { stateHash } from '../../src/core/state-hash.js';
 // Re-taken again on purpose (2026-11-29, task 0b): the ground wakes green wherever an enemy dies, one more mark in course.marks per kill, and the marks count is in the state hash (only the fold, the end state and the hash moved; the tick, score and every count did not).
 // Re-taken again on purpose (2026-11-29, arsenal task 1): world 22 gained four drops (sound wave, flame, missiles, stealth), so the drop list changed length and every rng pick moved; the flights differ in what they catch (kill 13, shipHit 6; the clear tick is 7244).
 // Re-taken again on purpose (2026-11-29, arsenal task 3): the sound wave now fires its arc when the flight catches it, so the clear kit's flight clears sooner and scores more (clear tick 7244 to 7179; the autopilot's first 60 s did not move).
+// Re-taken again on purpose (2026-11-29, arsenal task 4): the flame thrower now burns when the flight catches it and fires no bolt meanwhile, so the clear kit's flight differs (clear tick 7179 to 7250, score 72370 to 64570; the autopilot's first 60 s did not move).
 const LEG_1_FINGERPRINT = {fold: 391050180, end: '3600:770:2c562473ca3f0483', pickup: 1, power: 0, kill: 13, shipHit: 6, fire: 394};
-const LEG_1_CLEAR = {state: 'cleared', tick: 7179, score: 72370, hash: '7179:72370:8f114d9008091cd4'};
+const LEG_1_CLEAR = {state: 'cleared', tick: 7250, score: 64570, hash: '7250:64570:965544ea29d03d14'};
 
 test('w22-1 plays out exactly as it did before Leg 2, flown by the autopilot', () => {
   assert.deepEqual(fingerprint('w22-1'), LEG_1_FINGERPRINT);
