@@ -9,6 +9,7 @@ import { MID_X } from '../core/kinds.js';
 import { bandAt } from '../core/course-terrain.js';
 import { PAL } from './wander-kit.js';
 import { landEnd } from './course-land-end.js';
+import { paintValleyScenery } from './course-land-valley-scenery.js';
 
 export const STRIP_SPAN = 360; // px of `at` a strip covers
 export const TREE_TRIES = 50; // spots tried for trees on a strip: the ones in the band and off the river stay
@@ -152,4 +153,5 @@ export function paintValley(g, painted, k, seed, course, end) {
   for (const f of fields) field(g, f, painted);
   river(g, k, painted, end);
   for (const t of trees) tree(g, t, painted);
+  paintValleyScenery(g, painted, k, seed, course, end);
 }

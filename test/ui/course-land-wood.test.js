@@ -14,11 +14,13 @@ const hash = (painted, k) => {
   paintStrip(r.ctx, painted, k, level.seed, data);
   return createHash('sha1').update(JSON.stringify(r.calls)).digest('hex');
 };
+// Re-taken on purpose with the Dawn Valley scenery (course-land-valley-scenery.js): strips 0 and 27 hold houses, hedges, lanes and haystacks now; strip 60 lies
+// past the land's end and is unchanged.
 const GOLDEN = {
-  '0:sketch': '01b154ac4ee68ee79b8ff743966a797fea2f94bc',
-  '0:painted': '727f0ffddbbaa2fcdce0f057d1aa5bfb8728529b',
-  '27:sketch': '5518bb0a8951d35f52893fa0b7b290ddf5088998',
-  '27:painted': '620e7621efb58775e43ba09c30fbda3c2db21998',
+  '0:sketch': '6708223c7ea8e4711dd2f9292ba63116bfe4e422',
+  '0:painted': '6aa61b6d5997c917214afd6bc3a9124ca39e5bd9',
+  '27:sketch': '59f0e3c960b9812db6fdd3a42a2a2c5bd7355c82',
+  '27:painted': '23fa0230e5836fbcee68723233b5c5efcb0c119f',
   '60:sketch': 'eb2552e6131c48d699f2d2433abffa565d658d5e',
   '60:painted': 'f8262c8b396fc0da328a47e62aaf79a390c63bcf',
 };
