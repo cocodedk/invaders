@@ -115,15 +115,22 @@ test('bareGround ignores rows past the hold\'s stop and fails the bare run up to
 const PACE_SPEED = 100;
 const PACE_START = 250; // just past the start's quiet stretch, which ends at RESPAWN_SAFE * PACE_SPEED
 const GAP_ROWS = ACTION_GAP_MAX * PACE_SPEED;
-const flights = (rows) => courseLevel({
+const SHOT_AT_ONCE = { x: col(0.5), path: 'swoop' }; // the clear kit's gun brings it down above the top edge, before it is ever in view
+const flights = (rows, craft = { x: 40, path: 'hang' }) => courseLevel({ // a hang craft over the left edge stays in view, out of the gun's line
   speed: PACE_SPEED, length: Math.max(...rows) + PACE_SPEED, starts: [], walls: [[0, 0, WIDTH]],
-  spawns: rows.map((at) => air({ at, x: col(0.5), pattern: 'aimed' })),
+  spawns: rows.map((at) => air({ at, ...craft, pattern: 'aimed' })),
 });
 
 test('pacing finds the empty stretch after one early air craft', () => {
   const out = pacing(flights([PACE_START, PACE_START + 8 * GAP_ROWS]));
   assert.equal(out.length, 1);
   assert.ok(out[0].secs > ACTION_GAP_MAX);
+});
+
+test('pacing does not count an air craft that is shot down before it is in view', () => {
+  const out = pacing(flights([PACE_START * 4, PACE_START * 4 + 8 * GAP_ROWS], SHOT_AT_ONCE)); // old rule: the craft's own ticks split the empty run
+  assert.equal(out.length, 1);
+  assert.ok(out[0].from < PACE_START);
 });
 
 test('pacing finds none when the air craft come closer than ACTION_GAP_MAX', () => {

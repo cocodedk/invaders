@@ -15,7 +15,7 @@ export const STRETCH_1 = [
   air(2100, 'g', 'cross', RIGHT, 'fan'), crate(2400, 960, 2), ...stoneRow(2600, 200, 760, 140), turret(2700, 1000), turret(2700, 1300),
   flock(3000, 1400), air(3200, 'g', 'swoop', 640, 'aimed'), smudge(3400, 1200), air(3600, 'd', 'cross', LEFT, 'aimed'),
   ...stoneRow(3700, 1200, 1600, 130), turret(3750, 900), air(3900, 'g', 'swoop', 900, 'aimed'),
-  stone(4900, 1240), train(5200, 960), stone(5900, 700), // the first Kite Train, alone: nothing else comes up for a screen of scroll on either side of it
+  stone(4900, 1240), train(5200, 960), stone(5900, 700), turret(6360, 1100), // the first Kite Train, alone: nothing else comes up for a screen of scroll on either side of it
   stone(6900, 700), stone(7200, 1240), lantern(LANTERN_1, 'brush'), // the lantern's quiet stretch: a stone on the screen from its arrival
   stone(7800, 700), stone(8200, 1240), // the quiet stretch goes on: the stones a respawn at the lantern rebuilds
 ];

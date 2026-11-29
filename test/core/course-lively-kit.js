@@ -14,7 +14,7 @@ import { steer, CLEAR_PARS } from './course-clear-kit.js';
 //   stones   a stone stands on the screen all through the quiet stretch of the start and of every checkpoint, from the lantern's arrival to hi. At every dist
 //            (course.dist) some stone's screen row, SPAWN_Y + dist - at, lies in [0, HEIGHT]. A respawn clears the ground and rebuilds it from the rows after
 //            the record's dist (lo + ON_LINE), so after that dist only a stone with at > record counts, and it counts ENTRY_GAP rows before it spawns
-//   action   on the clear kit's flight (invulnerable, steer), no run of more than ACTION_GAP_MAX s with no live air craft (a craft waiting above the top edge counts), no enemy bullet and no live turret in view;
+//   action   on the clear kit's flight (invulnerable, steer), no run of more than ACTION_GAP_MAX s with no live air craft in view, no enemy bullet and no live turret in view;
 //            the intro, a quiet stretch's dist range, a hold's standing and the run-out after the last hold's break are not counted (and end a run)
 //   ground   no stretch of more than GROUND_GAP_MAX s of scroll with no hurtable ground target (a kind in GROUND_SCORE; a hold's gates count) on the screen,
 //            from the start to the first, between two, and on to the hold's stop. A ground target at row `at` is on the screen while dist runs from
@@ -78,7 +78,7 @@ export function pacing(level) {
     world.events.length = 0;
     const { course } = world;
     const skipped = world.state === 'intro' || course.held !== null || lastHoldBroken(world) || quiet.some(([lo, hi]) => course.dist >= lo && course.dist <= hi);
-    const busy = world.aliens.some((a) => a.hp > 0) || world.bullets.length > 0 || course.ground.some((g) => g.kind === 'turret' && g.hp > 0 && inView(g));
+    const busy = world.aliens.some((a) => a.hp > 0 && inView(a)) || world.bullets.length > 0 || course.ground.some((g) => g.kind === 'turret' && g.hp > 0 && inView(g));
     if (skipped || busy) close();
     else {
       from ??= course.dist;

@@ -14,8 +14,8 @@ export const STRETCH_1 = [
   stone(-80, 700), stone(80, 1240), // on the screen from the first tick: the start's quiet stretch has stones too (the pacing design, 2026-11-29)
   air(600, 'g', 'swoop', 600, 'aimed'), turret(800, 200), air(900, 'g', 'swoop', 1300, 'aimed'), turret(1000, 1720),
   air(1100, 'g', 'cross', LEFT, 'aimed'), smudge(1300, 960), air(1500, 'u', 'swoop', 700, 'aimed'), air(1700, 'g', 'cross', RIGHT, 'fan'),
-  stone(1800, 500), stone(2500, 1400), stack(3100, 1300), air(3500, 'g', 'swoop', 700, 'aimed'), turret(4300, 300), turret(4400, 1620), air(4400, 'g', 'swoop', 1300, 'aimed'), // the first kiln stack, alone: nothing else comes up for a screen of scroll on either side of it
-  stone(4500, 600), stone(4800, 1300), phoenix(5700, 960), // the first phoenix, alone: it swoops, sheds ash, stoops; downed, its heap stirs and it rises again
+  stone(1800, 500), stone(2500, 1400), turret(2800, 700), stack(3100, 1300), air(3500, 'g', 'swoop', 700, 'aimed'), turret(4300, 300), turret(4400, 1620), air(4400, 'g', 'swoop', 1300, 'aimed'), // the first kiln stack, alone: nothing else comes up for a screen of scroll on either side of it
+  stone(4500, 600), turret(4540, 1000), stone(4800, 1300), phoenix(5700, 960), // the first phoenix, alone: it swoops, sheds ash, stoops; downed, its heap stirs and it rises again
   stone(6100, 700), stone(6900, 1240), stone(7200, 700), lantern(LANTERN_1, 'light'), // the lantern's quiet stretch: a stone on the screen from its arrival
   stone(7800, 1240), stone(8200, 700), // the quiet stretch goes on: the stones a respawn at the lantern rebuilds
 ];

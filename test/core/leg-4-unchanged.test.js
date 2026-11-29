@@ -14,9 +14,9 @@ import { stateHash } from '../../src/core/state-hash.js';
 // down what comes out. Re-take them only on purpose: if a change to the course core moves them, it leaked into Leg 4.
 // Re-taken on purpose for the pacing design (2026-11-29): Leg 4's data gained stones at its start and lanterns and in its bare ground (harmless, shootable
 // ground objects that fill the quiet and bare stretches), so the fold, the end state, the score and the hash moved (before: kill 58, shipHit 0; after: kill 58,
-// shipHit 0; the clear tick is the same, 7627).
-const LEG_4_FINGERPRINT = {fold: 1017011045, end: '3600:63650:e9ba55ca0eaaef6c', pickup: 7, power: 9, kill: 58, shipHit: 0, fire: 465};
-const LEG_4_CLEAR = {state: 'cleared', tick: 7627, score: 163160, hash: '7627:163160:12eb69762a0a2b3d'};
+// shipHit 0; the clear tick is the same, 7627). Re-taken again the same day, when the final review's rule (no live air craft in view) added one turret before its lantern.
+const LEG_4_FINGERPRINT = {fold: -1683253111, end: '3600:63650:9ad648044186caee', pickup: 7, power: 9, kill: 58, shipHit: 0, fire: 466};
+const LEG_4_CLEAR = {state: 'cleared', tick: 7627, score: 166060, hash: '7627:166060:0c7de26dc13f53b2'};
 
 test('w22-4 plays out exactly as it did before Leg 5, flown by the autopilot', () => {
   assert.deepEqual(fingerprint('w22-4'), LEG_4_FINGERPRINT);
