@@ -1,12 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { HEIGHT } from '../../src/core/kinds.js';
+import { HEIGHT, WIDTH } from '../../src/core/kinds.js';
 import { SPAWN_Y } from '../../src/core/course-kinds.js';
 import { HOLD_Y } from '../../src/core/course-hold.js';
 import { quietStretches } from './course-fair-kit.js';
-import { stoneless, bareGround, GROUND_GAP_MAX, LIVELY, ON_LINE, ENTRY_GAP } from './course-lively-kit.js';
+import { stoneless, bareGround, pacing, ACTION_GAP_MAX, GROUND_GAP_MAX, LIVELY, ON_LINE, ENTRY_GAP } from './course-lively-kit.js';
 import { levelById } from '../../src/core/levels.js';
-import { courseLevel, FAIR_COURSE } from './course-kit.js';
+import { courseLevel, FAIR_COURSE, air, col } from './course-kit.js';
 
 // The pacing rules (world 22): a leg listed in LIVELY keeps them. A leg's data task adds its id.
 
@@ -67,6 +67,7 @@ test('every lively leg has a stone on the screen all through its quiet stretches
   for (const id of LIVELY) {
     assert.deepEqual(stoneless(levelById(id)), [], id);
     assert.deepEqual(bareGround(levelById(id)), [], id);
+    assert.deepEqual(pacing(levelById(id)), [], id);
   }
 });
 
@@ -108,4 +109,24 @@ test('bareGround ignores rows past the hold\'s stop and fails the bare run up to
   const level = stretch([SEEN_AT, SEEN_AT + GAP_AT, stop * 3], stop);
   assert.deepEqual(bareGround(level), []);
   assert.equal(bareGround(stretch([SEEN_AT], stop + GAP_AT * 2)).length, 1);
+});
+
+// pacing: an open course at speed 100 whose air craft come at the given rows; it ends at the last row plus a run-out
+const PACE_SPEED = 100;
+const PACE_START = 250; // just past the start's quiet stretch, which ends at RESPAWN_SAFE * PACE_SPEED
+const GAP_ROWS = ACTION_GAP_MAX * PACE_SPEED;
+const flights = (rows) => courseLevel({
+  speed: PACE_SPEED, length: Math.max(...rows) + PACE_SPEED, starts: [], walls: [[0, 0, WIDTH]],
+  spawns: rows.map((at) => air({ at, x: col(0.5), pattern: 'aimed' })),
+});
+
+test('pacing finds the empty stretch after one early air craft', () => {
+  const out = pacing(flights([PACE_START, PACE_START + 8 * GAP_ROWS]));
+  assert.equal(out.length, 1);
+  assert.ok(out[0].secs > ACTION_GAP_MAX);
+});
+
+test('pacing finds none when the air craft come closer than ACTION_GAP_MAX', () => {
+  const close = Array.from({ length: 12 }, (_, i) => PACE_START + (i * GAP_ROWS) / 3);
+  assert.deepEqual(pacing(flights(close)), []);
 });
