@@ -40,7 +40,6 @@ export const SILENT = {
   ashStir: 'Leg 6: a heap stirs; left silent on purpose until the owner\'s flight',
   phoenixRise: 'Leg 6: a phoenix rises again; left silent on purpose until the owner\'s flight',
   singe: 'Leg 6: a phoenix sets the line alight; left silent on purpose until the owner\'s flight',
-  rebirth: 'Leg 6: the phoenix\'s trophy spends itself; left silent until the sounds task gives it a voice',
   emberPen: 'Leg 6: the coal reaches the pen; left silent on purpose until the owner\'s flight',
 };
 
@@ -159,6 +158,7 @@ export function eventSounds(events, world, play) {
       case 'missileLaunch': play('missileLaunch', { x: e.x, n: e.n }); break; // a whoosh
       case 'superReady': play('superReady', at(e)); break; // a climbing chime
       case 'superOn': play('superOn', at(e)); break; // a drop under a chord
+      case 'rebirth': play('rebirth', at(e)); break; // the phoenix's trophy (sfx-trophy.js): a rush of flame under a climbing chime
       default: break; // SILENT
     }
   }
