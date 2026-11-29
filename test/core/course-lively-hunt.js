@@ -4,6 +4,7 @@ import { RESPAWN_Y } from '../../src/core/course-check.js';
 import { IDLE } from './world-kit.js';
 import { steer } from './course-clear-kit.js';
 import { pacing, ACTION_GAP_MAX } from './course-lively-kit.js';
+import { LONE_GAP } from './course-fair-flats.js';
 
 // The hunting pilot (world 22, trophies task 0): the clear kit's steer, but an air craft in view comes first, as a hand with auto-fire chases the creature it sees.
 // A creature that dies at once leaves the screen bare sooner, so the flights that follow a lone creature (the owner halved its alone time, 2026-11-29)
@@ -39,4 +40,17 @@ export function lonely(level, spec = LONE[level.id]) {
 export function aloneGaps(level, spec) {
   const rows = lonely(level, spec);
   return hunt(level).filter((g) => rows.some((at) => g.from >= at - SPAWN_Y && g.from <= at - SPAWN_Y + HEIGHT - SPAWN_Y && g.secs > ACTION_GAP_MAX));
+}
+
+// Rows: how far past the alone time (LONE_GAP) the first flight after a lone creature may come (the owner's halved alone time, 2026-11-29).
+export const FOLLOW_SLACK = 120;
+
+// One line per lone creature whose first later air craft or turret does not come in [at + LONE_GAP, at + LONE_GAP + FOLLOW_SLACK].
+export function followGaps(level, spec) {
+  const { spawns } = level.course;
+  return lonely(level, spec).flatMap((at) => {
+    const next = spawns.filter((e) => (e.kind === 'air' || e.kind === 'turret') && e.at > at).sort((a, b) => a.at - b.at)[0];
+    const ok = next && next.at >= at + LONE_GAP && next.at <= at + LONE_GAP + FOLLOW_SLACK;
+    return ok ? [] : [`follow: after the creature at ${at} the next flight is at ${next ? next.at : 'none'}, not in [${at + LONE_GAP}, ${at + LONE_GAP + FOLLOW_SLACK}]`];
+  });
 }

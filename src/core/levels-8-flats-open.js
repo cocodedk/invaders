@@ -22,10 +22,10 @@ export const STRETCH_1 = [
 
 export const STRETCH_2 = [
   stone(6100, 700), stone(7000, 1240), // the quiet stretch goes on: the stones a respawn at the lantern rebuilds
-  flock(7700, 960), // the first Flock, alone: nothing else comes up for a while on either side of it
+  flock(7700, 960), air(8300, 'g', 'swoop', 640, 'aimed'), // the first Flock, alone: nothing else but a stone comes up within half a screen of it; the first flight comes half a screen after it: the alone time is halved (the owner, 2026-11-29; followGaps in test/core/course-lively-hunt.js)
   stone(8400, 1240), stone(8900, 700), // stones for the ground between the first Flocks (harmless: the lone rule lets them stand there)
-  flock(9400, 600), stone(9900, 1240), shard(10700, 700), crate(10800, 960, 2), shard(10900, 1220), shard(11000, 960),
-  air(11300, 'g', 'swoop', 640, 'aimed'), flock(11500, 1300), air(11700, 'd', 'dive', 800, 'aimed'),
+  flock(9400, 600), stone(9900, 1240), air(10000, 'g', 'swoop', 640, 'aimed'), shard(10700, 700), crate(10800, 960, 2), shard(10900, 1220), shard(11000, 960),
+  flock(11500, 1300), air(11700, 'd', 'dive', 800, 'aimed'),
   turret(11900, 700), turret(11900, 1220), air(12100, 'u', 'cross', LEFT, 'fan'), crate(12300, 960, 2, 'life'),
   shard(12350, 560), shard(12350, 1360), air(12500, 'd', 'dive', 1120, 'aimed'), air(12700, 'g', 'swoop', 1250, 'aimed'),
   flock(12800, 700), crate(13100, 960, 2, 'bomb'), air(13200, 'a', 'swoop', 960, 'homing'), stone(13400, 700),
