@@ -1,7 +1,7 @@
-import { ALIEN_R, EPS } from './kinds.js';
+import { ALIEN_R } from './kinds.js';
 import { targets, drip } from './damage.js';
-import { hurtable, reachOf } from './course-shots.js';
-import { hurtGround } from './course-ground.js';
+import { standingGround, reachOf } from './course-shots.js';
+import { burnGround } from './course-ground.js';
 import { inView } from './course-kinds.js';
 import { THORNS_T } from './trophy.js';
 
@@ -27,14 +27,8 @@ export function stepThorns(world, dt) {
     if (!inView(t)) continue;
     if (t.part ? boxNear(t, s, t.w, t.h) : near(t, s, ALIEN_R)) drip(world, t, THORNS_DPS * dt);
   }
-  for (const g of world.course?.ground ?? []) {
-    if (!hurtable(g)) continue;
+  for (const g of standingGround(world)) {
     const r = reachOf(g);
-    if (!boxNear(g, s, 2 * r.x, 2 * r.y)) continue;
-    g.burn = (g.burn ?? 0) + THORNS_DPS * dt;
-    while (g.burn >= 1 - EPS && g.hp > 0) {
-      g.burn -= 1;
-      hurtGround(world, g, 1);
-    }
+    if (boxNear(g, s, 2 * r.x, 2 * r.y)) burnGround(world, g, THORNS_DPS * dt);
   }
 }

@@ -2,7 +2,7 @@ import { ALIEN_R } from './kinds.js';
 import { hurtAlien } from './aliens.js';
 import { liveParts, hurtPart } from './boss-hit.js';
 import { hurtGround, TURRET_PATTERN } from './course-ground.js';
-import { hurtable, reachOf } from './course-shots.js';
+import { standingGround, reachOf } from './course-shots.js';
 import { BULLET_HP, hurtBullet } from './course-cut.js';
 import { SONIC_LIFE, SONIC_THICK, halfWidth } from './sonic.js';
 
@@ -33,8 +33,7 @@ function sweep(world, s, py) {
   for (const p of liveParts(world)) {
     if (crosses(s, py, p.x, p.y, p.w / 2, p.h / 2)) strike(s, `p${p.id}`, () => hurtPart(world, p, s.dmg, s));
   }
-  for (const g of world.course?.ground ?? []) {
-    if (!hurtable(g)) continue;
+  for (const g of standingGround(world)) {
     const reach = reachOf(g);
     if (crosses(s, py, g.x, g.y, reach.x, reach.y)) strike(s, `g${g.id}`, () => hurtGround(world, g, s.dmg));
   }

@@ -2,7 +2,8 @@ import { ROLE } from './levels-2.js';
 import { dropPickup } from './powerups.js';
 import { emit } from './util.js';
 import { SPAWN_Y, ASH } from './course-kinds.js';
-import { PHOENIX_VY, PHOENIX_HP, PHOENIX_PLUME_HP, TAIL_GAP, ASH_WIND, shed } from './course-phoenix.js';
+import { PHOENIX_VY, PHOENIX_HP, PHOENIX_PLUME_HP, TAIL_GAP, ASH_WIND, DOWN, unit, shed } from './course-phoenix.js';
+import { groupOf } from './course-flock.js';
 import { dropAsh } from './course-ash.js';
 
 // The Great Kiln's elder phoenix (world 22, Leg 6), the Bell Mole's elder dragon's kin (course-dragon.js): a hold with `elder: 'phoenix'` brings one
@@ -26,7 +27,6 @@ export const ELDER_PHOENIX_W = ELDER_PHOENIX_V / Math.sqrt((ELDER_PHOENIX_RX ** 
 export const ELDER_PHOENIX_TOP = ELDER_PHOENIX_RY + 2 * ELDER_WING_DX; // px from the orbit's centre row to the highest of its parts
 
 const WINGS = 4; // parts 1 to 4 are wings
-const DOWN = { x: 0, y: 1 };
 const fallTime = (orbit) => (orbit.y - SPAWN_Y) / PHOENIX_VY;
 
 // The body at its clock t: down the ellipse's right edge to the centre's row, then round it.
@@ -40,9 +40,7 @@ export function elderPos(t, orbit) {
 function elderHeading(t, orbit) {
   if (t <= fallTime(orbit)) return DOWN;
   const a = ELDER_PHOENIX_W * (t - fallTime(orbit));
-  const [vx, vy] = [-ELDER_PHOENIX_RX * Math.sin(a), ELDER_PHOENIX_RY * Math.cos(a)];
-  const d = Math.hypot(vx, vy);
-  return { x: vx / d, y: vy / d };
+  return unit(-ELDER_PHOENIX_RX * Math.sin(a), ELDER_PHOENIX_RY * Math.cos(a));
 }
 
 // Where part i is at the body's clock t.
@@ -73,16 +71,15 @@ export function spawnElderPhoenix(world, orbit) {
 
 // The body has died: every part folds with it, once, one pickup where it fell, and its heap falls on the orbit's centre.
 function fold(world, b, all) {
-  for (const a of all) if (a.group === b.group) a.hp = 0;
+  for (const a of groupOf(all, b)) a.hp = 0;
   b.folded = true;
   emit(world, 'phoenixFold', { x: b.x, y: b.y, reborn: false });
   dropPickup(world, b);
   dropAsh(world, b.orbit.x, b.orbit.y).elder = true;
 }
 
-// One tick of the elder, `dt` being the enemy time: a body that has just died folds, then the parts fly on and the body sheds.
-export function stepElderPhoenix(world, dt) {
-  const all = world.aliens.filter((a) => a.elder === true && a.path === 'phoenix');
+// One tick of the elder (`all`, its parts of world.aliens), `dt` being the enemy time: a body that has just died folds, then the parts fly on and the body sheds.
+export function stepElderPhoenix(world, all, dt) {
   if (all.length === 0) return;
   for (const b of all) if (b.i === 0 && b.hp <= 0 && !b.folded) fold(world, b, all);
   for (const a of all) {

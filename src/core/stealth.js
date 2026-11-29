@@ -1,5 +1,5 @@
 import { EPS } from './kinds.js';
-import { emit } from './util.js';
+import { emit, tap } from './util.js';
 
 // World 22's stealth charge. A fresh tap of the stealth key (ship.stealthHeld makes the key an edge) with a charge held and no stealth
 // running spends one: ship.stealth counts STEALTH_SECS down, and ship.decoy is where the ship stood when it began, fixed for the whole
@@ -9,8 +9,7 @@ export const STEALTH_SECS = 5;
 
 export function stepStealth(world, dt, input) {
   const s = world.ship;
-  const tapped = Boolean(input.stealth) && !s.stealthHeld;
-  s.stealthHeld = Boolean(input.stealth);
+  const tapped = tap(s, 'stealthHeld', input.stealth);
   if (s.stealth > 0) {
     s.stealth = Math.max(0, s.stealth - dt);
     if (s.stealth <= EPS) endStealth(world);

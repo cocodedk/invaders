@@ -9,6 +9,7 @@ import { lineLife } from '../core/course-line.js';
 import { PAL } from './wander-kit.js';
 import { star } from './sprites.js';
 import { WET_SECS } from '../core/course-run.js';
+import { TAU } from '../core/math.js';
 
 export const LINE_ALPHA_STEPS = 6; // the fade is drawn in this many alphas, a path each at most
 export const LINE_WIDTH = 5; // px
@@ -68,7 +69,7 @@ function wash(ctx, line) {
   const head = wet.reduce((a, s) => (s.w < a.w ? s : a));
   ctx.fillStyle = BEAD_COLOUR;
   ctx.beginPath();
-  ctx.arc((head.x1 + head.x2) / 2, (head.y1 + head.y2) / 2, BEAD_R, 0, Math.PI * 2);
+  ctx.arc((head.x1 + head.x2) / 2, (head.y1 + head.y2) / 2, BEAD_R, 0, TAU);
   ctx.fill();
 }
 

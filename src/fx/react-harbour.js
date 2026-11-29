@@ -10,6 +10,7 @@ import { addRing } from './fx.js';
 import { count, debris } from './emit.js';
 import { ROAD, GOLDS, GRAPHITE } from './react-road.js';
 import { between, pick } from '../core/rng.js';
+import { TAU } from '../core/math.js';
 
 export const HARBOUR_COLOURS = ['#d8492b', '#e9b949']; // harbour vermilion and lamp gold (ui/course-ally-view.js ALLY_COLOURS; react-harbour.test.js keeps them alike)
 export const PAPER_GREYS = ['#d9d3c4', '#b9b3a6', '#8d877b']; // the dragons' grey paper
@@ -53,7 +54,7 @@ const rippleFor = (usual) => (fx, ev, rng, world) => {
 
 function dragonFold(fx, ev, rng) {
   for (let i = 0, m = count(fx, FOLD.pages); i < m; i++) {
-    const a = rng() * Math.PI * 2;
+    const a = rng() * TAU;
     const v = between(rng, FOLD.speed * 0.3, FOLD.speed);
     addParticle(fx, {
       x: ev.x, y: ev.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - FOLD.speed * 0.3, life: between(rng, FOLD.pageLife[0], FOLD.pageLife[1]),

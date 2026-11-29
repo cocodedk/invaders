@@ -4,7 +4,7 @@ import { makeSlots, slotPosition, entryPosition, diveCurve, clockRate } from './
 import { emitPattern } from './patterns.js';
 import { rand, randBetween, randPick } from './rng.js';
 import { awardKill } from './scoring.js';
-import { dropTrophy, CURTAIN_T } from './trophy.js';
+import { dropTrophy } from './trophy.js';
 import { dropOnKill } from './powerups.js';
 import { markShell, lightFuse } from './fireworks.js';
 import { knockOut } from './tumble.js';
@@ -88,8 +88,8 @@ export function hurtAlien(world, a, dmg) {
     emit(world, 'hit', { id: a.id, role: a.role, x: a.x, y: a.y, hp: a.hp, dmg });
     return;
   }
-  awardKill(world, a, !(a.reborn && a.path === 'phoenix')); // a phoenix risen from ash scores nothing (course-ash.js): no farming the heap; Iron Dawn's reborn armored are another thing
-  if (a.path === 'hang') dropTrophy(world, CURTAIN_T, a.x, a.y); // the Smudge always leaves its curtain (trophy.js)
+  awardKill(world, a, a.unscored !== true); // a craft marked unscored scores nothing: a phoenix risen from ash (course-ash.js), no farming the heap
+  if (a.trophy) dropTrophy(world, a.trophy, a.x, a.y); // a craft that carries a trophy always leaves it: the Smudge's curtain (course-air.js)
   else dropOnKill(world, a);
   knockOut(world, a);
   if (a.shell) lightFuse(world, a);

@@ -1,11 +1,9 @@
-import { emit } from './util.js';
+import { emit, tap } from './util.js';
 import { EPS, SONIC } from './kinds.js';
 import { MUZZLE } from './ship.js';
 import { SONIC_COOLDOWN, sonicArc } from './sonic.js';
 import { MISSILE_LOCKS, lockables, launchAt } from './missiles.js';
 import { SUPER_KILLS, SUPER_SECS, superOn } from './super-meter.js';
-
-export { SUPER_KILLS, SUPER_SECS, superOn };
 
 // World 22's super combo. With the meter full (ship.meter, super-meter.js) a fresh tap of the super key (ship.superHeld makes the key an edge)
 // starts it: the meter empties, ship.super counts SUPER_SECS down, and 'superOn' { x, y } says so. The slot is paused while it runs: ship.power
@@ -36,8 +34,7 @@ function startSuper(world) {
 // One tick, after the ship has moved.
 export function stepSuper(world, dt, input) {
   const s = world.ship;
-  const tapped = Boolean(input.super) && !s.superHeld;
-  s.superHeld = Boolean(input.super);
+  const tapped = tap(s, 'superHeld', input.super);
   if (superOn(s)) {
     s.super = Math.max(0, s.super - dt);
     s.arc = Math.max(0, s.arc - dt);

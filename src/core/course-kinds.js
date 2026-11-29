@@ -37,5 +37,7 @@ export const SHARD_SPEED = 0.7; // of the scaled bullet speed: the speed a shard
 export const SHARD_MIN_RANGE = 250; // px: a shard returns nothing when the ship is nearer than this to the hit
 export const BOXES = ['pillar', THORN, STACK];
 
+export const mid = (s) => ({ x: (s.x1 + s.x2) / 2, y: (s.y1 + s.y2) / 2 }); // the middle of a line segment
+
 // Is the thing (an air craft, a ground object) on the screen, where the player can see it?
 export const inView = (a) => a.x >= 0 && a.x <= WIDTH && a.y >= 0 && a.y <= HEIGHT;

@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TICK } from '../../src/core/kinds.js';
-import { LINE_STEP, LINE_BITE, lineStops, drawLine } from '../../src/core/course-line.js';
+import { LINE_BITE, lineStops, drawLine } from '../../src/core/course-line.js';
+import { LINE_STEP } from '../../src/core/course-kinds.js';
 import { BULLET_HP } from '../../src/core/course-cut.js';
 import { BULLET_R } from '../../src/core/patterns.js';
 import { segDist2 } from '../../src/core/math.js';

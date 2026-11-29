@@ -3,12 +3,13 @@ import { FREE_ZONE } from './ship.js';
 import { ROLE } from './levels-2.js';
 import { addBullets } from './aliens.js';
 import { dropFor, REBIRTH_T } from './trophy.js';
-import { clamp } from './math.js';
+import { clamp, TAU } from './math.js';
 import { emit } from './util.js';
 import { SPAWN_Y, SHOT_SECS, inView } from './course-kinds.js';
 import { RAIN_R, BULLET_LIFE } from './patterns.js';
 import { dropAsh } from './course-ash.js';
 import { aimPoint } from './stealth.js';
+import { groupOf } from './course-flock.js';
 
 // The Cinder Phoenixes (world 22, Leg 6): PHOENIX_N parts of grey fire-bird, one air entry with the path 'phoenix'. They sit in world.aliens like any
 // air craft ({ id, role, hp, mode: 'path', path: 'phoenix', t, x0, aim, group, i, ... }): group is the id of the body (the bird's), i the part's place
@@ -49,8 +50,8 @@ export const PHOENIX_SCORE = ROLES.armored.score; // points for a body shot down
 
 const CENTRE_Y = SPAWN_Y + PHOENIX_VY * FALL_SECS; // the swoop's centre row
 const centreX = (x0) => clamp(x0, FREE_ZONE.x0 + PHOENIX_SIDE, FREE_ZONE.x1 - PHOENIX_SIDE);
-const DOWN = { x: 0, y: 1 };
-const unit = (dx, dy) => {
+export const DOWN = { x: 0, y: 1 };
+export const unit = (dx, dy) => {
   const d = Math.hypot(dx, dy);
   return d < EPS ? DOWN : { x: dx / d, y: dy / d };
 };
@@ -59,7 +60,7 @@ const unit = (dx, dy) => {
 export const aimOf = ({ x, y }) => ({ x: clamp(x, FREE_ZONE.x0, FREE_ZONE.x1), y: clamp(y, FREE_ZONE.y0, FREE_ZONE.y1) });
 
 const rearPoint = (x0) => ({ x: centreX(x0), y: CENTRE_Y });
-const swoopAngle = (u) => (2 * Math.PI * u) / SWOOP_SECS;
+const swoopAngle = (u) => (TAU * u) / SWOOP_SECS;
 
 // The body at its clock t (the 'phoenix' path): `aim` is null until the lock, and the body rears at the swoop's end whatever it is.
 export function phoenixPos(t, x0, aim = null, y0 = null) {
@@ -98,7 +99,7 @@ export function partPos(i, t, x0, aim = null, y0 = null) {
 export function spawnPhoenix(world, e) {
   const group = world.nextId;
   const role = ROLE[e.role];
-  const born = e.reborn ? { reborn: true, y0: e.y0 } : {}; // risen from ash (course-ash.js): climbs from y0, scores and drops nothing
+  const born = e.reborn ? { reborn: true, unscored: true, y0: e.y0 } : {}; // risen from ash (course-ash.js): climbs from y0, scores and drops nothing
   for (let i = 0; i < PHOENIX_N; i++) {
     const hp = i === 0 ? PHOENIX_HP : PHOENIX_PLUME_HP;
     world.aliens.push({
@@ -111,7 +112,7 @@ export function spawnPhoenix(world, e) {
 // The body has reached the lock: the whole group takes the ship's place, one shared record each.
 function lock(world, body, all) {
   const aim = aimOf(aimPoint(world));
-  for (const a of all) if (a.group === body.group) a.aim = { ...aim };
+  for (const a of groupOf(all, body)) a.aim = { ...aim };
   emit(world, 'phoenixLock', { x: body.x, y: body.y, ax: aim.x, ay: aim.y });
 }
 
@@ -129,7 +130,7 @@ export function shed(world, body, dt) {
 
 // The body has died (not left): every part folds with it, once, one pickup where it fell and the ash it leaves (neither for a reborn bird).
 function fold(world, body, all) {
-  for (const a of all) if (a.group === body.group) a.hp = 0;
+  for (const a of groupOf(all, body)) a.hp = 0;
   const reborn = body.reborn === true;
   emit(world, 'phoenixFold', { x: body.x, y: body.y, reborn });
   if (!reborn) dropFor(world, REBIRTH_T, body);
@@ -138,10 +139,9 @@ function fold(world, body, all) {
 
 const leftTop = (a) => a.t > LOCK_T && a.y < SPAWN_Y; // a dive that aims up leaves through the top
 
-// One tick of every phoenix, `dt` being the enemy time: a body that has just died folds its bird, then the parts fly on, the body locks and sheds.
+// One tick of every phoenix (`all`, the parts of world.aliens but the elder's: it flies by course-elder-phoenix.js), `dt` being the enemy time: a body that has just died folds its bird, then the parts fly on, the body locks and sheds.
 // `gone` says whether a part has left the screen for good (course-air.js): it is retired with hp 0 and left set.
-export function stepPhoenixes(world, dt, gone) {
-  const all = world.aliens.filter((a) => a.path === 'phoenix' && a.elder !== true); // the elder flies by course-elder-phoenix.js
+export function stepPhoenixes(world, all, dt, gone) {
   if (all.length === 0) return;
   for (const body of all) if (body.i === 0 && body.hp <= 0 && !body.left) fold(world, body, all);
   for (const a of all) {

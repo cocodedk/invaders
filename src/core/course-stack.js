@@ -1,7 +1,7 @@
 import { segDist2 } from './math.js';
 import { emit } from './util.js';
 import { STACK, inView } from './course-kinds.js';
-import { catchInk, EMBER_SAFE } from './course-ember.js';
+import { catchInk, catchable } from './course-ember.js';
 
 // Kiln stacks (world 22, Leg 6): a brick chimney in the band, a ground object { kind: 'stack', at, x, y, hp, w, h, puffs } that is a box (it rams
 // while it stands, the shots wear it down in BREAK_SECS.stack, a broken one rams and puffs no more). Its plume is a pure function of the scroll
@@ -42,8 +42,7 @@ const puffsOf = (course, g, speed) => {
 // The index of the oldest dry segment inside the plume and clear of the pen, or -1.
 function inPlume(line, pen, c) {
   const reach2 = PLUME_R ** 2;
-  return line.findIndex((s) => s.w === undefined && segDist2(s.x1, s.y1, s.x2, s.y2, c.x, c.y) <= reach2
-    && !(pen && segDist2(s.x1, s.y1, s.x2, s.y2, pen.x, pen.y) <= EMBER_SAFE ** 2));
+  return line.findIndex((s) => catchable(s, pen) && segDist2(s.x1, s.y1, s.x2, s.y2, c.x, c.y) <= reach2);
 }
 
 // One tick of the stacks (course.js): count the puffs begun, say each one the screen can see, and let a lit plume catch the ink.
@@ -53,11 +52,9 @@ export function stepStacks(world) {
   for (const g of course.ground) {
     if (!standing(g)) continue;
     const n = puffsOf(course, g, speed);
-    if (n !== (g.puffs ?? n)) {
-      g.puffs = n;
-      if (inView(g)) emit(world, 'stackPuff', top(g));
-    }
+    const before = g.puffs ?? n; // a spawned stack starts its count at the first tick
     g.puffs = n;
+    if (n !== before && inView(g)) emit(world, 'stackPuff', top(g));
     if (!plumeOf(course, g, speed).lit) continue;
     const k = inPlume(course.line, course.pen, top(g));
     if (k >= 0) catchInk(course, k);

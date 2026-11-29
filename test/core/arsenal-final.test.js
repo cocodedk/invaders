@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SUPER_KILLS, SUPER_SECS } from '../../src/core/super.js';
+import { SUPER_KILLS, SUPER_SECS } from '../../src/core/super-meter.js';
 import { FLAME_BEAT } from '../../src/core/flame.js';
 import { powerTime } from '../../src/core/powerups.js';
 import { stateHash } from '../../src/core/state-hash.js';

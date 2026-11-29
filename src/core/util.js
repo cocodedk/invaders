@@ -8,6 +8,14 @@ export function emit(world, type, fields) {
   world.events.push({ type, tick: world.tick, ...fields });
 }
 
+// Did the key `down` just go down? The ship's field `held` remembers whether it was down last tick and is updated, so a key held since before
+// (through a pause, a death, an intro) is no fresh press.
+export function tap(ship, held, down) {
+  const fresh = Boolean(down) && !ship[held];
+  ship[held] = Boolean(down);
+  return fresh;
+}
+
 // Keep the items of `list` that pass `keep`, in order, in place (the array stays the same object).
 export function prune(list, keep) {
   let n = 0;

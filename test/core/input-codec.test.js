@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { encodeInputs, decodeInputs, quantizeInput, MAX_TICKS, IDLE, ESCAPE, BIT_LOCK, BIT_STEALTH, BIT_SUPER } from '../../src/core/input-codec.js';
+import { encodeInputs, decodeInputs, quantizeInput, MAX_TICKS, IDLE, ESCAPE } from '../../src/core/input-codec.js';
 import { makeRng } from '../../src/core/rng.js';
 import { randomInputs } from './replay-kit.js';
 
+const [BIT_LOCK, BIT_STEALTH, BIT_SUPER] = [1, 2, 4]; // the wire format's bits, pinned here apart from the codec
 const at = (x, y, o = {}) => ({ ...IDLE, ...o, target: { x, y } });
 const roundTrip = (list) => decodeInputs(encodeInputs(list));
 

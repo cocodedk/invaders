@@ -1,6 +1,7 @@
 import { ALIEN_R } from './kinds.js';
 import { targets, drip } from './damage.js';
-import { hurtable, reachOf } from './course-shots.js';
+import { boxGap } from './math.js';
+import { standingGround, reachOf } from './course-shots.js';
 import { hurtGround } from './course-ground.js';
 import { inView } from './course-kinds.js';
 import { hurtBullet } from './course-cut.js';
@@ -25,8 +26,6 @@ export const BITE_DMG = 2;
 export const coilSegments = (ship, a = ship.coilA) =>
   Array.from({ length: COIL_SEGS }, (_, i) => ({ x: ship.x + Math.cos(a - i * COIL_STEP) * RING_R, y: ship.y + Math.sin(a - i * COIL_STEP) * RING_R }));
 
-const gap = (t, p, w, h) => Math.hypot(Math.max(Math.abs(t.x - p.x) - w / 2, 0), Math.max(Math.abs(t.y - p.y) - h / 2, 0));
-
 // The nearest thing the head can bite: { t, ground } or null.
 function prey(world, head) {
   let best = null;
@@ -34,11 +33,10 @@ function prey(world, head) {
   const consider = (t, d, ground) => {
     if (d <= bestD) { best = { t, ground }; bestD = d; }
   };
-  for (const t of targets(world)) if (inView(t)) consider(t, t.part ? gap(t, head, t.w, t.h) : Math.hypot(t.x - head.x, t.y - head.y) - ALIEN_R, false);
-  for (const g of world.course?.ground ?? []) {
-    if (!hurtable(g)) continue;
+  for (const t of targets(world)) if (inView(t)) consider(t, t.part ? boxGap(t, head, t.w, t.h) : Math.hypot(t.x - head.x, t.y - head.y) - ALIEN_R, false);
+  for (const g of standingGround(world)) {
     const r = reachOf(g);
-    consider(g, gap(g, head, 2 * r.x, 2 * r.y), true);
+    consider(g, boxGap(g, head, 2 * r.x, 2 * r.y), true);
   }
   return best;
 }

@@ -4,10 +4,11 @@ import { ROLE } from './levels-2.js';
 import { addBullets } from './aliens.js';
 import { emitPattern } from './patterns.js';
 import { dropFor, COIL_T } from './trophy.js';
-import { clamp } from './math.js';
+import { clamp, TAU } from './math.js';
 import { emit } from './util.js';
 import { SPAWN_Y, SHOT_SECS, inView } from './course-kinds.js';
 import { aimPoint } from './stealth.js';
+import { groupOf } from './course-flock.js';
 
 // The Margin Dragons (world 22, Leg 5): DRAGON_N parts of grey paper, one air entry with the path 'dragon', built like the Kite Train
 // (course-train.js). They sit in world.aliens like any air craft ({ id, role, hp, mode: 'path', path: 'dragon', t, x0, aim, group, i, ... }):
@@ -32,7 +33,7 @@ export const DRAGON_VY = 300; // px/s the dragon falls at before the lock
 export const COIL_R = 170; // px: the coil's radius
 export const COIL_V = 240; // px/s along the coil
 export const COIL_W = COIL_V / COIL_R; // rad/s
-export const COIL_SECS = (2 * Math.PI * COIL_R) / COIL_V; // s the head takes once round
+export const COIL_SECS = (TAU * COIL_R) / COIL_V; // s the head takes once round
 export const COIL_LOOP_MARGIN = 60; // px: a loop this much wider than the coil is the one a player draws round the head
 export const APPROACH_V = 400; // px/s the head flies from the lock's end to the coil
 export const EXIT_V = 480; // px/s it leaves at, straight out from the coil's circle at the point where it entered: away from the centre, never across the ring or down the gap
@@ -120,7 +121,7 @@ export function spawnDragon(world, e) {
 // The head has reached the lock: the whole group takes the coil's centre, one shared record each.
 function lock(world, head, all) {
   const aim = coilCentre(aimPoint(world));
-  for (const a of all) if (a.group === head.group) a.aim = { ...aim };
+  for (const a of groupOf(all, head)) a.aim = { ...aim };
   emit(world, 'coilLock', { ...aim, r: COIL_R });
 }
 
@@ -143,15 +144,14 @@ function breathe(world, head, dt) {
 
 // The head has died (not left): every part folds with it, once, and the dragon drops one pickup where the head was.
 function fold(world, head, all) {
-  for (const a of all) if (a.group === head.group) a.hp = 0;
+  for (const a of groupOf(all, head)) a.hp = 0;
   emit(world, 'dragonFold', { x: head.x, y: head.y });
   dropFor(world, COIL_T, head);
 }
 
-// One tick of every dragon, `dt` being the enemy time: a head that has just died folds its dragon, then the parts fly on, the head locks the coil
+// One tick of every dragon (`all`, the parts of world.aliens, the elder's too), `dt` being the enemy time: a head that has just died folds its dragon, then the parts fly on, the head locks the coil
 // and breathes. `gone` says whether a part has left the screen for good (course-air.js): it is retired with hp 0 and left set.
-export function stepDragons(world, dt, gone) {
-  const all = world.aliens.filter((a) => a.path === 'dragon');
+export function stepDragons(world, all, dt, gone) {
   if (all.length === 0) return;
   for (const head of all) if (head.i === 0 && head.hp <= 0 && !head.left) fold(world, head, all);
   for (const a of all) {

@@ -2,8 +2,8 @@ import { TRAIN_N, TRAIN_GAP } from './course-train.js';
 import { ALIEN_R } from './kinds.js';
 import { hurtAlien } from './aliens.js';
 import { GROUND_HP, GROUND_R, GROUND_SCORE, hurtGround } from './course-ground.js';
-import { BOXES, SPAWN_Y, inView } from './course-kinds.js';
-import { segDist2 } from './math.js';
+import { BOXES, SPAWN_Y, inView, mid } from './course-kinds.js';
+import { segDist2, dist2 } from './math.js';
 import { emit } from './util.js';
 import { canKindle, kindle } from './course-kindle.js';
 
@@ -28,8 +28,6 @@ export const RUN_DMG = GROUND_HP.shard; // hp a wash takes off each ground objec
 export const RUN_MARK_R = 60; // px: a mark's radius on the land
 export const WET_SLACK = 0.4; // s the ink stays wet after the last kite of a Kite Train has filed through a rope as the head touched it
 export const WET_SECS = (TRAIN_N - 1) * TRAIN_GAP + WET_SLACK; // s a segment cuts air craft and washes the ground after it turns wet: a whole train's string files through it
-
-const mid = (s) => ({ x: (s.x1 + s.x2) / 2, y: (s.y1 + s.y2) / 2 });
 
 // Is the ground object g within the burst's reach of the point m?
 function reaches(g, m) {
@@ -57,6 +55,18 @@ export function washAt(world, m) {
   }
 }
 
+// Does the guard point p, with its reach, touch the disc of radius r round o (an air craft's or a bullet's)?
+export const touches = (p, o, r) => dist2(p, o) <= (ALIEN_R + r) ** 2;
+
+// The guard point p stops the enemy bullets it touches (a laser passes) and settles them: a stop is not a dodge.
+export function stopBullets(world, p) {
+  for (const b of world.bullets) {
+    if (b.life <= 0 || b.pattern === 'laser' || !touches(p, b, b.r)) continue;
+    b.life = 0;
+    b.near = true;
+  }
+}
+
 // A live air craft is cut: killed outright (score, combo, drops as any kill), with 'brushCut' beside its 'kill'.
 export function cutAlien(world, a) {
   hurtAlien(world, a, a.hp);
@@ -74,13 +84,17 @@ const joined = (a, b) => a.x1 === b.x2 && a.y1 === b.y2; // does a start where b
 
 export function stepRun(world, dt) {
   const { line } = world.course;
-  const front = line.flatMap((s, i) => (s.w === 0 ? [i] : [])); // the segments that turned wet since the last tick
   for (const g of world.course.ground) {
     if (g.washed === undefined) continue;
     g.washed -= dt;
     if (g.washed <= 0) delete g.washed;
   }
-  for (const s of line) if (s.w !== undefined) s.w += dt;
+  if (line.length === 0) return;
+  const front = []; // the segments that turned wet since the last tick
+  line.forEach((s, i) => {
+    if (s.w === 0) front.push(i);
+    if (s.w !== undefined) s.w += dt;
+  });
   for (const i of front) {
     for (let h = 1; h <= RUN_HOPS && i - h >= 0; h++) {
       const [from, to] = [line[i - h + 1], line[i - h]];
@@ -88,11 +102,10 @@ export function stepRun(world, dt) {
       wetten(to, from.n + 1);
     }
   }
-  for (const s of line) if (s.w < WET_SECS) washAt(world, mid(s));
+  const wet = line.filter((s) => s.w < WET_SECS);
+  for (const s of wet) washAt(world, mid(s));
   for (const a of world.aliens) {
     if (a.hp <= 0 || (a.path === 'dragon' && a.i === 0)) continue; // a dragon's head is never cut
-    const s = line.find((l) => l.w < WET_SECS && segDist2(l.x1, l.y1, l.x2, l.y2, a.x, a.y) <= ALIEN_R ** 2);
-    if (!s) continue;
-    cutAlien(world, a);
+    if (wet.some((l) => segDist2(l.x1, l.y1, l.x2, l.y2, a.x, a.y) <= ALIEN_R ** 2)) cutAlien(world, a);
   }
 }

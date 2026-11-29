@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TICK, EPS } from '../../src/core/kinds.js';
-import { LINE_STEP, LINE_INK, LINE_SEGS, LINE_LIFE, drawLine } from '../../src/core/course-line.js';
+import { LINE_INK, LINE_SEGS, LINE_LIFE, drawLine } from '../../src/core/course-line.js';
+import { LINE_STEP } from '../../src/core/course-kinds.js';
 import { stateHash } from '../../src/core/state-hash.js';
 import { hitShip } from '../../src/core/ship.js';
 import { RESPAWN_DELAY } from '../../src/core/course-check.js';

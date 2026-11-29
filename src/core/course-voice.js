@@ -6,7 +6,9 @@ import { awardFlat } from './scoring.js';
 import { emit } from './util.js';
 import { SPAWN_Y } from './course-kinds.js';
 import { DRAGON_GAP } from './course-dragon.js';
-import { washAt, cutAlien } from './course-run.js';
+import { stepScale } from './math.js';
+import { groupOf } from './course-flock.js';
+import { washAt, cutAlien, touches, stopBullets } from './course-run.js';
 
 // Your voice (world 22, Leg 5 on): with the ability 'voice', a loop that closes round a hostile dragon's head (course-lasso.js) calls it, when no
 // called dragon is flying. callDragon: the dragon's parts leave world.aliens quietly (hp 0, left, no kill), the call scores DRAGON_CALL_SCORE
@@ -28,7 +30,6 @@ export const CLIMB_V = 500; // px/s it climbs away at, once its time is up
 export const DRAGON_CALL_SCORE = 1000; // points a call scores, flat
 const LAG_TICKS = Math.round(CALL_LAG / TICK);
 const GAP_TICKS = Math.round(DRAGON_GAP / TICK);
-const REACH = ALIEN_R;
 
 // The wake the called dragon had: its parts' places, DRAGON_GAP s apart, with the ticks between them on straight lines. Oldest first.
 function wakeOf(parts) {
@@ -48,7 +49,7 @@ const read = (wake) => Array.from({ length: Math.floor((wake.length - 1) / GAP_T
 // The loop `poly` (the points, as the lasso holds them) has closed round `head`: its dragon is called.
 export function callDragon(world, head, poly) {
   const { course, ship } = world;
-  const group = world.aliens.filter((a) => a.group === head.group);
+  const group = groupOf(world.aliens, head);
   const parts = group.map((a) => ({ x: a.x, y: a.y }));
   for (const a of group) Object.assign(a, { hp: 0, left: true });
   course.called += 1;
@@ -58,17 +59,11 @@ export function callDragon(world, head, poly) {
   emit(world, 'dragonCall', { x: head.x, y: head.y, poly: poly.flatMap((p) => [p.x, p.y]) });
 }
 
-const touches = (p, x, y, r) => (p.x - x) ** 2 + (p.y - y) ** 2 <= (REACH + r) ** 2;
-
 // What part `i` at `p` does this tick.
 function act(world, p, i) {
-  for (const b of world.bullets) {
-    if (b.life <= 0 || b.pattern === 'laser' || !touches(p, b.x, b.y, b.r)) continue;
-    b.life = 0;
-    b.near = true;
-  }
+  stopBullets(world, p);
   for (const a of world.aliens) {
-    if (a.hp <= 0 || !touches(p, a.x, a.y, ALIEN_R)) continue;
+    if (a.hp <= 0 || !touches(p, a, ALIEN_R)) continue;
     if (a.path === 'dragon' && a.i === 0 && i !== 0) continue; // a hostile head folds only before the ally's head
     if (a.path === 'dragon' && a.i === 0) hurtAlien(world, a, a.hp);
     else cutAlien(world, a);
@@ -88,7 +83,7 @@ export function stepAlly(world, dt) {
   if (ally.path.length > LAG_TICKS + 1) ally.path.shift();
   const to = flying ? ally.path[0] : { x: head.x, y: head.y - CLIMB_V * dt };
   const [dx, dy] = [to.x - head.x, to.y - head.y];
-  const k = Math.min(1, ((flying ? CALL_V : CLIMB_V) * dt) / (Math.hypot(dx, dy) || 1));
+  const k = stepScale(dx, dy, (flying ? CALL_V : CLIMB_V) * dt);
   ally.wake.push({ x: head.x + dx * k, y: head.y + dy * k });
   ally.wake.shift(); // the wake keeps its length
   ally.parts = read(ally.wake);

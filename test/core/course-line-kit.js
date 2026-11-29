@@ -1,4 +1,5 @@
-import { LINE_STEP, drawLine } from '../../src/core/course-line.js';
+import { drawLine } from '../../src/core/course-line.js';
+import { LINE_STEP } from '../../src/core/course-kinds.js';
 import { TICK } from '../../src/core/kinds.js';
 import { flight } from './course-kit.js';
 

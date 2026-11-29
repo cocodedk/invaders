@@ -9,6 +9,7 @@ import { W, rgba } from './sprites.js';
 import { PAL } from './wander-kit.js';
 import { landEnd } from './course-land-end.js';
 import { STRIP_SPAN, SCENERY_MIN, dice, clear } from './course-land-valley.js';
+import { TAU } from '../core/math.js';
 
 export const FLATS_TRIES = 40; // pieces tried on a strip: the ones in the band and before the end stay
 export const FLATS_MARGIN = 40; // px one keeps from its strip's edges
@@ -35,9 +36,9 @@ export function scatterFlats(seed, k, course) {
     const x = r();
     const y = r();
     const roll = r();
-    const turn = r() * Math.PI * 2; // a crack's first arm; a pool's wideness is its own roll
+    const turn = r() * TAU; // a crack's first arm; a pool's wideness is its own roll
     const p = { x: x * W, y: FLATS_MARGIN + y * (STRIP_SPAN - 2 * FLATS_MARGIN), turn, kind: roll < CRACK_SHARE ? 'crack' : roll < CRACK_SHARE + POOL_SHARE ? 'pool' : 'cone' };
-    p.rx = POOL_RX.min + turn / (Math.PI * 2) * (POOL_RX.max - POOL_RX.min);
+    p.rx = POOL_RX.min + turn / TAU * (POOL_RX.max - POOL_RX.min);
     if (clear(course, end, NO_CENTRE, p.x, hi - p.y, REACH, REACH, GAP)) pieces.push(p);
   }
   return { pieces };
@@ -51,7 +52,7 @@ function cracks(g, list, painted) {
   g.beginPath();
   for (const p of list) {
     for (let a = 0; a < CRACK_ARMS; a++) {
-      let ang = p.turn + a * Math.PI * 2 / CRACK_ARMS;
+      let ang = p.turn + a * TAU / CRACK_ARMS;
       let x = p.x;
       let y = p.y;
       g.moveTo(x, y);
@@ -71,7 +72,7 @@ function pools(g, list, painted) {
   if (painted) {
     g.fillStyle = PAL.pool;
     g.beginPath();
-    for (const p of list) { g.moveTo(p.x + p.rx, p.y); g.ellipse(p.x, p.y, p.rx, p.rx * THIN, 0, 0, Math.PI * 2); }
+    for (const p of list) { g.moveTo(p.x + p.rx, p.y); g.ellipse(p.x, p.y, p.rx, p.rx * THIN, 0, 0, TAU); }
     g.fill();
     g.fillStyle = PAL.poolSky;
     for (const p of list) g.fillRect(p.x - p.rx * 0.5, p.y - p.rx * THIN * 0.3, p.rx, p.rx * THIN * 0.4);

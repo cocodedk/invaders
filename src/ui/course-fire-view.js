@@ -14,6 +14,7 @@ import { REBIRTH_WARN, ASH_FLOOR_Y } from '../core/course-ash.js';
 import { PLUME_TAPER } from './course-phoenix-view.js';
 import { WING_DX, TAIL_GAP } from '../core/course-phoenix.js';
 import { PHOENIX_SIZE, CREST_STEPS, WING_STEPS, bodySprite, wingSprite, plumeSprite } from './course-sprites-phoenix.js';
+import { TAU } from '../core/math.js';
 
 export const ASH_SIZE = 96; // px, the cone's canvas edge
 export const ASH_TWITCH_PX = 3; // px a stirring heap shakes, at its fullest
@@ -151,6 +152,6 @@ export function drawFire(ctx, fire, t) {
   const last = trail[trail.length - 1];
   const prev = trail[trail.length - 2];
   const heading = prev ? Math.atan2(last.y - prev.y, last.x - prev.x) : UP;
-  const lift = prev ? 0.5 + 0.5 * Math.sin(t * FIRE_FLAP * 2 * Math.PI) : 1; // freed, it climbs wings up
+  const lift = prev ? 0.5 + 0.5 * Math.sin(t * FIRE_FLAP * TAU) : 1; // freed, it climbs wings up
   bird(ctx, fire.x, fire.y, heading, FIRE_SCALE, CREST_STEPS - 1, Math.round(lift * (WING_STEPS - 1)), firebirdSprites());
 }

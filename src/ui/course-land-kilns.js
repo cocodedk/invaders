@@ -6,6 +6,7 @@ import { W, rgba } from './sprites.js';
 import { PAL } from './wander-kit.js';
 import { STRIP_SPAN, dice, clear } from './course-land-valley.js';
 import { paintKilnsScenery } from './course-land-kilns-scenery.js';
+import { TAU } from '../core/math.js';
 
 export const DOWN_TRIES = 18; // marks tried on a strip: the ones in the band and before the end stay
 export const DOWN_MARGIN = 50; // px one keeps from its strip's edges
@@ -48,7 +49,7 @@ function heap(g, p, painted) {
 
 function dot(g, p, painted) {
   g.beginPath();
-  g.arc(p.x, p.y, DOT_R, 0, Math.PI * 2);
+  g.arc(p.x, p.y, DOT_R, 0, TAU);
   if (!painted) {
     g.strokeStyle = rgba(PAL.pencil, DOWN_INK.line);
     g.lineWidth = DOWN_INK.width;

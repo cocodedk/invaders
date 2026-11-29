@@ -1,5 +1,6 @@
 import { TICK } from '../../src/core/kinds.js';
-import { LINE_STEP, drawLine } from '../../src/core/course-line.js';
+import { drawLine } from '../../src/core/course-line.js';
+import { LINE_STEP } from '../../src/core/course-kinds.js';
 import { ofType, step, bulletAt } from './world-kit.js';
 import { air, flight } from './course-kit.js';
 import { BULLET_R } from '../../src/core/patterns.js';

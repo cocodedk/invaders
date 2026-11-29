@@ -8,6 +8,7 @@ import { MID_X } from '../core/kinds.js';
 import { PAL } from './wander-kit.js';
 import { STRIP_SPAN, dice, clear } from './course-land-valley.js';
 import { paintMoorScenery } from './course-land-moor-scenery.js';
+import { TAU } from '../core/math.js';
 
 export const MOOR_TRIES = 18; // patches tried on a strip: the ones in the band and before the end stay
 export const MOOR_MARGIN = 70; // px a patch keeps from its strip's edges
@@ -34,7 +35,7 @@ export function scatterMoor(seed, k, course, end) {
 
 function patch(g, p, painted) {
   g.beginPath();
-  g.ellipse(p.x, p.y, p.rx, p.ry, 0, 0, Math.PI * 2);
+  g.ellipse(p.x, p.y, p.rx, p.ry, 0, 0, TAU);
   if (painted) {
     g.fillStyle = PAL.heather;
     g.fill();
@@ -42,7 +43,7 @@ function patch(g, p, painted) {
     g.fillStyle = PAL.gorse;
     for (let i = 0; i < GORSE_DOTS; i++) {
       g.beginPath();
-      g.arc(p.x + (p.dots[2 * i] * 2 - 1) * p.rx * 0.7, p.y + (p.dots[2 * i + 1] * 2 - 1) * p.ry * 0.7, GORSE_R, 0, Math.PI * 2);
+      g.arc(p.x + (p.dots[2 * i] * 2 - 1) * p.rx * 0.7, p.y + (p.dots[2 * i + 1] * 2 - 1) * p.ry * 0.7, GORSE_R, 0, TAU);
       g.fill();
     }
     return;

@@ -5,6 +5,7 @@ import { cached } from './sprites.js';
 import { PAL } from './wander-kit.js';
 import { PILLAR_PAD, SHADOW_DX, SHADOW_DY, OBJECT_SCALE, round, openEye, shutEye } from './course-sprites.js';
 import { GROUND_R } from '../core/course-ground.js';
+import { TAU } from '../core/math.js';
 
 export const THORN_STEP = 18; // px between one thorn and the next along an edge
 export const THORN_LEN = 9; // px a thorn points in from its edge
@@ -14,7 +15,6 @@ export const STEM_WIDTH = 3; // px: a stem's, and a gate ring's stem's, stroke
 export const BOX_OUTLINE = 2; // px: a bramble box's outline
 export const GATE_SHADOW_FLAT = 0.6; // a gate's ground shadow: its height as a share of its width
 const SHADOW = 'rgba(40,40,50,0.18)';
-const TAU = Math.PI * 2;
 export const THICKET_THORNS = 14; // thorns round a bramble gate's ring, pointing out
 export const THICKET_THORN_LEN = 12; // px a gate's thorn points out from its ring: its tip is at GROUND_R
 export const THICKET_OUTER = GROUND_R - THICKET_THORN_LEN; // the ring's outside

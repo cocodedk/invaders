@@ -1,6 +1,6 @@
 import { segDist2 } from './math.js';
 import { emit } from './util.js';
-import { inView, LINE_STEP } from './course-kinds.js';
+import { inView, mid, LINE_STEP } from './course-kinds.js';
 import { LASSO_RECHARGE } from './course-lasso.js';
 import { SHIP_SPEED } from './ship.js';
 
@@ -20,7 +20,6 @@ export const SINGE_COOL = 1.2; // s a bird rests after it sets the line alight
 export const EMBER_STEP_SECS = LINE_STEP / EMBER_V; // s the coal takes to eat one segment
 
 const joined = (a, b) => a.x2 === b.x1 && a.y2 === b.y1;
-const mid = (s) => ({ x: (s.x1 + s.x2) / 2, y: (s.y1 + s.y2) / 2 });
 const isBody = (a) => a.path === 'phoenix' && a.i === 0 && a.hp > 0 && inView(a);
 
 // Segment k is set alight: the ink older than it is gone and the coal sits on it. Returns false when k is not a segment of the line.
@@ -32,12 +31,15 @@ export function catchInk(course, k) {
   return true;
 }
 
+// Can the coal take the segment `s`? It is dry and clear of the pen (EMBER_SAFE: the glider that flies on outruns the coal).
+export const catchable = (s, pen) => s.w === undefined && !(pen && segDist2(s.x1, s.y1, s.x2, s.y2, pen.x, pen.y) <= EMBER_SAFE ** 2);
+
 // The dry segment nearest the body within SINGE_R that is clear of the pen, as its index, or -1.
 function nearest(line, pen, a) {
   let best = -1;
   let bestD = SINGE_R ** 2;
   line.forEach((s, k) => {
-    if (s.w !== undefined || (pen && segDist2(s.x1, s.y1, s.x2, s.y2, pen.x, pen.y) <= EMBER_SAFE ** 2)) return;
+    if (!catchable(s, pen)) return;
     const d = segDist2(s.x1, s.y1, s.x2, s.y2, a.x, a.y);
     if (d <= bestD) [best, bestD] = [k, d];
   });

@@ -5,6 +5,7 @@ import { path, circle, ellipse } from './kit.js';
 import { tidy } from './w16-kit.js';
 import { PAL } from '../wander-kit.js';
 import { HANG_ARRIVE, HANG_LEAVE, CURTAIN_WIND } from '../../core/course-air.js';
+import { TAU } from '../../core/math.js';
 
 export const SMUDGE_ROLES = ['smudge', 'smudgeOpen'];
 const SIZE = 128; // px, a sprite canvas's edge
@@ -17,7 +18,7 @@ const WOBBLE = 3; // px: how far the second frame moves each lump
 function rim(f) {
   const pts = [];
   for (let i = 0; i < BLOB.lumps * 2; i++) {
-    const a = (i / (BLOB.lumps * 2)) * Math.PI * 2;
+    const a = (i / (BLOB.lumps * 2)) * TAU;
     const r = BLOB.r + (i % 2 ? BLOB.lump : 0) + (f && i % 2 ? WOBBLE : 0);
     const down = Math.max(0, Math.sin(a)); // 1 at the bottom
     pts.push([Math.cos(a) * r, Math.sin(a) * r * 0.85 + (i % 4 === 1 ? down * BLOB.drip : 0)]);

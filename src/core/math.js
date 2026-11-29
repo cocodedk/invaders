@@ -59,6 +59,9 @@ export function segSegDist2(ax, ay, bx, by, cx, cy, dx, dy) {
     segDist2(cx, cy, dx, dy, ax, ay), segDist2(cx, cy, dx, dy, bx, by));
 }
 
+// How far the point `t` is from the box of width w and height h centred on `p` (0 inside it).
+export const boxGap = (t, p, w, h) => Math.hypot(Math.max(Math.abs(t.x - p.x) - w / 2, 0), Math.max(Math.abs(t.y - p.y) - h / 2, 0));
+
 // Squared distance from the segment (ax, ay)-(bx, by) to the box of width w and height h centred on
 // (cx, cy): 0 when it touches or crosses it. A segment that starts inside the box is 0. One that starts
 // outside reaches the box only across an edge, so its distance is the least of its distances to the four.

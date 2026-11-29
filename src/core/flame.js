@@ -1,8 +1,8 @@
 import { MUZZLE } from './ship.js';
 import { BEAM_DPS } from './weapons.js';
 import { targets, drip } from './damage.js';
-import { hurtGround } from './course-ground.js';
-import { hurtable } from './course-shots.js';
+import { burnGround } from './course-ground.js';
+import { standingGround } from './course-shots.js';
 import { FLAME, EPS } from './kinds.js';
 import { emit } from './util.js';
 import { superOn, firing } from './super-meter.js';
@@ -35,12 +35,5 @@ export function stepFlame(world, dt, input) {
   if (!on) return;
   const from = { x: s.x, y: s.y - MUZZLE };
   for (const t of targets(world)) if (inCone(t, from)) drip(world, t, FLAME_DPS * dt);
-  for (const g of world.course?.ground ?? []) {
-    if (!hurtable(g) || !inCone(g, from)) continue;
-    g.burn = (g.burn ?? 0) + FLAME_DPS * dt;
-    while (g.burn >= 1 - EPS && g.hp > 0) {
-      g.burn -= 1;
-      hurtGround(world, g, 1);
-    }
-  }
+  for (const g of standingGround(world)) if (inCone(g, from)) burnGround(world, g, FLAME_DPS * dt);
 }

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SUPER_KILLS, SUPER_SECS } from '../../src/core/super.js';
+import { SUPER_KILLS, SUPER_SECS } from '../../src/core/super-meter.js';
 import { SONIC_COOLDOWN } from '../../src/core/sonic.js';
 import { MISSILE_LOCKS } from '../../src/core/missiles.js';
 import { RAPID_COOLDOWN, HOMING_TURN } from '../../src/core/ship.js';

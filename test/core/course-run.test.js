@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TICK } from '../../src/core/kinds.js';
-import { LINE_STEP } from '../../src/core/course-line.js';
+import { LINE_STEP } from '../../src/core/course-kinds.js';
 import { closeLoop } from '../../src/core/course-lasso.js';
 import { GROUND_HP } from '../../src/core/course-ground.js';
 import { RUN_HOPS, WET_SECS, stepRun } from '../../src/core/course-run.js';

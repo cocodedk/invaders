@@ -32,10 +32,9 @@ export function spawnTrain(world, e) {
   }
 }
 
-// One tick of every train, `dt` being the enemy time: the drop for a train that has just died out, then the string flies on. `gone` says whether a kite
+// One tick of every train (`all`, the kites of world.aliens), `dt` being the enemy time: the drop for a train that has just died out, then the string flies on. `gone` says whether a kite
 // has left the screen for good (course-air.js): it is retired with hp 0 and left set.
-export function stepTrains(world, dt, gone) {
-  const all = world.aliens.filter((a) => a.path === 'train');
+export function stepTrains(world, all, dt, gone) {
   if (all.length === 0) return;
   dropLast(world, all);
   for (const a of all) {

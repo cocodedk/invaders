@@ -1,10 +1,10 @@
-import { wrapAngle, clamp } from './math.js';
+import { wrapAngle, clamp, dist2 } from './math.js';
 import { ALIEN_R, EPS, MISSILES } from './kinds.js';
 import { MUZZLE } from './ship.js';
 import { liveParts } from './boss-hit.js';
-import { hurtable, reachOf } from './course-shots.js';
+import { standingGround, reachOf } from './course-shots.js';
 import { inView } from './course-kinds.js';
-import { emit } from './util.js';
+import { emit, tap } from './util.js';
 
 // World 22's guided missiles: while the 'missiles' power runs, a fresh tap of the lock key (ship.lockHeld makes the key an edge) starts a
 // sweep, ship.lock = { t, ids, cd }: t is the seconds it has run, ids the targets locked so far (a kind letter and an id: a air craft, p
@@ -33,7 +33,7 @@ export function lockables(world) {
   const list = [];
   for (const a of world.aliens) if (a.hp > 0 && inView(a)) list.push({ key: `a${a.id}`, x: a.x, y: a.y, rx: ALIEN_R });
   for (const p of liveParts(world)) if ((p.weak || p.armor) && inView(p)) list.push({ key: `p${p.id}`, x: p.x, y: p.y, rx: p.w / 2 });
-  for (const g of world.course?.ground ?? []) if (hurtable(g)) list.push({ key: `g${g.id}`, x: g.x, y: g.y, rx: reachOf(g).x });
+  for (const g of standingGround(world)) list.push({ key: `g${g.id}`, x: g.x, y: g.y, rx: reachOf(g).x });
   return list;
 }
 
@@ -84,26 +84,25 @@ function sweep(world, dt, tapped) {
   if (lock.ids.length >= MISSILE_LOCKS || lock.t >= LOCK_MAX_SECS - EPS) launch(world);
 }
 
-// Turn the missile `m` toward its target (the nearest ahead of it when its own is gone) by at most MISSILE_TURN * dt.
-function fly(world, m, dt, list) {
+// Turn the guided shot `m` toward its target (the nearest ahead of it when its own is gone) by at most turnRate * dt, at `speed`.
+export function steerShot(m, dt, list, turnRate, speed) {
   let to = list.find((t) => t.key === m.targetId);
   if (!to) {
     to = null;
-    for (const t of list) if (t.y < m.y && (!to || (t.x - m.x) ** 2 + (t.y - m.y) ** 2 < (to.x - m.x) ** 2 + (to.y - m.y) ** 2)) to = t;
+    for (const t of list) if (t.y < m.y && (!to || dist2(t, m) < dist2(to, m))) to = t;
     m.targetId = to ? to.key : null;
   }
   if (!to) return;
   const heading = Math.atan2(m.vy, m.vx);
-  const turn = clamp(wrapAngle(Math.atan2(to.y - m.y, to.x - m.x) - heading), -MISSILE_TURN * dt, MISSILE_TURN * dt);
-  m.vx = Math.cos(heading + turn) * MISSILE_SPEED;
-  m.vy = Math.sin(heading + turn) * MISSILE_SPEED;
+  const turn = clamp(wrapAngle(Math.atan2(to.y - m.y, to.x - m.x) - heading), -turnRate * dt, turnRate * dt);
+  m.vx = Math.cos(heading + turn) * speed;
+  m.vy = Math.sin(heading + turn) * speed;
 }
 
 // One tick, after the ship has moved (the shots have already moved): the key's edge, the sweep, then the steering of every missile flying.
 export function stepMissiles(world, dt, input) {
   const s = world.ship;
-  let tapped = Boolean(input.lock) && !s.lockHeld;
-  s.lockHeld = Boolean(input.lock);
+  let tapped = tap(s, 'lockHeld', input.lock);
   if (!s.alive || s.power?.kind !== MISSILES) s.lock = null;
   else if (!s.lock && tapped) {
     s.lock = { t: 0, ids: [], cd: 0 };
@@ -113,5 +112,5 @@ export function stepMissiles(world, dt, input) {
   const flying = world.shots.filter((m) => isMissile(m) && m.life > 0);
   if (flying.length === 0) return;
   const list = lockables(world);
-  for (const m of flying) fly(world, m, dt, list);
+  for (const m of flying) steerShot(m, dt, list, MISSILE_TURN, MISSILE_SPEED);
 }

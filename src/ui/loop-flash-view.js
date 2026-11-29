@@ -1,5 +1,7 @@
 // A closed lasso loop's outline (fx.loops, fx/react-road.js lasso), stroked solid in dark gold over the parchment and fading with its life.
 // Source-over: additive light does not show on cream. Pure reads of fx.
+import { TAU } from '../core/math.js';
+
 export const LOOP_FLASH_COLOUR = '#c8901f'; // dark gold, reads on parchment (the lantern's deep gold)
 export const LOOP_FLASH_WIDTH = 9; // px
 
@@ -10,7 +12,7 @@ export function drawInkRing(ctx, r) {
   ctx.strokeStyle = r.color;
   ctx.lineWidth = Math.max(1, r.width * f);
   ctx.beginPath();
-  ctx.arc(r.x, r.y, Math.max(1, r.r), 0, Math.PI * 2);
+  ctx.arc(r.x, r.y, Math.max(1, r.r), 0, TAU);
   ctx.stroke();
   ctx.globalAlpha = 1;
 }

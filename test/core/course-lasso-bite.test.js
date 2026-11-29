@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TICK } from '../../src/core/kinds.js';
-import { LINE_STEP, drawLine } from '../../src/core/course-line.js';
+import { drawLine } from '../../src/core/course-line.js';
+import { LINE_STEP } from '../../src/core/course-kinds.js';
 import { drain, ofType } from './world-kit.js';
 import { put } from './course-line-kit.js';
 import { lassoWorld, CX, CY, R } from './course-lasso-kit.js';

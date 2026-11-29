@@ -9,22 +9,12 @@ import { stepPickups, sweepPickups, tickPower } from './powerups.js';
 import { stepBeam, stepBomb } from './weapons.js';
 import { stepFlame } from './flame.js';
 import { stepMissiles } from './missiles.js';
+import { stepCourseAhead, stepCourseAfter } from './course-step.js';
 import { collide } from './collide.js';
 import { sonicHits } from './sonic-hit.js';
-import { stepCourse } from './course.js';
-import { cutBullets } from './course-cut.js';
-import { stepCurtain } from './trophy-curtain.js';
 import { stepMotes } from './trophy-motes.js';
 import { stepKites } from './trophy-kites.js';
-import { stepThorns } from './trophy-thorns.js';
-import { stepCoil } from './trophy-coil.js';
 import { stepRebirth } from './trophy-rebirth.js';
-import { drawLine, lineStops } from './course-line.js';
-import { stepRun } from './course-run.js';
-import { stepEmber } from './course-ember.js';
-import { stepAlly } from './course-voice.js';
-import { stepFire } from './course-firebird.js';
-import { gunVsGround } from './course-shots.js';
 import { stepBullet } from './patterns.js';
 import { tickCombo, awardClear, stars } from './scoring.js';
 import { emit, prune } from './util.js';
@@ -115,25 +105,11 @@ export function stepPlay(world, dt, input) {
   stepMissiles(world, dt, input);
   stepMotes(world, dt); // the Flock's trophy (trophy-motes.js)
   stepKites(world); // the Kite Train's: where the glider is, for its kites to trail (trophy-kites.js)
-  if (world.course) {
-    lineStops(world, slow); // the ink laid before this tick stops what flew into it, then this tick's move is drawn: it never shields itself
-    drawLine(world, dt);
-    stepRun(world, dt); // after the line: a loop's run starts the tick it closes
-    stepEmber(world, dt); // after the run, so a segment it has just wetted is wet to the coal (Leg 6)
-    stepFire(world, dt); // Leg 6's firebird beside it (course-firebird.js)
-    stepAlly(world, dt); // after the ship has moved and the loop has called it, before collide (course-voice.js)
-    stepCurtain(world); // the Smudge's trophy breaks what touches it before the gun's shots and the collisions weigh it (trophy-curtain.js)
-    stepThorns(world, dt); // a hedge's trophy (trophy-thorns.js)
-    stepCoil(world, dt); // the dragon's coil breaks what touches it and bites (trophy-coil.js)
-    cutBullets(world, dt, slow);
-  }
+  if (world.course) stepCourseAhead(world, dt, slow);
   collide(world, dt, slow);
   stepRebirth(world); // the phoenix's burst, the tick a hit was spent on it (trophy-rebirth.js)
   sonicHits(world, dt); // after collide: the arc spends itself on nothing, so it only hurts what it crossed
-  if (world.course) {
-    gunVsGround(world, dt); // after collide: an air craft takes a shot before the ground does
-    stepCourse(world, dt, slow, input);
-  }
+  if (world.course) stepCourseAfter(world, dt, slow, input);
   applyTwist(world, dt);
   cull(world);
   stepWave(world, dt);

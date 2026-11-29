@@ -6,6 +6,7 @@ import { W, rgba } from './sprites.js';
 import { PAL } from './wander-kit.js';
 import { STRIP_SPAN, dice, clear } from './course-land-valley.js';
 import { paintHarbourScenery } from './course-land-harbour-scenery.js';
+import { TAU } from '../core/math.js';
 
 export const WATER_TRIES = 16; // buoys and ripples tried on a strip: the ones in the band and before the end stay
 export const WATER_MARGIN = 60; // px one keeps from its strip's edges
@@ -41,7 +42,7 @@ function ripple(g, p, painted) {
 
 function buoy(g, p, painted) {
   g.beginPath();
-  g.arc(p.x, p.y, BUOY_R, 0, Math.PI * 2);
+  g.arc(p.x, p.y, BUOY_R, 0, TAU);
   if (!painted) {
     g.strokeStyle = rgba(PAL.pencil, RIPPLE_INK.line * 2);
     g.lineWidth = RIPPLE_INK.width;

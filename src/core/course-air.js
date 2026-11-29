@@ -11,6 +11,7 @@ import { dragonPos, spawnDragon, stepDragons } from './course-dragon.js';
 import { phoenixPos, spawnPhoenix, stepPhoenixes } from './course-phoenix.js';
 import { stepElderPhoenix } from './course-elder-phoenix.js';
 import { aimPoint } from './stealth.js';
+import { CURTAIN_T } from './trophy.js';
 
 // Air craft (world 22): ordinary aliens that fly a path through a course instead of holding a formation, so
 // shots, rams, scoring and drops are the aliens' own (aliens.js, collide.js). They sit in world.aliens as
@@ -20,6 +21,7 @@ import { aimPoint } from './stealth.js';
 //   x0       the x it spawned at (the course entry's x; a crossing's lies beyond the side edge it comes from, within AIR_MARGIN)
 //   aim      a dive's locked x (the ship's x at DIVE_LOCK s), null until then and for the other paths
 //   pattern  the bullet pattern it fires, at its role's rate
+//   trophy   a hang craft's only: the trophy it always leaves when downed (hurtAlien); a phoenix risen from ash carries `unscored` instead (course-phoenix.js)
 //   cool     a hang craft's only (the Smudge): s of hanging until its next shot; it starts at CURTAIN_WIND and counts down only while the craft hangs
 // A craft that leaves past AIR_MARGIN is retired silently: hp 0 with no kill event, no score and no drop.
 
@@ -59,21 +61,21 @@ const PATHS = {
   phoenix: phoenixPos,
   hang: (t, x0) => ({ x: x0, y: t <= HANG_LEAVE ? Math.min(HANG_Y, SPAWN_Y + HANG_VY * t) : HANG_Y + HANG_VY * (t - HANG_LEAVE) }),
 };
+const SPAWNERS = { flock: spawnFlock, train: spawnTrain, dragon: spawnDragon, phoenix: spawnPhoenix }; // the paths whose craft come as a group of parts
+const GROUP_PATHS = ['flock', 'dragon', 'phoenix']; // the groups that fly (and fire) by their own steppers; a train's kites fly there too, its head fires here
 export const pathPos = (path, t, x0, aim = null) => PATHS[path](t, x0, aim);
 export const PATH_NAMES = Object.keys(PATHS); // the names a course entry's `path` may be (the data check reads them)
 
 // A craft of the course entry `e` (course.js hands it over on the tick its `at` comes up), where its path starts,
 // with the hp a wave alien of its role has (aliens.js roleHp).
 export function spawnAir(world, e) {
-  if (e.path === 'flock') return spawnFlock(world, e);
-  if (e.path === 'train') return spawnTrain(world, e);
-  if (e.path === 'dragon') return spawnDragon(world, e);
-  if (e.path === 'phoenix') return spawnPhoenix(world, e);
+  const group = SPAWNERS[e.path];
+  if (group) return group(world, e);
   const role = ROLE[e.role];
   const hp = roleHp(world, role);
   world.aliens.push({
     id: world.nextId++, role, ...pathPos(e.path, 0, e.x), hp, maxHp: hp,
-    mode: 'path', path: e.path, t: 0, x0: e.x, aim: null, pattern: e.pattern, ...(e.path === 'hang' ? { cool: CURTAIN_WIND } : {}),
+    mode: 'path', path: e.path, t: 0, x0: e.x, aim: null, pattern: e.pattern, ...(e.path === 'hang' ? { cool: CURTAIN_WIND, trophy: CURTAIN_T } : {}),
   });
 }
 
@@ -98,13 +100,15 @@ function stepHang(world, a, dt) {
 // by its own cadence, stepHang). A craft fires only while it is on screen, so no shot ever comes from where the player cannot see.
 export function stepAir(world, dt) {
   const patterns = [];
-  stepFlocks(world, dt, gone); // a flock's motes fly and fire nothing, here and below
-  stepTrains(world, dt, gone); // a train's kites fly here, and only its head fires, below
-  stepDragons(world, dt, gone); // a dragon's parts fly here and its head breathes on its own cadence, not through the fire below
-  stepElderPhoenix(world, dt); // the hold's elder phoenix circles and sheds here, course-elder-phoenix.js
-  stepPhoenixes(world, dt, gone); // a phoenix's parts fly here and its body sheds ash on its own cadence, likewise
+  const crafts = { flock: [], train: [], dragon: [], phoenix: [], elder: [] }; // each group's parts, in array order
+  for (const a of world.aliens) crafts[a.elder === true && a.path === 'phoenix' ? 'elder' : a.path]?.push(a);
+  stepFlocks(world, crafts.flock, dt, gone); // a flock's motes fly and fire nothing, here and below
+  stepTrains(world, crafts.train, dt, gone); // a train's kites fly here, and only its head fires, below
+  stepDragons(world, crafts.dragon, dt, gone); // a dragon's parts fly here and its head breathes on its own cadence, not through the fire below
+  stepElderPhoenix(world, crafts.elder, dt); // the hold's elder phoenix circles and sheds here, course-elder-phoenix.js
+  stepPhoenixes(world, crafts.phoenix, dt, gone); // a phoenix's parts fly here and its body sheds ash on its own cadence, likewise
   for (const a of world.aliens) {
-    if (a.mode !== 'path' || a.hp <= 0 || a.path === 'flock' || a.path === 'dragon' || a.path === 'phoenix') continue;
+    if (a.mode !== 'path' || a.hp <= 0 || GROUP_PATHS.includes(a.path)) continue;
     if (a.path === 'train') {
       if (a.i === 0 && !patterns.includes(a.pattern)) patterns.push(a.pattern);
       continue;
@@ -117,6 +121,6 @@ export function stepAir(world, dt) {
     else if (!patterns.includes(a.pattern)) patterns.push(a.pattern);
   }
   for (const pattern of patterns) {
-    fire(world, dt, pattern, (a) => a.mode === 'path' && a.path !== 'hang' && a.path !== 'flock' && a.path !== 'dragon' && a.path !== 'phoenix' && (a.path !== 'train' || a.i === 0) && a.hp > 0 && a.pattern === pattern && inView(a));
+    fire(world, dt, pattern, (a) => a.mode === 'path' && a.path !== 'hang' && !GROUP_PATHS.includes(a.path) && (a.path !== 'train' || a.i === 0) && a.hp > 0 && a.pattern === pattern && inView(a));
   }
 }

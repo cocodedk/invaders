@@ -3,8 +3,8 @@ import { MAX_BULLETS, addBullets } from './aliens.js';
 import { emitPattern } from './patterns.js';
 import { makePickup, dropPickup } from './powerups.js';
 import { awardPoints } from './scoring.js';
-import { fillMeter, superOn, SUPER_GATE_SHARE } from './super-meter.js';
-import { bloomAt } from './course-bloom.js';
+import { superOn, SUPER_GATE_SHARE } from './super-meter.js';
+import { courseDeath } from './course-bloom.js';
 import { emit } from './util.js';
 import { inView, hpFor, BOXES, THORN, SHARD, CRANE, ASH, STACK } from './course-kinds.js';
 import { dropTrophy, THORNS_T } from './trophy.js';
@@ -60,6 +60,15 @@ export function stepGround(world, dt) {
   }
 }
 
+// `amount` of fractional damage collects on the ground target (g.burn) and lands one hp at a time through hurtGround (as damage.js drip does for an air craft).
+export function burnGround(world, g, amount) {
+  g.burn = (g.burn ?? 0) + amount;
+  while (g.burn >= 1 - EPS && g.hp > 0) {
+    g.burn -= 1;
+    hurtGround(world, g, 1);
+  }
+}
+
 // `dmg` hp off a ground target. One that stands says 'groundHit' { kind, x, y }. At 0 it breaks: its points go on the score with
 // the combo's rules (every kill within the window raises the multiplier, scoring.js), 'groundKill' { kind, x, y, score, mult } says so (the points
 // it paid and the multiplier they came at, as a 'kill' does), and a crate drops what it holds. Anything that has no hp to lose (a checkpoint) or has broken already ignores the call.
@@ -70,9 +79,8 @@ export function hurtGround(world, g, dmg) {
     emit(world, 'groundHit', { kind: g.kind, x: g.x, y: g.y });
     return;
   }
-  bloomAt(world, g.x, g.y);
   const score = awardPoints(world, GROUND_SCORE[g.kind]);
-  fillMeter(world);
+  courseDeath(world, g.x, g.y, true);
   emit(world, 'groundKill', { kind: g.kind, x: g.x, y: g.y, score, mult: world.combo.mult }); // as a kill says them: the pop-up and the sound read them
   if (g.kind === THORN && !world.course.hedgesPaid.includes(g.at)) { // a hedge pays once, for its first broken piece (trophy.js)
     world.course.hedgesPaid.push(g.at);

@@ -32,6 +32,7 @@ export const POWERS_18 = [...POWERS, SIDE_GUNS];
 export const SONIC = 'sonic';
 export const FLAME = 'flame';
 export const MISSILES = 'missiles';
+export const OWN_SHOTS = ['sonic', 'missile', 'mote']; // the patterns of the arsenal's own world.shots entries: the sound wave's arc, a missile, a mote. They hurt by their own rules (sonic-hit.js, missiles.js, trophy-motes.js) and fly on past bullets, so the shared bullet-cut and drawing loops skip them
 export const CURTAIN_T = 'curtain'; // the Smudge (Leg 2): an ink curtain above the glider
 export const THORNS_T = 'thorns'; // a thorn hedge (Leg 2): a ring of brambles round the glider
 export const MOTES_T = 'motes'; // the Flock (Leg 3): colour motes that dart at enemies

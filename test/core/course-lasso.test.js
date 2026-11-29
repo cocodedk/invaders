@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TICK } from '../../src/core/kinds.js';
-import { LINE_STEP, LINE_SEGS, LINE_LIFE, lineSegs, lineLife, drawLine, lineStops } from '../../src/core/course-line.js';
+import { LINE_SEGS, LINE_LIFE, lineSegs, lineLife, drawLine, lineStops } from '../../src/core/course-line.js';
+import { LINE_STEP } from '../../src/core/course-kinds.js';
 import { LASSO_SEGS, LASSO_LIFE, LASSO_RECHARGE, LOOP_MIN_AREA, closeLoop } from '../../src/core/course-lasso.js';
 import { GROUND_SCORE } from '../../src/core/course-ground.js';
 import { stateHash } from '../../src/core/state-hash.js';

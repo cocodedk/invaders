@@ -1,5 +1,6 @@
 import { targets, drip } from './damage.js';
-import { hurtable, reachOf } from './course-shots.js';
+import { boxGap } from './math.js';
+import { standingGround, reachOf } from './course-shots.js';
 import { hurtGround } from './course-ground.js';
 import { inView } from './course-kinds.js';
 
@@ -11,18 +12,15 @@ import { inView } from './course-kinds.js';
 export const REBIRTH_R = 320; // px: how far the burst reaches from the glider
 export const REBIRTH_DMG = 3; // hp the burst takes off every enemy in reach
 
-const gap = (t, p, w, h) => Math.hypot(Math.max(Math.abs(t.x - p.x) - w / 2, 0), Math.max(Math.abs(t.y - p.y) - h / 2, 0));
-
 export function stepRebirth(world) {
   const s = world.ship;
   if (!s.reborn) return;
   s.reborn = false;
   for (const t of targets(world)) {
-    if (inView(t) && (t.part ? gap(t, s, t.w, t.h) : Math.hypot(t.x - s.x, t.y - s.y)) <= REBIRTH_R) drip(world, t, REBIRTH_DMG);
+    if (inView(t) && (t.part ? boxGap(t, s, t.w, t.h) : Math.hypot(t.x - s.x, t.y - s.y)) <= REBIRTH_R) drip(world, t, REBIRTH_DMG);
   }
-  for (const g of world.course?.ground ?? []) {
-    if (!hurtable(g)) continue;
+  for (const g of standingGround(world)) {
     const r = reachOf(g);
-    if (gap(g, s, 2 * r.x, 2 * r.y) <= REBIRTH_R) hurtGround(world, g, REBIRTH_DMG);
+    if (boxGap(g, s, 2 * r.x, 2 * r.y) <= REBIRTH_R) hurtGround(world, g, REBIRTH_DMG);
   }
 }

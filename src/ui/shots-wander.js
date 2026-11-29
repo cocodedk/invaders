@@ -3,6 +3,7 @@
 // spread shot is not vertical). Enemy fire is violet and keeps its own drawing. Baked once; a frame draws one sprite a shot.
 import { cached, rgba } from './sprites.js';
 import { PAL } from './wander-kit.js';
+import { OWN_SHOTS } from '../core/kinds.js';
 
 export const [BOLT_W, BOLT_H] = [36, 52]; // px, a shot's sprite
 export const HEAD = 16; // px from the sprite's top to where the shot is: the middle of its halo, at the bar's head
@@ -29,7 +30,7 @@ export const boltSprite = () => cached('wanderBolt', BOLT_W, BOLT_H, (g) => {
 export function drawBolts(ctx, shots) {
   const sprite = boltSprite();
   for (const p of shots) {
-    if (p.broadside || p.trident || p.mirror || p.pattern === 'sonic' || p.pattern === 'missile' || p.pattern === 'mote') continue; // the arsenal's own (shots-arsenal.js) and the Flock's motes (trophy-view.js)
+    if (p.broadside || p.trident || p.mirror || OWN_SHOTS.includes(p.pattern)) continue; // the arsenal's own (shots-arsenal.js) and the Flock's motes (trophy-view.js)
     ctx.save();
     ctx.translate(p.x, p.y);
     ctx.rotate(Math.atan2(p.vy, p.vx) + Math.PI / 2);

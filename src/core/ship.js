@@ -1,5 +1,5 @@
 import { approach, clamp, segDist2, stepScale } from './math.js';
-import { emit } from './util.js';
+import { emit, tap } from './util.js';
 import { EPS, MID_X, WIDTH, REBIRTH_T } from './kinds.js';
 import { shoot, sideGuns } from './ship-gun.js';
 import { firing } from './super-meter.js';
@@ -129,8 +129,7 @@ export function stepShip(world, dt, input) {
   const s = world.ship;
   s.cooldown = Math.max(0, s.cooldown - dt);
   s.invuln = Math.max(0, s.invuln - dt);
-  s.bombPressed = Boolean(input.bomb) && !s.bombHeld;
-  s.bombHeld = Boolean(input.bomb);
+  s.bombPressed = tap(s, 'bombHeld', input.bomb);
   if (s.alive) moveShip(s, dt, input, zoneOf(world.level));
   if (!s.alive || world.state !== 'play' || !firing(s, input) || s.cooldown > EPS) return;
   if (s.power?.kind !== 'laser' && s.power?.kind !== 'flame') shoot(world); // the laser has its beam, the flame its cone (flame.js)

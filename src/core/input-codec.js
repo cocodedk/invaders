@@ -26,13 +26,13 @@ const DIGITS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_
 // three bits, then the usual token. '~' is no head, digit or count, so no old run string holds it; a tick with
 // none of the three set is written as before, byte for byte.
 export const ESCAPE = '~';
-export const BIT_LOCK = 1;
-export const BIT_STEALTH = 2;
-export const BIT_SUPER = 4;
+export const TAPS = ['lock', 'stealth', 'super']; // the arsenal's taps, a fresh key press each: tap k is the bit 1 << k of the escape's digit
+const TAP_BITS = (1 << TAPS.length) - 1; // every tap set
+const flagsOf = (read) => Object.fromEntries(TAPS.map((k, b) => [k, read(k, b)]));
 const START = { x: MID_X, y: 960 }; // where the pointer is taken to be before it first appears
 
 // The input of a tick with nothing pressed.
-export const IDLE = Object.freeze({ dx: 0, dy: 0, fire: false, bomb: false, lock: false, stealth: false, super: false, target: null });
+export const IDLE = Object.freeze({ dx: 0, dy: 0, fire: false, bomb: false, ...flagsOf(() => false), target: null });
 
 // The one shape the core is fed and the encoder writes: keys signed (and dropped under a pointer),
 // flags boolean, the pointer rounded to whole pixels and held on the screen (the ship's zone lies
@@ -45,9 +45,7 @@ export function quantizeInput(raw = {}) {
     dy: aimed ? 0 : Math.sign(raw.dy) || 0,
     fire: Boolean(raw.fire),
     bomb: Boolean(raw.bomb),
-    lock: Boolean(raw.lock),
-    stealth: Boolean(raw.stealth),
-    super: Boolean(raw.super),
+    ...flagsOf((k) => Boolean(raw[k])),
     target: aimed ? { x: clamp(Math.round(t.x), 0, WIDTH), y: clamp(Math.round(t.y), 0, HEIGHT) } : null,
   };
 }
@@ -86,7 +84,7 @@ export function encodeInputs(inputs) {
   for (const raw of inputs) {
     const i = quantizeInput(raw);
     const flags = (i.fire ? 2 : 0) + (i.bomb ? 1 : 0);
-    const bits = (i.lock ? BIT_LOCK : 0) + (i.stealth ? BIT_STEALTH : 0) + (i.super ? BIT_SUPER : 0);
+    const bits = TAPS.reduce((n, k, b) => n + (i[k] ? 1 << b : 0), 0);
     let t;
     if (i.target) {
       t = HEADS[POINTER + flags] + put(i.target.x - at.x) + put(i.target.y - at.y);
@@ -119,7 +117,7 @@ export function decodeInputs(text, max = MAX_TICKS) {
     let bits = 0;
     if (text[pos] === ESCAPE) {
       bits = DIGITS.indexOf(text[pos + 1]);
-      if (bits < 1 || bits > BIT_LOCK + BIT_STEALTH + BIT_SUPER) return null; // no bits set is written without the escape
+      if (bits < 1 || bits > TAP_BITS) return null; // no bits set is written without the escape
       pos += 2;
     }
     const head = HEADS.indexOf(text[pos++]);
@@ -144,7 +142,7 @@ export function decodeInputs(text, max = MAX_TICKS) {
     const flags = move ? head - POINTER : head;
     const fire = (flags & 2) !== 0;
     const bomb = (flags & 1) !== 0;
-    const arsenal = { lock: (bits & BIT_LOCK) !== 0, stealth: (bits & BIT_STEALTH) !== 0, super: (bits & BIT_SUPER) !== 0 };
+    const arsenal = flagsOf((k, b) => (bits & (1 << b)) !== 0);
     for (let i = 0; i < n; i++) {
       if (move) {
         at = { x: at.x + move.x, y: at.y + move.y };

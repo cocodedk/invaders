@@ -3,6 +3,7 @@ import { ROLE } from './levels-2.js';
 import { dropFor, MOTES_T, KITES_T } from './trophy.js';
 import { emit } from './util.js';
 import { SPAWN_Y } from './course-kinds.js';
+import { TAU } from './math.js';
 
 // The Flock (world 22, Leg 3): FLOCK_N motes that wheel round a centre which drifts down at FLOCK_VY, one air entry with the path 'flock'.
 // They sit in world.aliens like any air craft ({ id, role: grunt, hp 1, mode: 'path', path: 'flock', t, x0, group, i, sc }): group is the
@@ -30,7 +31,7 @@ export const flockCentre = (t, x0) => ({ x: x0, y: SPAWN_Y + FLOCK_VY * t });
 
 const wheel = (a, t) => {
   const c = flockCentre(t, a.x0);
-  const turn = FLOCK_SPIN * t + (a.i * 2 * Math.PI) / FLOCK_N;
+  const turn = FLOCK_SPIN * t + (a.i * TAU) / FLOCK_N;
   return { x: c.x + FLOCK_R * Math.cos(turn), y: c.y + FLOCK_R * Math.sin(turn) };
 };
 
@@ -59,11 +60,10 @@ export function spawnFlock(world, e) {
   }
 }
 
-const motes = (world) => world.aliens.filter((a) => a.path === 'flock');
-
 // The last craft of a group (a flock's motes, a train's kites) that died on this tick (hp 0, not retired) drops a pickup, when none of its group
 // is left alive. Shared with course-train.js.
 export function dropLast(world, all) {
+  if (!all.some((a) => a.hp <= 0)) return; // none has died: no group is dead out
   for (const group of new Set(all.map((a) => a.group))) {
     const mine = all.filter((a) => a.group === group);
     if (mine.some((a) => a.hp > 0)) continue;
@@ -71,6 +71,9 @@ export function dropLast(world, all) {
     if (dead.length > 0) dropFor(world, dead.at(-1).path === 'train' ? KITES_T : MOTES_T, { ...dead.at(-1), rammed: dead.some((d) => d.rammed) }); // a rammed member means the group was not all downed
   }
 }
+
+// The parts of `all` that fly in the group of `head`. Shared by the dragon and phoenix families.
+export const groupOf = (all, head) => all.filter((a) => a.group === head.group);
 
 function scatter(world, all) {
   for (const s of world.shots) {
@@ -82,10 +85,9 @@ function scatter(world, all) {
   }
 }
 
-// One tick of every flock, `dt` being the enemy time: the drop for a flock that has just died out, the scatter a shot calls, then the wheel
+// One tick of every flock (`all`, the motes of world.aliens), `dt` being the enemy time: the drop for a flock that has just died out, the scatter a shot calls, then the wheel
 // (or the scatter) moves on. `gone` says whether a mote has left the screen for good (course-air.js): it is retired with hp 0 and left set.
-export function stepFlocks(world, dt, gone) {
-  const all = motes(world);
+export function stepFlocks(world, all, dt, gone) {
   if (all.length === 0) return;
   dropLast(world, all);
   scatter(world, all);

@@ -20,7 +20,6 @@ import { LASSO_SEGS, LASSO_LIFE, closeLoop } from './course-lasso.js';
 //              A laser, which no shot can break either, passes. The ship, its shots and the air craft pass through the line.
 // stepPlay calls lineStops first, then drawLine: the stops use the ink laid before this tick, so a move never draws its own shield.
 
-export { LINE_STEP }; // px: one segment's length (course-kinds.js)
 export const LINE_INK = 700; // px of stroke the line holds at most
 export const LINE_SEGS = Math.floor(LINE_INK / LINE_STEP);
 export const LINE_LIFE = 3; // s a segment hangs before it is gone

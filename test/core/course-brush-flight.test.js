@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { levelById } from '../../src/core/levels.js';
 import { ALIEN_R } from '../../src/core/kinds.js';
-import { LINE_STEP } from '../../src/core/course-line.js';
+import { LINE_STEP } from '../../src/core/course-kinds.js';
 import { TRAIN_N, TRAIN_VY } from '../../src/core/course-train.js';
 import { stone } from '../../src/core/levels-8-kit.js';
 import { TICK, step, at, ofType } from './world-kit.js';

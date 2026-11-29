@@ -12,6 +12,7 @@ import { STRIP_SPAN, dice, clear, WOBBLES } from './course-land-valley.js';
 import { landEnd } from './course-land-end.js';
 import { paintTrace } from './course-land-trace.js';
 import { paintWoodScenery } from './course-land-wood-scenery.js';
+import { TAU } from '../core/math.js';
 
 export const CROWN_TRIES = 22; // spots tried for canopies on a strip: the ones in the band and off the path stay
 export const CLEARING_TRIES = 2;
@@ -98,7 +99,7 @@ function clearing(g, c, painted) {
 function ring(g, t, x, y) {
   g.beginPath();
   for (let j = 0; j < RING_POINTS; j++) {
-    const a = (j / RING_POINTS) * 2 * Math.PI;
+    const a = (j / RING_POINTS) * TAU;
     const rr = t.s * (1 + BUMP.swell * Math.abs(Math.sin((CROWN_BUMPS * a) / 2)) + BUMP.wobble * t.wob[j % WOB]);
     g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
   }

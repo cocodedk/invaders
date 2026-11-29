@@ -1,11 +1,10 @@
-import { EPS } from './kinds.js';
 import { segDist2, segBoxDist2, segSegDist2 } from './math.js';
 import { MUZZLE } from './ship.js';
 import { BEAM_W, BEAM_DPS } from './weapons.js';
 import { inView, BOXES, CRANE } from './course-kinds.js';
 import { ARM_W, armOf } from './course-crane.js';
 import { bounceShard } from './course-shard.js';
-import { GROUND_R, GROUND_SCORE, hurtGround } from './course-ground.js';
+import { GROUND_R, GROUND_SCORE, hurtGround, burnGround } from './course-ground.js';
 
 // The ship's gun against the ground (world 22 only: stepPlay calls gunVsGround when the world has a course). The owner's rule
 // (2026-11-22): every ground object that stands is an enemy's and can be shot, the stones asleep, the pillars and the thorns too, so the gun
@@ -22,7 +21,9 @@ import { GROUND_R, GROUND_SCORE, hurtGround } from './course-ground.js';
 //                each whole point. Nothing stops it: what stands in front does not shield what stands behind
 // The ground's y is the one the last tick's scroll gave it (stepCourse places it after this), a tick of scroll, a few px, old.
 
-export const hurtable = (g) => Object.hasOwn(GROUND_SCORE, g.kind) && g.hp > 0 && inView(g);
+const hurtable = (g) => Object.hasOwn(GROUND_SCORE, g.kind) && g.hp > 0 && inView(g);
+// The ground a weapon may hurt this tick: standing, on screen; none outside a course.
+export const standingGround = (world) => (world.course?.ground ?? []).filter(hurtable);
 export const reachOf = (g) => (BOXES.includes(g.kind) ? { x: g.w / 2, y: g.h / 2 } : { x: GROUND_R, y: GROUND_R }); // how far it reaches from its centre
 
 // Did the shot `s`, which flew from (px, py) to where it is this tick, touch the object `g`?
@@ -36,22 +37,24 @@ function touches(s, px, py, g, course) {
 }
 
 function shotsVsGround(world, dt) {
-  const standing = world.course.ground.filter(hurtable);
+  const standing = standingGround(world);
   if (standing.length === 0) return;
   for (const s of world.shots) {
     if (s.life <= 0 || s.pattern === 'sonic') continue; // the sound wave hurts the ground its own way (sonic.js)
     const px = s.x - s.vx * dt;
     const py = s.y - s.vy * dt;
     const far = (g) => (g.x - px) ** 2 + (g.y - py) ** 2;
-    const reached = standing.filter((g) => g.hp > 0 && !s.pierced?.includes(g.id) && touches(s, px, py, g, world.course)).sort((a, b) => far(a) - far(b));
+    const reaches = (g) => g.hp > 0 && !s.pierced?.includes(g.id) && touches(s, px, py, g, world.course);
     if (!s.trident) {
-      if (reached.length === 0) continue;
+      let first = null; // the nearest one touched, the first of a tie
+      for (const g of standing) if (reaches(g) && (!first || far(g) < far(first))) first = g;
+      if (!first) continue;
       s.life = 0;
-      hurtGround(world, reached[0], s.dmg ?? 1);
-      bounceShard(world, reached[0], s);
+      hurtGround(world, first, s.dmg ?? 1);
+      bounceShard(world, first, s);
       continue;
     }
-    for (const g of reached) {
+    for (const g of standing.filter(reaches).sort((a, b) => far(a) - far(b))) {
       s.pierced.push(g.id);
       hurtGround(world, g, s.dmg ?? 1);
       bounceShard(world, g, s);
@@ -63,15 +66,10 @@ function beamVsGround(world, dt) {
   const ship = world.ship;
   if (!ship.beam) return;
   const top = ship.y - MUZZLE;
-  for (const g of world.course.ground) {
-    if (!hurtable(g)) continue;
+  for (const g of standingGround(world)) {
     const reach = reachOf(g);
     if (g.y - reach.y >= top || Math.abs(g.x - ship.x) > BEAM_W / 2 + reach.x) continue;
-    g.burn = (g.burn ?? 0) + BEAM_DPS * dt;
-    while (g.burn >= 1 - EPS && g.hp > 0) {
-      g.burn -= 1;
-      hurtGround(world, g, 1);
-    }
+    burnGround(world, g, BEAM_DPS * dt);
   }
 }
 
