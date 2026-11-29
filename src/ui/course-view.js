@@ -123,7 +123,7 @@ export function drawCourse(ctx, cv, world, t) {
   for (const side of SIDES) rockFill(ctx, rows, side, fill);
   drawLand(ctx, cv.land, world);
   for (const side of SIDES) rockEdge(ctx, rows, side);
-  if (world.level.course.land === LAND_KILNS) drawNight(ctx, course, t); // Leg 6: the warm night, under every threat, and a few fireflies
+  if (world.level.course.land === LAND_KILNS) drawNight(ctx, course, t, world.ship); // Leg 6: the warm night, under every threat, and a few fireflies
   drawGusts(ctx, world, t);
   drawObjects(ctx, world, t);
   drawCourseLine(ctx, course);

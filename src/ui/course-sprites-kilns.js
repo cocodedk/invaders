@@ -1,5 +1,6 @@
 // Leg 6's things on the ground and its night (world 22, the Kiln Downs at firefly night), drawn plain like the rest and baked once (cached):
-//   the night   one vignette sprite the size of the screen, warm indigo thickening toward the edges and clear in the middle, drawn under every threat;
+//   the night   one cached sprite the size of the screen: a warm indigo wash over the whole land with a faint gold cast under it, a little thicker toward the
+//               edges, drawn under every threat; a soft gold glow rides under the glider (its lantern) and lightens the wash round it;
 //               a few firefly motes drift over it, each a cached gold glow placed from its index, the scroll and t (a pure function, no dice)
 //   the stack   a brick chimney, a box w x h like a pillar, its dark mouth at the top; the mouth glows live as plumeOf says (the warning), and a lit
 //               plume is a hot gold flare, with the plume's dotted reach drawn as one cached ring
@@ -12,8 +13,14 @@ import { GROUND_R } from '../core/course-ground.js';
 import { PAL } from './wander-kit.js';
 import { round, PILLAR_PAD, SHADOW_DX, SHADOW_DY } from './course-sprites.js';
 
-export const NIGHT_ALPHA = 0.4; // the indigo's strength at the screen's corners (a warm night, never a gloomy one)
-export const NIGHT_CLEAR = 0.45; // the share of the way out to the corners that stays clear
+export const NIGHT_ALPHA = 0.56; // the indigo's strength at the screen's corners
+export const NIGHT_CENTRE = 0.42; // and in the middle: the whole land is washed, so it reads as night
+export const NIGHT_MIN_WASH = 0.35; // the least the wash may be anywhere, and the most (never gloomy), pinned by the test
+export const NIGHT_MAX_WASH = 0.65;
+export const NIGHT_MIN_CHROMA = 60; // blue over green by at least this much: a colour, not a grey
+export const NIGHT_CAST = 0.2; // the gold cast under the indigo
+export const GLIDER_GLOW_R = 170; // px: the soft gold glow under the glider
+export const GLIDER_GLOW_ALPHA = 0.3;
 export const FIREFLIES = 14; // motes on the screen
 export const FIREFLY_R = 16; // px: a mote's glow
 export const FIREFLY_RATE = 0.9; // rad/s: how fast one wanders on its circle
@@ -28,15 +35,18 @@ const SHADOW = 'rgba(40,40,50,0.18)';
 const MOUTH_H = 16; // px: the dark mouth on a stack's top
 const RING_PAD = 4;
 
-export const nightSprite = () => cached('kilnNight', W, H, (g) => {
+export function paintNight(g) {
   const [cx, cy] = [W / 2, H / 2];
-  const reach = Math.hypot(cx, cy);
-  const grad = g.createRadialGradient(cx, cy, reach * NIGHT_CLEAR, cx, cy, reach);
-  grad.addColorStop(0, rgba(PAL.night, 0));
+  g.fillStyle = rgba(PAL.lamp, NIGHT_CAST);
+  g.fillRect(0, 0, W, H);
+  const grad = g.createRadialGradient(cx, cy, 0, cx, cy, Math.hypot(cx, cy));
+  grad.addColorStop(0, rgba(PAL.night, NIGHT_CENTRE));
   grad.addColorStop(1, rgba(PAL.night, NIGHT_ALPHA));
   g.fillStyle = grad;
   g.fillRect(0, 0, W, H);
-});
+}
+
+export const nightSprite = () => cached('kilnNight', W, H, paintNight);
 
 // The motes, as [x, y, alpha] from the mote's index, the scroll and the time; the screen's own, so they hang over it as the land slides.
 export function fireflies(dist, t) {
@@ -50,8 +60,9 @@ export function fireflies(dist, t) {
   return out;
 }
 
-export function drawNight(ctx, course, t) {
+export function drawNight(ctx, course, t, ship) {
   ctx.drawImage(nightSprite(), 0, 0);
+  if (ship?.alive) addGlow(ctx, glow(PAL.lamp), ship.x, ship.y, GLIDER_GLOW_R, GLIDER_GLOW_ALPHA);
   for (const [x, y, a] of fireflies(course.dist, t)) addGlow(ctx, glow(PAL.fireflyGold), x, y, FIREFLY_R, a);
 }
 

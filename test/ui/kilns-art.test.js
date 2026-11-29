@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { made, recorder, fileRules } from './aliens-bath-kit.js';
+import { made, recorder, fileRules, colours } from './aliens-bath-kit.js';
 
 // Leg 6's Kiln Downs drawn (world 22): a warm indigo night as one cached vignette sprite under every threat with a few firefly motes; a stack draws from plumeOf with
 // its glowing mouth and the plume's dotted reach; the Great Kiln's mouths are the hold's gates; the land has firefly gold and kiln rose; Legs 1 to 5 draw as before.
@@ -91,6 +91,25 @@ test('Leg 6 draws the night as one cached vignette sprite, once, under the threa
   const glowOf = seen.filter((i) => i !== night);
   assert.ok(glowOf.length >= K.FIREFLIES, 'and the fireflies');
   for (const id of ['w22-1', 'w22-2', 'w22-3', 'w22-4', 'w22-5']) assert.ok(!course(levelById(id)).includes(night), id);
+});
+
+test('the night is a warm indigo (blue over red over green) with a gold cast and a glow under the glider, only on Leg 6', () => {
+  const shown = colours((mk) => K.paintNight(mk()));
+  assert.ok(shown.length >= 2, 'a wash at the centre and at the edges');
+  for (const c of shown) {
+    const [r, gr, b] = /rgba\((\d+),(\d+),(\d+)/.exec(c).slice(1).map(Number);
+    assert.ok(b > r && r > gr, c);
+    assert.ok(b - gr >= K.NIGHT_MIN_CHROMA, `${c} is a colour, not a grey`);
+  }
+  assert.ok(K.NIGHT_ALPHA > K.NIGHT_CENTRE && K.NIGHT_CENTRE >= K.NIGHT_MIN_WASH, 'darker at the edges, the centre still washed');
+  assert.ok(K.NIGHT_ALPHA <= K.NIGHT_MAX_WASH, 'never gloomy');
+  const glowAt = (level) => {
+    const w = createWorld(level, level.seed);
+    const r = recorder();
+    K.drawNight(r.ctx, w.course, 0, w.ship);
+    return r.calls.filter(([k, , x, y]) => k === 'drawImage' && Math.abs(x + K.GLIDER_GLOW_R - w.ship.x) < 1e-6 && Math.abs(y + K.GLIDER_GLOW_R - w.ship.y) < 1e-6).length;
+  };
+  assert.equal(glowAt(leg6), 1, 'one soft glow under the glider');
 });
 
 test('the fireflies are a pure function of the scroll and the time, K.FIREFLIES of them, on the screen, and they blink and drift', () => {
