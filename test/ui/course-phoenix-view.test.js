@@ -155,6 +155,27 @@ test('the stoop line is pencilled from the lock until the dive, from the bird to
   assert.equal(lines(draw(dive), d.aim.x, d.aim.y).length, 0, 'gone in the dive');
 });
 
+// The strokes of the tail: [fromX, fromY, toX, toY] of every moveTo followed at once by a lineTo.
+const strokes = (calls) => calls.flatMap(([k, x, y], j) => (k === 'moveTo' && calls[j + 1]?.[0] === 'lineTo' ? [[x, y, calls[j + 1][1], calls[j + 1][2]]] : []));
+const near = (s, p, q) => Math.hypot(s[0] - p.x, s[1] - p.y) < 1e-6 && Math.hypot(s[2] - q.x, s[3] - q.y) < 1e-6;
+
+test('the tail is one streaming tail: a stroke from the body to the first plume and on to the second, under the parts, young and elder', () => {
+  for (const [elder, n, first] of [[false, P.PHOENIX_N, 3], [true, E.ELDER_PHOENIX_N, 5]]) {
+    const parts = Array.from({ length: n }, (_, i) => part(i, { elder, orbit: { x: 960, y: 400 }, y: 400 + 55 * i, x: 600 + 5 * i }));
+    const calls = draw(at(parts));
+    const pose = parts.map((a) => V.phoenixPose(a, 0));
+    const seen = strokes(calls);
+    assert.ok(seen.some((s) => near(s, pose[0], pose[first])), `body to plume 1 (elder ${elder})`);
+    assert.ok(seen.some((s) => near(s, pose[first], pose[first + 1])), `plume 1 to plume 2 (elder ${elder})`);
+    const at1 = calls.findIndex((c, j) => c[0] === 'moveTo' && Math.hypot(c[1] - pose[0].x, c[2] - pose[0].y) < 1e-6 && calls[j + 1]?.[0] === 'lineTo');
+    const ours = new Set([S.plumeSprite(), S.bodySprite(0), S.wingSprite(0), S.wingSprite(1), S.wingSprite(2), S.wingSprite(S.WING_STEPS - 1)]);
+    const firstImage = calls.findIndex(([k, img]) => k === 'drawImage' && ours.has(img));
+    assert.ok(at1 >= 0 && at1 < firstImage, `drawn before the parts, so the plumes and the body sit on it: ${at1} ${firstImage}`);
+  }
+  assert.equal(strokes(draw(at([part(0)]))).length, 0, 'a lone body has no tail to draw');
+  assert.ok(V.TAIL_RIBBON.widths[0] > V.TAIL_RIBBON.widths[1], 'it tapers');
+});
+
 test('the files keep the sprite rules', () => {
   fileRules(assert, ['course-sprites-phoenix.js', 'course-phoenix-view.js']);
 });

@@ -24,6 +24,7 @@ export const FLAP_RATE = 1.4; // strokes a second
 export const FLAP_LIFT_SHARE = 0.75; // the share of a stroke that is the slow lift; the rest is the downbeat
 export const ELDER_SPAN = 0.05; // s either side of now that the elder's heading is taken over
 export const PLUME_TAPER = 0.85; // how much smaller the second plume is than the first
+export const TAIL_RIBBON = { widths: [20, 12], edge: 2.5 }; // px: the streaming tail's width where it leaves the body and where it leaves the first plume, and its pencil edge
 export const STOOP_LINE = { alpha: 0.45, width: 2.5, dash: [14, 10], mark: 26 }; // the stoop's pencil line, and the ring round where it lands
 
 const seen = new WeakMap(); // part -> { hp, at }: when it last lost hp
@@ -101,6 +102,32 @@ function stoops(ctx, live) { // the pencil line from each bird that has locked a
   ctx.restore();
 }
 
+// The tail as one stream: from the body through the first plume to the second, a paper ribbon under a pencil edge that tapers (TAIL_RIBBON), drawn
+// before the parts so the plumes' fans and the body sit on it. A bird whose tail parts are gone has none.
+function tails(ctx, order) {
+  const groups = new Map();
+  for (const [a, p] of order) {
+    const first = a.elder ? 5 : 3;
+    if (a.i === 0 || a.i === first || a.i === first + 1) (groups.get(a.group) ?? groups.set(a.group, {}).get(a.group))[a.i === 0 ? 0 : a.i - first + 1] = p;
+  }
+  ctx.save();
+  ctx.lineCap = 'round';
+  for (const chain of groups.values()) {
+    for (const k of [1, 2]) {
+      if (!chain[k - 1] || !chain[k]) continue;
+      for (const [colour, extra] of [[PAL.kiteLine, 2 * TAIL_RIBBON.edge], [PAL.kiteShade, 0]]) {
+        ctx.strokeStyle = colour;
+        ctx.lineWidth = TAIL_RIBBON.widths[k - 1] + extra;
+        ctx.beginPath();
+        ctx.moveTo(chain[k - 1].x, chain[k - 1].y);
+        ctx.lineTo(chain[k].x, chain[k].y);
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+}
+
 const LAYER = { plume: 0, wing: 1, body: 2 };
 
 // Every phoenix part of `aliens` (the live ones), at time t.
@@ -109,5 +136,6 @@ export function drawPhoenixes(ctx, aliens, t) {
   if (live.length === 0) return;
   stoops(ctx, live);
   const order = live.map((a) => [a, phoenixPose(a, t)]).toSorted(([p], [q]) => LAYER[partKind(p)] - LAYER[partKind(q)] || p.group - q.group || p.i - q.i);
+  tails(ctx, order);
   for (const [a, p] of order) drawPart(ctx, a, p);
 }
