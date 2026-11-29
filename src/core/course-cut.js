@@ -28,7 +28,7 @@ export const CUT_SCORE = 10; // points for breaking a bullet, the combo untouche
 const shootable = (b) => b.life > 0 && Object.hasOwn(BULLET_HP, b.pattern);
 
 // `dmg` hp off the bullet: a chip, or the break.
-function hurtBullet(world, b, dmg) {
+export function hurtBullet(world, b, dmg) {
   b.hp ??= BULLET_HP[b.pattern];
   b.hp -= dmg;
   if (b.hp > 0) {
@@ -61,7 +61,7 @@ function firstBullet(world, s, start, dt, slow) {
 
 function shotsVsBullets(world, dt, slow) {
   for (const s of world.shots) {
-    if (s.life <= 0) continue;
+    if (s.life <= 0 || s.pattern === 'sonic') continue; // the sound wave breaks bullets its own way (sonic.js)
     const start = { x: s.x - s.vx * dt, y: s.y - s.vy * dt };
     const hit = firstBullet(world, s, start, dt, slow);
     if (!hit) continue;

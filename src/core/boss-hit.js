@@ -120,7 +120,7 @@ export function shotsVsBoss(world, dt) {
   const parts = liveParts(world);
   if (!parts.length) return;
   for (const s of world.shots) {
-    if (s.life <= 0) continue;
+    if (s.life <= 0 || s.pattern === 'sonic') continue; // the sound wave pierces by itself (sonic.js)
     if (s.trident) {
       pierceParts(world, s, parts, dt);
       continue;

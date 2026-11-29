@@ -7,6 +7,7 @@ import { enemyDt } from './twists-2.js';
 import { stepPickups, sweepPickups, tickPower } from './powerups.js';
 import { stepBeam, stepBomb } from './weapons.js';
 import { collide } from './collide.js';
+import { sonicHits } from './sonic-hit.js';
 import { stepCourse } from './course.js';
 import { cutBullets } from './course-cut.js';
 import { drawLine, lineStops } from './course-line.js';
@@ -110,6 +111,7 @@ export function stepPlay(world, dt, input) {
     cutBullets(world, dt, slow);
   }
   collide(world, dt, slow);
+  sonicHits(world, dt); // after collide: the arc spends itself on nothing, so it only hurts what it crossed
   if (world.course) {
     gunVsGround(world, dt); // after collide: an air craft takes a shot before the ground does
     stepCourse(world, dt, slow, input);

@@ -1,4 +1,6 @@
 import { emit } from './util.js';
+import { SONIC } from './kinds.js';
+import { SONIC_COOLDOWN, sonicArc } from './sonic.js';
 import { COOLDOWN, RAPID_COOLDOWN, MUZZLE, SHOT_SPEED, TRIDENT_R, HOMING_TURN, bolt, shotSpeed, escortsOf, twinOf } from './ship.js';
 
 // The ship's gun, moved out of ship.js unchanged: one trigger pull (shoot) and the broadside's pair (sideGuns).
@@ -15,15 +17,16 @@ const trident = (x, y, vx, vy) => ({ ...bolt(x, y, vx, vy), r: TRIDENT_R, triden
 // running one, so the ship's own shot is that straight one); under the mirror the twin fires one
 // straight shot, marked `mirror` for the drawing. While the broadside is open (world 13)
 // the volley also sends one shot straight out of each side, level with the ship; 'sideShot' says
-// where, for the sound and the flash.
+// where, for the sound and the flash. The sound wave sends its one arc instead of the bolt (sonic.js).
 export function shoot(world) {
   const s = world.ship;
   const power = s.power?.kind ?? null;
-  s.cooldown = power === 'rapid' ? RAPID_COOLDOWN : COOLDOWN;
+  s.cooldown = power === 'rapid' ? RAPID_COOLDOWN : power === SONIC ? SONIC_COOLDOWN : COOLDOWN;
   s.shotAt = world.tick; // the tick of the last trigger pull, for the echo (echo.js)
   const at = { x: s.x, y: s.y - MUZZLE };
   const speed = shotSpeed(power);
-  for (const deg of power === 'spread' ? SPREAD : [0]) {
+  if (power === SONIC) world.shots.push(sonicArc(at)); // one arc in place of the bolt (sonic.js)
+  else for (const deg of power === 'spread' ? SPREAD : [0]) {
     const a = (deg * Math.PI) / 180;
     const shot = (power === 'trident' ? trident : bolt)(at.x, at.y, Math.sin(a) * speed, -Math.cos(a) * speed);
     if (power === 'homing') shot.seek = HOMING_TURN;

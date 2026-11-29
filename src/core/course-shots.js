@@ -22,8 +22,8 @@ import { GROUND_R, GROUND_SCORE, hurtGround } from './course-ground.js';
 //                each whole point. Nothing stops it: what stands in front does not shield what stands behind
 // The ground's y is the one the last tick's scroll gave it (stepCourse places it after this), a tick of scroll, a few px, old.
 
-const hurtable = (g) => Object.hasOwn(GROUND_SCORE, g.kind) && g.hp > 0 && inView(g);
-const reachOf = (g) => (BOXES.includes(g.kind) ? { x: g.w / 2, y: g.h / 2 } : { x: GROUND_R, y: GROUND_R }); // how far it reaches from its centre
+export const hurtable = (g) => Object.hasOwn(GROUND_SCORE, g.kind) && g.hp > 0 && inView(g);
+export const reachOf = (g) => (BOXES.includes(g.kind) ? { x: g.w / 2, y: g.h / 2 } : { x: GROUND_R, y: GROUND_R }); // how far it reaches from its centre
 
 // Did the shot `s`, which flew from (px, py) to where it is this tick, touch the object `g`?
 function touches(s, px, py, g, course) {
@@ -39,7 +39,7 @@ function shotsVsGround(world, dt) {
   const standing = world.course.ground.filter(hurtable);
   if (standing.length === 0) return;
   for (const s of world.shots) {
-    if (s.life <= 0) continue;
+    if (s.life <= 0 || s.pattern === 'sonic') continue; // the sound wave hurts the ground its own way (sonic.js)
     const px = s.x - s.vx * dt;
     const py = s.y - s.vy * dt;
     const far = (g) => (g.x - px) ** 2 + (g.y - py) ** 2;
