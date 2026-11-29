@@ -18,8 +18,9 @@ import { stateHash } from '../../src/core/state-hash.js';
 // Re-taken again on purpose on the owner's word (2026-11-29): the lantern's calm was cut to the respawn's own window, so flights fill the freed rows (five flights; kill 58 to 63; the clear tick moved from 7627 to 7640).
 // Re-taken again on purpose (2026-11-29, task 0b): the ground wakes green wherever an enemy dies, one more mark in course.marks per kill, and the marks count is in the state hash (only the fold, the end state and the hash moved; the tick, score and every count did not).
 // Re-taken again on purpose (2026-11-29, arsenal task 1): world 22 gained four drops (sound wave, flame, missiles, stealth), so the drop list changed length and every rng pick moved; the flights differ in what they catch (kill 56, shipHit 1; the clear tick is 7654).
-const LEG_4_FINGERPRINT = {fold: 23074830, end: '3600:53040:69ccb62f5027cd01', pickup: 5, power: 7, kill: 56, shipHit: 1, fire: 357};
-const LEG_4_CLEAR = {state: 'cleared', tick: 7654, score: 157790, hash: '7654:157790:eef40a0a201d373e'};
+// Re-taken again on purpose (2026-11-29, arsenal task 1b): a power's clock now waits while nothing hostile is in view, so a caught power lasts longer in play; only the fold, the end state, the clear tick (7654 to 7645), the score and the hash moved (every count is the same).
+const LEG_4_FINGERPRINT = {fold: -266405459, end: '3600:53040:6f6c33d5f204749d', pickup: 5, power: 7, kill: 56, shipHit: 1, fire: 357};
+const LEG_4_CLEAR = {state: 'cleared', tick: 7645, score: 168250, hash: '7645:168250:6ee23accc95773a1'};
 
 test('w22-4 plays out exactly as it did before Leg 5, flown by the autopilot', () => {
   assert.deepEqual(fingerprint('w22-4'), LEG_4_FINGERPRINT);
