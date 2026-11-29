@@ -23,6 +23,7 @@ import { drawChariot } from './ship-isle.js';
 import { ISLE_WORLD } from './isle-kit.js';
 import { drawGlider } from './ship-wander.js';
 import { WANDER_WORLD } from './wander-kit.js';
+import { STEALTH_ALPHA } from './arsenal-kit.js';
 
 // `alpha` is the ship's own (0.3 while it blinks), so the flames blink with it.
 function flames(ctx, s, accent, t, alpha) {
@@ -133,7 +134,7 @@ export function drawShip(ctx, world, look, t) {
   if (!s.alive || s.lives <= 0) return;
   const accent = look.palette.accent;
   const blink = s.invuln > 0 && Math.floor(t * 14) % 2 === 0;
-  const alpha = blink ? 0.3 : 1;
+  const alpha = blink ? 0.3 : s.stealth > 0 ? STEALTH_ALPHA : 1; // stealth: faint (world 22)
   ctx.globalAlpha = alpha;
   addGlow(ctx, glow(accent), s.x, s.y + 4, 64, blink ? 0.12 : 0.3);
   const toy = look.world === BATH_WORLD;

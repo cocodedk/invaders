@@ -38,6 +38,7 @@ import { drawBreathWake, drawBreath } from './breath-view.js';
 import { drawBullets } from './bullets-view.js';
 import { drawLasers, drawBeam, drawShots } from './lasers-view.js';
 import { drawShip } from './ship-view.js';
+import { drawArsenal } from './arsenal-view.js';
 import { drawFx, drawPopups } from './fx-view.js';
 import { drawDarkness, drawScreenFx, drawSlices } from './screen-view.js';
 import { drawFilm } from './film-view.js';
@@ -123,6 +124,7 @@ function field(ctx, v, world, fx, t, env, amb) {
   drawBullets(ctx, world, look, t, q);
   drawBeam(ctx, world, look, t);
   drawShots(ctx, world, look, t);
+  drawArsenal(ctx, world, look, t); // world 22: the arsenal's sweep, flame, arcs, missiles, decoy and super (arsenal-view.js)
   drawBodies(ctx, world, look, t, true); // world 19: the batted toys, over the shots
   drawBreath(ctx, v, world, t); // world 17: the front of fresh air and the craft that lead it
   drawShip(ctx, world, look, t);
