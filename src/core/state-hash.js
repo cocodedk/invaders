@@ -83,8 +83,8 @@ const arsenalParts = ({ ship: s }) => {
     lock ? [round(lock.t), round(lock.cd), ...lock.ids].join(',') : '-', s.meter, round(s.super), round(s.arc), ...slotParts(paused)];
 };
 
-// The Flock's motes (their angles and the wait) and the Kite Train's path, on the ship while the power runs; else nothing is added.
-const trophyParts = ({ ship: s }) => (s.motes.length || s.kitePath.length ? ['trophy', ...s.motes.map(round), round(s.moteCool), ...s.kitePath.map((p) => `${round(p.x)},${round(p.y)}`)] : []);
+// The Flock's motes (their angles and the wait), the Kite Train's path and the dragon's coil (angle and bite wait), on the ship while the power runs; else nothing is added.
+const trophyParts = ({ ship: s }) => (s.motes.length || s.kitePath.length || s.coilA ? ['trophy', ...s.motes.map(round), round(s.moteCool), ...s.kitePath.map((p) => `${round(p.x)},${round(p.y)}`), ...(s.coilA ? ['coil', round(s.coilA), round(s.biteCool)] : [])] : []);
 
 export function stateHash(world) {
   const { ship, boss } = world;

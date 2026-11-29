@@ -17,6 +17,7 @@ import { stepCurtain } from './trophy-curtain.js';
 import { stepMotes } from './trophy-motes.js';
 import { stepKites } from './trophy-kites.js';
 import { stepThorns } from './trophy-thorns.js';
+import { stepCoil } from './trophy-coil.js';
 import { drawLine, lineStops } from './course-line.js';
 import { stepRun } from './course-run.js';
 import { stepEmber } from './course-ember.js';
@@ -122,6 +123,7 @@ export function stepPlay(world, dt, input) {
     stepAlly(world, dt); // after the ship has moved and the loop has called it, before collide (course-voice.js)
     stepCurtain(world); // the Smudge's trophy breaks what touches it before the gun's shots and the collisions weigh it (trophy-curtain.js)
     stepThorns(world, dt); // a hedge's trophy (trophy-thorns.js)
+    stepCoil(world, dt); // the dragon's coil breaks what touches it and bites (trophy-coil.js)
     cutBullets(world, dt, slow);
   }
   collide(world, dt, slow);

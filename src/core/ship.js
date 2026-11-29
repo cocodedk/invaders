@@ -41,8 +41,7 @@ export const ACCEL = 7200; // px/s^2: the keys take the ship from rest to full s
 export const createShip = () => ({
   x: MID_X, y: 1000, fromX: MID_X, fromY: 1000, vx: 0, vy: 0, pointed: false, lives: LIVES, invuln: 0, power: null, reserve: null,
   bombs: 1, cooldown: 0, alive: true, beam: false, bombHeld: false, bombPressed: false, broadside: 0,
-  bombsUsed: 0, powersUsed: 0, stealthCharges: 0, stealth: 0, decoy: null, stealthHeld: false, lock: null, lockHeld: false, motes: [], moteCool: 0, kitePath: [], // the Flock's and the Kite Train's trophies (trophy-motes.js, trophy-kites.js)
- 
+  bombsUsed: 0, powersUsed: 0, stealthCharges: 0, stealth: 0, decoy: null, stealthHeld: false, lock: null, lockHeld: false, motes: [], moteCool: 0, kitePath: [], coilA: 0, biteCool: 0, // the Flock's, the Kite Train's and the dragon's trophies (trophy-motes.js, trophy-kites.js, trophy-coil.js)
   meter: 0, super: 0, superHeld: false, paused: null, arc: 0, // the super combo (super.js)
 });
 
