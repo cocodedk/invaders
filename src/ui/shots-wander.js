@@ -29,7 +29,7 @@ export const boltSprite = () => cached('wanderBolt', BOLT_W, BOLT_H, (g) => {
 export function drawBolts(ctx, shots) {
   const sprite = boltSprite();
   for (const p of shots) {
-    if (p.broadside || p.trident || p.mirror || p.pattern === 'sonic' || p.pattern === 'missile') continue; // the arsenal's own (shots-arsenal.js)
+    if (p.broadside || p.trident || p.mirror || p.pattern === 'sonic' || p.pattern === 'missile' || p.pattern === 'mote') continue; // the arsenal's own (shots-arsenal.js) and the Flock's motes (trophy-view.js)
     ctx.save();
     ctx.translate(p.x, p.y);
     ctx.rotate(Math.atan2(p.vy, p.vx) + Math.PI / 2);
