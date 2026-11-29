@@ -13,8 +13,10 @@ import { stateHash } from '../../src/core/state-hash.js';
 // They are data measured from play and have no script: to re-take them, import fingerprint (fingerprint-kit.js) and flyCourse
 // (course-clear-kit.js), run fingerprint('w22-2') and flyCourse(levelById('w22-2')), and write down what comes out (the state, the
 // tick, the score and stateHash(world)). Re-take them only on purpose: if a change to the course core moves them, it leaked into Leg 2.
-const LEG_2_FINGERPRINT = {fold: 1882936240, end: '3600:6400:f433567d3b410155', pickup: 3, power: 4, kill: 20, shipHit: 5, fire: 422};
-const LEG_2_CLEAR = {state: 'cleared', tick: 7992, score: 90270, hash: '7992:90270:12a3b77fb3933423'};
+// Re-taken on purpose for the pacing design (2026-11-29): Leg 2's data gained stones at its start and lanterns (harmless, shootable ground
+// objects that fill the quiet stretches), so the fold, the end state, the score, the clear tick and the hash moved (kill 20 and shipHit 5 did not).
+const LEG_2_FINGERPRINT = {fold: 1365626484, end: '3600:6450:d697ed3c8a09140a', pickup: 3, power: 4, kill: 20, shipHit: 5, fire: 422};
+const LEG_2_CLEAR = {state: 'cleared', tick: 8277, score: 91580, hash: '8277:91580:266ec8e9961876f7'};
 
 test('w22-2 plays out exactly as it did before Leg 3, flown by the autopilot', () => {
   assert.deepEqual(fingerprint('w22-2'), LEG_2_FINGERPRINT);
