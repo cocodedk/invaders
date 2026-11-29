@@ -137,6 +137,8 @@ test('the super hint is not drawn while the super runs', () => {
   world.ship.super = SUPER_SECS;
   world.ship.meter = 0;
   assert.ok(!hud(world, state, 1.5).includes(hintText('super')), 'not while it runs');
+  world.ship.stealthCharges = 1;
+  assert.ok(hud(world, state, 2).includes(hintText(STEALTH)), 'a charge caught during the super still shows its key');
 });
 
 test('the sound wave and the flame have no key, so no hint', () => {

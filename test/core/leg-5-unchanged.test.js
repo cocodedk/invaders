@@ -24,7 +24,7 @@ import { stateHash } from '../../src/core/state-hash.js';
 // Re-taken again on purpose (2026-11-29, trophies task 1): a defeated Smudge, Flock, Kite Train, dragon, phoenix and the first piece of a hedge now drop a trophy instead of a random pickup (no rng draw), so the drops, and with them every flight, moved.
 // Re-taken again on purpose (2026-11-29, trophies task 2): the curtain and the thorns now act when the flight catches them (bullets they break pay the cut score, thorns hurt what they touch), so the values they changed moved (the counts of kills, hits and fire hardly did).
 // Re-taken again on purpose (2026-11-29, trophies task 3): the motes and the kites now act when the flight catches them, and Leg 5 gained one flight (an air craft at row 5950 after the first dragon, for the hunter's pacing), so the fold, the end state, the kills, the clear tick, the score and the hash moved.
-// Re-taken again on purpose (2026-11-29, trophies task 4): the dragon's coil now breaks bullets and bites when the flight catches it, so the fold, the end state and the counts of pickups, kills, hits and shots moved.
+// Re-taken again on purpose (2026-11-29, trophies task 4): the dragon's coil now breaks bullets and bites when the flight catches it, so the fold, the end state and the counts of pickups, kills, hits and shots moved; in the clear kit's flight its bites and breaks moved the score and the hash, not the clear tick.
 // (Task 9's hedges in the hash moved nothing here: Leg 5 has no hedge.)
 const LEG_5_FINGERPRINT = {fold: -1240636494, end: '3600:54160:ed29bdd342c67677', pickup: 6, power: 9, kill: 49, shipHit: 2, fire: 415};
 const LEG_5_CLEAR = {state: 'cleared', tick: 7576, score: 101610, hash: '7576:101610:f2eb580154b565b0'};
