@@ -1,6 +1,6 @@
 import { ALIEN_R, EPS } from './kinds.js';
 import { ROLE } from './levels-2.js';
-import { dropPickup } from './powerups.js';
+import { dropTrophy, MOTES_T, KITES_T } from './trophy.js';
 import { emit } from './util.js';
 import { SPAWN_Y } from './course-kinds.js';
 
@@ -12,7 +12,7 @@ import { SPAWN_Y } from './course-kinds.js';
 //            the shot: sc = { t, sx, sy }, each mote leaving the point it stood on at sc.t along the line from the shot at SCATTER_SPEED
 //            for SCATTER_SECS, then flying back to its place on the wheel over REGROUP_SECS, when sc is cleared. 'flockScatter' { x, y }
 //            (the shot's) says so; a flock already scattering takes no second scatter
-//   drop     the mote killed last drops one pickup, where it died (dropPickup): a flock whose last mote dies on this tick, a loop's
+//   drop     the mote killed last drops its trophy, where it died (dropTrophy: the motes, the kites for a train): a flock whose last mote dies on this tick, a loop's
 //            catch of the whole wheel included. A mote that leaves past AIR_MARGIN (course-air.js) is retired, not killed, so a flock
 //            that leaves with motes alive drops nothing
 
@@ -68,7 +68,7 @@ export function dropLast(world, all) {
     const mine = all.filter((a) => a.group === group);
     if (mine.some((a) => a.hp > 0)) continue;
     const dead = mine.filter((a) => !a.left);
-    if (dead.length > 0) dropPickup(world, dead.at(-1));
+    if (dead.length > 0) dropTrophy(world, dead.at(-1).path === 'train' ? KITES_T : MOTES_T, dead.at(-1).x, dead.at(-1).y);
   }
 }
 

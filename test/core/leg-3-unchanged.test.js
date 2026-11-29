@@ -19,8 +19,9 @@ import { stateHash } from '../../src/core/state-hash.js';
 // Re-taken again on purpose (2026-11-29, task 0b): the ground wakes green wherever an enemy dies, one more mark in course.marks per kill, and the marks count is in the state hash (only the fold, the end state and the hash moved; the tick, score and every count did not).
 // Re-taken again on purpose (2026-11-29, arsenal task 1): world 22 gained four drops (sound wave, flame, missiles, stealth), so the drop list changed length and every rng pick moved; the flights differ in what they catch (kill 18, shipHit 6; the clear tick is 7839).
 // Re-taken again on purpose (2026-11-29, the arsenal's final review): the state hash now covers the arsenal on the ship (lock, meter, stealth, super, decoy), so every hash moved, and the pacing gate now counts the calm through each lantern's window, so Leg 3's data did not change.
-const LEG_3_FINGERPRINT = {fold: 1244941552, end: '3600:0:540b9676af67bd85', pickup: 4, power: 2, kill: 18, shipHit: 6, fire: 465};
-const LEG_3_CLEAR = {state: 'cleared', tick: 7839, score: 130870, hash: '7839:130870:10837ffe48448a9f'};
+// Re-taken again on purpose (2026-11-29, trophies task 1): a defeated Smudge, Flock, Kite Train, dragon, phoenix and the first piece of a hedge now drop a trophy instead of a random pickup (no rng draw), so the drops, and with them every flight, moved.
+const LEG_3_FINGERPRINT = {fold: -1460427181, end: '3600:28070:b9e64bc63ec3cb1f', pickup: 12, power: 11, kill: 47, shipHit: 0, fire: 442};
+const LEG_3_CLEAR = {state: 'cleared', tick: 7875, score: 138180, hash: '7875:138180:aef60b228aca5ba4'};
 
 test('w22-3 plays out exactly as it did before Leg 4, flown by the autopilot', () => {
   assert.deepEqual(fingerprint('w22-3'), LEG_3_FINGERPRINT);

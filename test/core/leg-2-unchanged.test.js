@@ -20,8 +20,9 @@ import { stateHash } from '../../src/core/state-hash.js';
 // Re-taken again on purpose (2026-11-29, arsenal task 3): the sound wave now fires its arc when the flight catches it, so both flights differ (autopilot: kill 16 to 18, shipHit 8 to 7, one more power caught; clear kit: the score moved, the tick did not).
 // Re-taken again on purpose (2026-11-29, arsenal task 4): the flame thrower now burns when the flight catches it and fires no bolt meanwhile, so the autopilot's first 60 s differ (fire 389 to 372; the clear kit's flight did not move).
 // Re-taken again on purpose (2026-11-29, the arsenal's final review): the state hash now covers the arsenal on the ship (lock, meter, stealth, super, decoy), so every hash moved, and the pacing gate now counts the calm through each lantern's window, so Leg 2 gained a turret in view at its second lantern.
-const LEG_2_FINGERPRINT = {fold: -1197317310, end: '3600:1840:6bce3ff2ce9fbc73', pickup: 4, power: 4, kill: 18, shipHit: 7, fire: 388};
-const LEG_2_CLEAR = {state: 'cleared', tick: 7991, score: 103910, hash: '7991:103910:ba564a931547d5f1'};
+// Re-taken again on purpose (2026-11-29, trophies task 1): a defeated Smudge, Flock, Kite Train, dragon, phoenix and the first piece of a hedge now drop a trophy instead of a random pickup (no rng draw), so the drops, and with them every flight, moved; Leg 2 also gained four flights beside its lanterns so the pacing gate still passes.
+const LEG_2_FINGERPRINT = {fold: -1691793906, end: '3600:0:57dc3cec37b743fc', pickup: 11, power: 12, kill: 26, shipHit: 6, fire: 357};
+const LEG_2_CLEAR = {state: 'cleared', tick: 7993, score: 122760, hash: '7993:122760:e44f8e0d35d26949'};
 
 test('w22-2 plays out exactly as it did before Leg 3, flown by the autopilot', () => {
   assert.deepEqual(fingerprint('w22-2'), LEG_2_FINGERPRINT);

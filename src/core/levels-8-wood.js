@@ -45,7 +45,9 @@ const STRETCH_1 = [
 ];
 
 const STRETCH_2 = [
-  stone(6200, 1240), stone(7200, 700), // the quiet stretch goes on: the stones a respawn at the lantern rebuilds
+  stone(6200, 1240),
+  air(6650, 'g', 'cross', RIGHT, 'aimed'), air(6900, 'g', 'swoop', 1200, 'aimed'), air(7150, 'g', 'cross', LEFT, 'aimed'), // the trophies change what the flight carries: these keep the screen busy after the lantern
+  stone(7200, 700), // the quiet stretch goes on: the stones a respawn at the lantern rebuilds
   turret(7800, 700), turret(7800, 1220), crate(8000, 960, 2),
   ...hedge(8300, 100, 100, [460, 1460]), // the first hedge that closes the band: shoot through it
   air(8700, 'g', 'swoop', 1250, 'aimed'), air(8900, 'd', 'cross', LEFT, 'aimed'),
@@ -60,6 +62,7 @@ const STRETCH_2 = [
   air(13500, 'u', 'swoop', 1200, 'homing'),
   turret(13700, 520), turret(13700, 1400), air(13900, 'g', 'dive', 700, 'aimed'), air(14000, 'g', 'dive', 1220, 'aimed'), air(14200, 'c', 'swoop', 960, 'aimed'), stone(14300, 700),
   lantern(LANTERN_2),
+  air(14850, 'g', 'cross', RIGHT, 'aimed'), // after the second lantern's quiet stretch, before the turret at 15250
 ];
 
 const STRETCH_3 = [

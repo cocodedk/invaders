@@ -11,7 +11,7 @@ export const TURNS = 1.1; // a circle flown a little past its start, so the newe
 const STEP = LINE_STEP * 0.75; // px the ship moves a tick: a little under a segment, so the pen keeps up
 const points = (r) => Math.ceil((2 * Math.PI * r) / STEP); // points in a whole turn
 export const lassoWorld = (starts = ['line', 'lasso']) => {
-  const world = flight([air({ role: 'a', path: 'hang' })], { starts });
+  const world = flight([air({ role: 'a', path: 'swoop' })], { starts });
   step(world);
   world.ship.invuln = Infinity;
   world.ship.cooldown = Infinity;

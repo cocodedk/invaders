@@ -103,11 +103,12 @@ test('a wet rope across its path cuts the kites one after another as they fly th
   rope(w);
   const rng = JSON.stringify(w.rng);
   seconds(w, WET_SECS + 1);
+  assert.deepEqual(w.pickups.map((p) => p.kind), ['kites'], 'the one drop is the train\'s trophy');
   const cuts = ofType(w.events, 'brushCut');
   assert.equal(cuts.length, TRAIN_N);
   assert.equal(kites(w).length, 0);
   assert.equal(w.pickups.length, 1);
-  assert.notEqual(JSON.stringify(w.rng), rng, 'the one drop draws');
+  assert.equal(JSON.stringify(w.rng), rng, 'a trophy draws no rng');
 });
 
 test('the cut comes kite by kite, not all at once', () => {

@@ -2,7 +2,7 @@ import { ROLES, EPS } from './kinds.js';
 import { FREE_ZONE } from './ship.js';
 import { ROLE } from './levels-2.js';
 import { addBullets } from './aliens.js';
-import { dropPickup } from './powerups.js';
+import { dropTrophy, REBIRTH_T } from './trophy.js';
 import { clamp } from './math.js';
 import { emit } from './util.js';
 import { SPAWN_Y, SHOT_SECS, inView } from './course-kinds.js';
@@ -132,7 +132,7 @@ function fold(world, body, all) {
   for (const a of all) if (a.group === body.group) a.hp = 0;
   const reborn = body.reborn === true;
   emit(world, 'phoenixFold', { x: body.x, y: body.y, reborn });
-  if (!reborn) dropPickup(world, body);
+  if (!reborn) dropTrophy(world, REBIRTH_T, body.x, body.y);
   if (!reborn) dropAsh(world, body.x, body.y); // a reborn bird rises once: no second heap
 }
 
