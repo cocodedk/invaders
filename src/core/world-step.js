@@ -18,6 +18,7 @@ import { stepMotes } from './trophy-motes.js';
 import { stepKites } from './trophy-kites.js';
 import { stepThorns } from './trophy-thorns.js';
 import { stepCoil } from './trophy-coil.js';
+import { stepRebirth } from './trophy-rebirth.js';
 import { drawLine, lineStops } from './course-line.js';
 import { stepRun } from './course-run.js';
 import { stepEmber } from './course-ember.js';
@@ -127,6 +128,7 @@ export function stepPlay(world, dt, input) {
     cutBullets(world, dt, slow);
   }
   collide(world, dt, slow);
+  stepRebirth(world); // the phoenix's burst, the tick a hit was spent on it (trophy-rebirth.js)
   sonicHits(world, dt); // after collide: the arc spends itself on nothing, so it only hurts what it crossed
   if (world.course) {
     gunVsGround(world, dt); // after collide: an air craft takes a shot before the ground does

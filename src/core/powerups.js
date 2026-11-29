@@ -5,6 +5,7 @@ import { SHIP_R, ZONE, pathDist2 } from './ship.js';
 import { emit, prune } from './util.js';
 import { awardPickup } from './scoring.js';
 import { inView } from './course-kinds.js';
+import { endPower } from './power-end.js';
 
 // What the dead drop (every carrier, and a killDrop(d) share of the other aliens), and what the ship
 // does with it. Exports: makePickup, dropPickup, dropOnKill, stepPickups, sweepPickups, tickPower,
@@ -139,8 +140,5 @@ export function tickPower(world, dt) {
   if (world.course && !hostileInView(world)) return;
   ship.power.left -= dt;
   if (ship.power.left > 0) return;
-  emit(world, 'power', { kind: ship.power.kind, on: false });
-  ship.power = ship.reserve;
-  ship.reserve = null;
-  if (ship.power) emit(world, 'power', { kind: ship.power.kind, on: true });
+  endPower(world);
 }
