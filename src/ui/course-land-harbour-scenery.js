@@ -8,11 +8,9 @@
 import { W, rgba } from './sprites.js';
 import { PAL } from './wander-kit.js';
 import { landEnd } from './course-land-end.js';
-import { STRIP_SPAN, dice, clear } from './course-land-valley.js';
+import { STRIP_SPAN, SCENERY_MIN, BAKE_OPS_MAX, dice, clear } from './course-land-valley.js';
 import { scatterWater, BUOY_R } from './course-land-harbour.js';
 
-export const HARBOUR_SCENERY_MIN = 12; // pieces every whole strip of the leg holds, at least
-export const HARBOUR_BAKE_OPS_MAX = 640; // draw calls a strip's whole bake may make
 export const HARBOUR_TRIES = 90; // pieces tried on a strip: the ones in the band, clear of the water's marks and before the end stay
 export const HARBOUR_SCENERY_MARGIN = 40; // px one keeps from its strip's edges
 export const HARBOUR_SHARES = [['quay', 0.2], ['boat', 0.4], ['pier', 0.6], ['coil', 0.75]]; // cumulative shares of the tries; the rest are water lines

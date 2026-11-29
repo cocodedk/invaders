@@ -8,11 +8,9 @@
 import { W, rgba } from './sprites.js';
 import { PAL } from './wander-kit.js';
 import { landEnd } from './course-land-end.js';
-import { STRIP_SPAN, dice, clear } from './course-land-valley.js';
+import { STRIP_SPAN, SCENERY_MIN, BAKE_OPS_MAX, dice, clear } from './course-land-valley.js';
 import { scatterDowns, HEAP_R } from './course-land-kilns.js';
 
-export const KILNS_SCENERY_MIN = 12; // pieces every whole strip of the leg holds, at least
-export const KILNS_BAKE_OPS_MAX = 640; // draw calls a strip's whole bake may make
 export const KILNS_TRIES = 90; // pieces tried on a strip: the ones in the band, clear of the downs' marks and before the end stay
 export const KILNS_SCENERY_MARGIN = 40; // px one keeps from its strip's edges
 export const KILNS_SHARES = [['meadow', 0.2], ['rick', 0.45], ['hedge', 0.7], ['kiln', 0.8]]; // cumulative shares of the tries; the rest are streams

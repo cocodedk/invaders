@@ -12,6 +12,8 @@ import { landEnd } from './course-land-end.js';
 import { paintValleyScenery } from './course-land-valley-scenery.js';
 
 export const STRIP_SPAN = 360; // px of `at` a strip covers
+export const SCENERY_MIN = 12; // pieces every whole strip of a leg's land holds, at least (the scenery of every leg)
+export const BAKE_OPS_MAX = 640; // draw calls a strip's whole bake may make: its 500 flecks plus the scenery, the rock and the run-out, with room, none of it per frame
 export const TREE_TRIES = 50; // spots tried for trees on a strip: the ones in the band and off the river stay
 export const FIELD_TRIES = 2;
 export const WOBBLES = 14; // points in a tree's wobble table (the wood's crowns use as many)

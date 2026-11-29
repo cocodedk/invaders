@@ -7,12 +7,11 @@ import { recorder, paintStrip, STRIP_SPAN, level as leg1, bandAt } from './cours
 const { levelById } = await import('../../src/core/levels.js');
 const { landEnd } = await import('../../src/ui/course-land-end.js');
 const { GROUND_R } = await import('../../src/core/course-ground.js');
-const { scatterFlats, paintFlats, SCENERY_MIN, FLATS_INK, CONE_R, POOL_RX } = await import('../../src/ui/course-land-flats.js');
+const { scatterFlats, paintFlats, FLATS_INK, CONE_R, POOL_RX } = await import('../../src/ui/course-land-flats.js');
 const { PAL } = await import('../../src/ui/wander-kit.js');
 const { scatterValleyScenery, paintValleyScenery, VALLEY_INK, HOUSE, HEDGE_LEN, LANE_LEN, STACK_R } = await import('../../src/ui/course-land-valley-scenery.js');
-const { riverAt } = await import('../../src/ui/course-land-valley.js');
+const { riverAt, SCENERY_MIN, BAKE_OPS_MAX } = await import('../../src/ui/course-land-valley.js');
 
-export const BAKE_OPS_MAX = 640; // draw calls a strip's whole bake may make: its 500 flecks plus the scenery, the rock and the run-out, with room, none of it per frame
 const DRAWS = ['fill', 'stroke', 'fillRect', 'drawImage', 'fillText'];
 const leg3 = levelById('w22-3');
 const END = landEnd(leg3.course);

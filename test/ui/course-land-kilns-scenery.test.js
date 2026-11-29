@@ -7,7 +7,8 @@ import { recorder, paintStrip, STRIP_SPAN, bandAt } from './course-land-kit.js';
 const { levelById } = await import('../../src/core/levels.js');
 const { landEnd } = await import('../../src/ui/course-land-end.js');
 const { GROUND_R } = await import('../../src/core/course-ground.js');
-const { scatterKilnsScenery, paintKilnsScenery, KILNS_INK, KILNS_SCENERY_MIN, KILNS_BAKE_OPS_MAX, KILNS_REACH } = await import('../../src/ui/course-land-kilns-scenery.js');
+const { SCENERY_MIN, BAKE_OPS_MAX } = await import('../../src/ui/course-land-valley.js');
+const { scatterKilnsScenery, paintKilnsScenery, KILNS_INK, KILNS_REACH } = await import('../../src/ui/course-land-kilns-scenery.js');
 const { PAL } = await import('../../src/ui/wander-kit.js');
 
 const { scatterDowns, HEAP_R } = await import('../../src/ui/course-land-kilns.js');
@@ -25,11 +26,11 @@ const counting = () => {
   return { ctx, calls: r.calls, seen, draws: () => r.calls.filter(([n]) => DRAWS.includes(n)).length };
 };
 
-test('every strip of the Kiln Downs before its land\'s end holds at least KILNS_SCENERY_MIN pieces, all in the band, off the downs\' marks', () => {
+test('every strip of the Kiln Downs before its land\'s end holds at least SCENERY_MIN pieces, all in the band, off the downs\' marks', () => {
   assert.ok(WHOLE.length > 20, 'the leg is long');
   for (const k of WHOLE) {
     const { pieces } = scatterKilnsScenery(leg.seed, k, leg.course);
-    assert.ok(pieces.length >= KILNS_SCENERY_MIN, `strip ${k} holds ${pieces.length}`);
+    assert.ok(pieces.length >= SCENERY_MIN, `strip ${k} holds ${pieces.length}`);
     for (const p of pieces) {
       const at = (k + 1) * STRIP_SPAN - p.y;
       const { left, right } = bandAt(leg.course, at);
@@ -39,12 +40,12 @@ test('every strip of the Kiln Downs before its land\'s end holds at least KILNS_
   assert.deepEqual([...new Set(WHOLE.flatMap((k) => scatterKilnsScenery(leg.seed, k, leg.course).pieces.map((p) => p.kind)))].sort(), ['hedge', 'kiln', 'meadow', 'rick', 'stream']);
 });
 
-test('a strip of the Kiln Downs bakes in at most KILNS_BAKE_OPS_MAX draw calls, with no gradient and no shadow, sketch and painted', () => {
+test('a strip of the Kiln Downs bakes in at most BAKE_OPS_MAX draw calls, with no gradient and no shadow, sketch and painted', () => {
   for (const painted of [false, true]) {
     for (const k of [0, 10, WHOLE.at(-1)]) {
       const c = counting();
       paintStrip(c.ctx, painted, k, leg.seed, leg.course);
-      assert.ok(c.draws() <= KILNS_BAKE_OPS_MAX, `strip ${k} ${painted}: ${c.draws()}`);
+      assert.ok(c.draws() <= BAKE_OPS_MAX, `strip ${k} ${painted}: ${c.draws()}`);
       assert.deepEqual(c.seen, { gradient: 0, shadow: 0 });
     }
   }

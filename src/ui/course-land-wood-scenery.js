@@ -8,11 +8,9 @@
 import { W, rgba } from './sprites.js';
 import { PAL } from './wander-kit.js';
 import { landEnd } from './course-land-end.js';
-import { STRIP_SPAN, dice, clear } from './course-land-valley.js';
+import { STRIP_SPAN, SCENERY_MIN, BAKE_OPS_MAX, dice, clear } from './course-land-valley.js';
 import { pathAt, scatterWood } from './course-land-wood.js';
 
-export const WOOD_SCENERY_MIN = 12; // pieces every whole strip of the leg holds, at least
-export const WOOD_BAKE_OPS_MAX = 640; // draw calls a strip's whole bake may make
 export const WOOD_TRIES = 200; // pieces tried on a strip: the ones in the band, off the path, clear of the crowns and before the end stay
 export const WOOD_SCENERY_MARGIN = 40; // px one keeps from its strip's edges
 export const KIND_SHARES = [['copse', 0.2], ['log', 0.4], ['fern', 0.65], ['toadstool', 0.8]]; // cumulative shares of the tries; the rest are side paths

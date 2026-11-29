@@ -8,11 +8,10 @@
 import { W, rgba } from './sprites.js';
 import { PAL } from './wander-kit.js';
 import { landEnd } from './course-land-end.js';
-import { STRIP_SPAN, dice, clear } from './course-land-valley.js';
+import { STRIP_SPAN, SCENERY_MIN, dice, clear } from './course-land-valley.js';
 
 export const FLATS_TRIES = 40; // pieces tried on a strip: the ones in the band and before the end stay
 export const FLATS_MARGIN = 40; // px one keeps from its strip's edges
-export const SCENERY_MIN = 12; // pieces every whole strip of the leg holds, at least
 export const CRACK_SHARE = 0.5; // the share of tries that are a crack network, POOL_SHARE a pool; the rest are cones
 export const POOL_SHARE = 0.25;
 export const CRACK_R = 34; // px: a crack network's reach from its centre

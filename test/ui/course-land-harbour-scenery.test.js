@@ -7,7 +7,8 @@ import { recorder, paintStrip, STRIP_SPAN, bandAt } from './course-land-kit.js';
 const { levelById } = await import('../../src/core/levels.js');
 const { landEnd } = await import('../../src/ui/course-land-end.js');
 const { GROUND_R } = await import('../../src/core/course-ground.js');
-const { scatterHarbourScenery, paintHarbourScenery, HARBOUR_INK, HARBOUR_SCENERY_MIN, HARBOUR_BAKE_OPS_MAX, HARBOUR_REACH } = await import('../../src/ui/course-land-harbour-scenery.js');
+const { SCENERY_MIN, BAKE_OPS_MAX } = await import('../../src/ui/course-land-valley.js');
+const { scatterHarbourScenery, paintHarbourScenery, HARBOUR_INK, HARBOUR_REACH } = await import('../../src/ui/course-land-harbour-scenery.js');
 const { PAL } = await import('../../src/ui/wander-kit.js');
 
 const awaitedWater = await import('../../src/ui/course-land-harbour.js');
@@ -25,11 +26,11 @@ const counting = () => {
   return { ctx, calls: r.calls, seen, draws: () => r.calls.filter(([n]) => DRAWS.includes(n)).length };
 };
 
-test('every strip of the Harbour of Bells before its land\'s end holds at least HARBOUR_SCENERY_MIN pieces, all in the band, off the buoys and ripples', () => {
+test('every strip of the Harbour of Bells before its land\'s end holds at least SCENERY_MIN pieces, all in the band, off the buoys and ripples', () => {
   assert.ok(WHOLE.length > 20, 'the leg is long');
   for (const k of WHOLE) {
     const { pieces } = scatterHarbourScenery(leg.seed, k, leg.course);
-    assert.ok(pieces.length >= HARBOUR_SCENERY_MIN, `strip ${k} holds ${pieces.length}`);
+    assert.ok(pieces.length >= SCENERY_MIN, `strip ${k} holds ${pieces.length}`);
     for (const p of pieces) {
       const at = (k + 1) * STRIP_SPAN - p.y;
       const { left, right } = bandAt(leg.course, at);
@@ -39,12 +40,12 @@ test('every strip of the Harbour of Bells before its land\'s end holds at least 
   assert.deepEqual([...new Set(WHOLE.flatMap((k) => scatterHarbourScenery(leg.seed, k, leg.course).pieces.map((p) => p.kind)))].sort(), ['boat', 'coil', 'pier', 'quay', 'wline']);
 });
 
-test('a strip of the Harbour of Bells bakes in at most HARBOUR_BAKE_OPS_MAX draw calls, with no gradient and no shadow, sketch and painted', () => {
+test('a strip of the Harbour of Bells bakes in at most BAKE_OPS_MAX draw calls, with no gradient and no shadow, sketch and painted', () => {
   for (const painted of [false, true]) {
     for (const k of [0, 10, WHOLE.at(-1)]) {
       const c = counting();
       paintStrip(c.ctx, painted, k, leg.seed, leg.course);
-      assert.ok(c.draws() <= HARBOUR_BAKE_OPS_MAX, `strip ${k} ${painted}: ${c.draws()}`);
+      assert.ok(c.draws() <= BAKE_OPS_MAX, `strip ${k} ${painted}: ${c.draws()}`);
       assert.deepEqual(c.seen, { gradient: 0, shadow: 0 });
     }
   }
