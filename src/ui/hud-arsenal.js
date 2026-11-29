@@ -12,7 +12,7 @@ import { panel, text, label } from './hud-kit.js';
 export const SUPER = 'super'; // the hint's name for the meter (the others are the power kinds)
 export const METER_LABEL = 'SUPER';
 export const HINT_SECS = 4; // s a hint stays up
-const ROW = { x: 32, y: HUD_BOTTOM + 8, h: 30, w: 400 }; // the dark panel the meter and the pips sit on, under the score panel
+const ROW = { x: 32, y: HUD_BOTTOM + 8, h: 30, w: 440 }; // the dark panel the meter and the pips sit on, under the score panel
 export const METER = { x: ROW.x + 16, y: ROW.y + 9, w: 220, h: 12 }; // the bar's frame
 const PIP_R = 8;
 const PIP_GAP = 24;
@@ -65,6 +65,7 @@ function meter(ctx, s, look, t) {
 
 function pips(ctx, s, look) {
   const y = METER.y + METER.h / 2;
+  label(ctx, STEALTH_KEY.replace('Key', ''), PIP_X - PIP_R - 10, y + 1, 'right'); // the key that spends a charge
   ctx.lineWidth = 2;
   ctx.strokeStyle = look.power[STEALTH];
   for (let i = 0; i < STEALTH_MAX; i++) {

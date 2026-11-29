@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   canvases, createLand, drawLand, MAX_STRIPS, BAKES_PER_FRAME, SEAM, STRIP_SPAN, level, data, world, atOf, frame, settle, ops, stamps, onScreen, ready,
-  BOMB_BLOOM_R, MID, SPAWN_Y, SEED_R, stepRespawn, RESPAWN_DELAY, WIDTH, HEIGHT,
+  BOMB_BLOOM_R, KILL_MARK_R, PAL, MID, SPAWN_Y, SEED_R, stepRespawn, RESPAWN_DELAY, WIDTH, HEIGHT,
 } from './course-land-kit.js';
 
 // World 22's land (course-land.js): the strips are tied to the scroll, stamped by the marks the seeds leave, and nothing is repainted unless a strip
@@ -72,6 +72,19 @@ test('a mark is stamped once in each strip it touches, and a strip rebuilt from 
   settle(land, w);
   assert.equal(stamps(land, land.slots.get(k).sketch).length, 2, 'it is back, baked again with both marks');
   assert.equal(only().length, 3);
+});
+
+test('a kill mark is stamped with the green of its own on every land, a seed mark with the land\'s colour', () => {
+  const land = createLand(level.seed);
+  const w = world();
+  const k = Math.floor(atOf(w, 540) / STRIP_SPAN);
+  w.course.marks.push({ x: 300, at: k * STRIP_SPAN + STRIP_SPAN / 2, r: KILL_MARK_R, kind: 'kill' }, { x: 1300, at: k * STRIP_SPAN + STRIP_SPAN / 2, r: SEED_R });
+  settle(land, w);
+  assert.ok(land.green, 'the green is baked');
+  assert.equal(land.green.getContext('2d').fillStyle, PAL.killGreen, 'grass');
+  const sources = land.scratch.calls.filter(([c, , , , wide]) => c === 'drawImage' && wide !== undefined).map(([, img]) => img).filter((img) => img !== land.soft);
+  const strip = land.slots.get(k);
+  assert.deepEqual(sources, [land.green, strip.painted], 'the kill shows green, the seed the painted land');
 });
 
 test('after a respawn the strips are rebuilt from course.marks, and a world cloned every frame rebuilds nothing', () => {

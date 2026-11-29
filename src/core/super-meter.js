@@ -7,6 +7,7 @@ export const SUPER_SECS = 5; // s the super runs
 export const SUPER_GATE_SHARE = 0.25; // the share of a hit that a hold's gate takes while the super runs: the Great Kiln still stands a good part of its plain hold (course-arsenal-flight.test.js)
 
 export const superOn = (ship) => ship.super > 0;
+export const firing = (ship, input) => Boolean(input.fire) || superOn(ship); // the super's guns need no held key: a touchpad flyer's thumb is busy
 
 // A scoring death: the meter takes one (a course only: the rest of the game has no meter). Says 'superReady' on the tick it fills.
 export function fillMeter(world) {

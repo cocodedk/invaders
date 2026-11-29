@@ -88,6 +88,11 @@ test('the stealth charges show as pips, one filled for each held', () => {
   assert.equal(count(STEALTH_MAX) - count(0), STEALTH_MAX, 'a pip each, filled, over the empty outlines');
 });
 
+test('the stealth pips carry the key\'s letter, as the meter carries its word', () => {
+  const world = w22();
+  assert.ok(hud(world).includes(STEALTH_KEY.replace('Key', '')), 'a Q beside the pips');
+});
+
 test('the key hint shows the first time a power is caught in a level, then not again', () => {
   const world = w22();
   const state = {};

@@ -11,8 +11,7 @@ export { SUPER_KILLS, SUPER_SECS, superOn };
 // starts it: the meter empties, ship.super counts SUPER_SECS down, and 'superOn' { x, y } says so. The slot is paused while it runs: ship.power
 // and the reserve (a power caught meanwhile too, as the newest) wait in ship.paused (they do not tick and do not act) and come back with the time they had. While it runs the gun fires the
 // spread at the rapid rate with every bolt homing (ship-gun.js), the beam and the flame burn (weapons.js, flame.js), a sound wave goes up every
-// SONIC_COOLDOWN and, at the start, a missile leaves for each target in view, the nearest first, at most MISSILE_LOCKS. The gun, the beam, the
-// flame and the waves fire while fire is held, as ever. A respawn ends it and keeps the meter (course-check.js).
+// SONIC_COOLDOWN and, at the start, a missile leaves for each target in view, the nearest first, at most MISSILE_LOCKS. They need no fire key held: the super fires on its own. A respawn ends it and keeps the meter (course-check.js).
 export function endSuper(world) {
   const s = world.ship;
   s.super = 0;
@@ -42,7 +41,7 @@ export function stepSuper(world, dt, input) {
   if (superOn(s)) {
     s.super = Math.max(0, s.super - dt);
     s.arc = Math.max(0, s.arc - dt);
-    if (s.alive && input.fire && s.arc <= EPS) {
+    if (s.alive && s.arc <= EPS) {
       s.arc = SONIC_COOLDOWN;
       world.shots.push(sonicArc({ x: s.x, y: s.y - MUZZLE }));
       emit(world, 'fire', { side: 'ship', x: s.x, y: s.y - MUZZLE, power: SONIC });

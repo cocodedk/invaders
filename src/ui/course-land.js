@@ -16,6 +16,8 @@ import { W, H, makeCanvas } from './sprites.js';
 import { SPAWN_Y } from '../core/course-kinds.js';
 import { SOFT_CORE } from '../core/course-seed.js';
 import { STRIP_SPAN, paintStrip } from './course-land-art.js';
+import { killGreen } from './course-land-green.js';
+import { KILL_KIND } from '../core/course-bloom.js';
 
 export const MAX_STRIPS = Math.ceil(H / STRIP_SPAN) + 2; // the strips on the screen at most, and the one above it that is baked ahead
 export const BAKES_PER_FRAME = 2;
@@ -27,12 +29,12 @@ export const createLand = (seed = 1) => ({ seed, slots: new Map(), free: [], mar
 // The marks the strips know, as values: when course.marks is shorter than they remember, or differs from it, every strip is stale.
 function sync(land, marks) {
   const known = land.marks;
-  const same = known.length <= marks.length && known.every((m, i) => m.x === marks[i].x && m.at === marks[i].at && m.r === marks[i].r);
+  const same = known.length <= marks.length && known.every((m, i) => m.x === marks[i].x && m.at === marks[i].at && m.r === marks[i].r && m.kind === marks[i].kind);
   if (!same) {
     known.length = 0;
     land.epoch++;
   }
-  for (let i = known.length; i < marks.length; i++) known.push({ x: marks[i].x, at: marks[i].at, r: marks[i].r });
+  for (let i = known.length; i < marks.length; i++) known.push({ x: marks[i].x, at: marks[i].at, r: marks[i].r, kind: marks[i].kind });
 }
 
 function softCircle() {
@@ -69,7 +71,10 @@ function stamp(land, s, m, course) {
   g.clearRect(0, 0, w, h);
   g.drawImage(land.soft, (cx - x0) * k, (cy - y0) * k, w * k, h * k, 0, 0, w, h);
   g.globalCompositeOperation = 'source-in';
-  g.drawImage(s.painted, cx, cy, w, h, 0, 0, w, h);
+  if (m.kind === KILL_KIND) { // a kill is green on every land; a seed lets the land's own colour through
+    land.green ??= killGreen(SOFT_PX);
+    g.drawImage(land.green, (cx - x0) * k, (cy - y0) * k, w * k, h * k, 0, 0, w, h);
+  } else g.drawImage(s.painted, cx, cy, w, h, 0, 0, w, h);
   g.globalCompositeOperation = 'source-over';
   s.sketch.getContext('2d').drawImage(land.scratch, 0, 0, w, h, cx, cy, w, h);
 }

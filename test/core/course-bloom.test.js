@@ -19,7 +19,7 @@ test('an air craft killed in a course leaves one mark on the ground row it died 
   const before = world.course.marks.length;
   awardKill(world, { id: 99, role: 'grunt', ...KILL_AT });
   assert.equal(world.course.marks.length, before + 1);
-  assert.deepEqual(world.course.marks.at(-1), { x: KILL_AT.x, at: SPAWN_Y + world.course.dist - KILL_AT.y, r: KILL_MARK_R });
+  assert.deepEqual(world.course.marks.at(-1), { x: KILL_AT.x, at: SPAWN_Y + world.course.dist - KILL_AT.y, r: KILL_MARK_R, kind: 'kill' });
 });
 
 test('a broken ground target leaves one mark at its row', () => {
@@ -29,7 +29,7 @@ test('a broken ground target leaves one mark at its row', () => {
   const before = world.course.marks.length;
   hurtGround(world, g, 1);
   assert.equal(world.course.marks.length, before + 1);
-  assert.deepEqual(world.course.marks.at(-1), { x: g.x, at: SPAWN_Y + world.course.dist - g.y, r: KILL_MARK_R });
+  assert.deepEqual(world.course.marks.at(-1), { x: g.x, at: SPAWN_Y + world.course.dist - g.y, r: KILL_MARK_R, kind: 'kill' });
 });
 
 test('a ground target that only takes a hit leaves no mark', () => {

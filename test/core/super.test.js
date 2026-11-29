@@ -80,8 +80,6 @@ test('a tap when full starts the super and empties the meter; a tap when not ful
 
 test('the gun fires the spread at the rapid rate, every bolt homing', () => {
   const world = started(ready());
-  drain(world);
-  step(world, 1, SUPER_FIRE);
   const bolts = world.shots.filter((s) => s.pattern === 'shot');
   assert.equal(bolts.length, 5, 'the spread');
   assert.ok(bolts.every((b) => b.seek === HOMING_TURN), 'homing');
@@ -106,12 +104,23 @@ test('the beam and the flame burn, and a wave goes up every SONIC_COOLDOWN', () 
   assert.equal(arcs(world).length > 0, true);
 });
 
-test('with no fire held nothing burns and no wave goes up', () => {
+test('the super fires on its own: with fire not held the gun, the beam, the flame and the waves all go, and they stop when it ends', () => {
   const world = started(ready());
-  drain(world);
+  assert.ok(ofType(drain(world), 'fire').some((e) => e.power === SONIC), 'a wave');
+  const inBoth = addAlien(world, SHIP.x, SHIP.y - 150, { hp: LOTS });
+  inBoth.hold = true;
   step(world, 30);
+  assert.equal(world.ship.beam, true);
+  assert.equal(world.ship.flame, true);
+  assert.ok(world.shots.some((s) => s.pattern === 'shot'), 'bolts');
+  assert.ok(inBoth.hp < LOTS, 'it burns');
+  seconds(world, SUPER_SECS + 0.1);
+  world.shots.length = 0;
+  drain(world);
+  step(world, 5);
   assert.equal(world.ship.beam, false);
   assert.equal(world.ship.flame, false);
+  assert.equal(world.shots.filter((s) => s.pattern === 'shot').length, 0);
   assert.equal(ofType(drain(world), 'fire').length, 0);
 });
 

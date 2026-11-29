@@ -2,6 +2,7 @@ import { approach, clamp, segDist2, stepScale } from './math.js';
 import { emit } from './util.js';
 import { EPS, MID_X, WIDTH } from './kinds.js';
 import { shoot, sideGuns } from './ship-gun.js';
+import { firing } from './super-meter.js';
 
 // The player's ship: movement, the gun (and how spread, rapid, homing, the wingmen, the mirror twin, the
 // broadside and the trident change it), and what a hit does. The pearls (world 15) guard the ship but leave
@@ -130,7 +131,7 @@ export function stepShip(world, dt, input) {
   s.bombPressed = Boolean(input.bomb) && !s.bombHeld;
   s.bombHeld = Boolean(input.bomb);
   if (s.alive) moveShip(s, dt, input, zoneOf(world.level));
-  if (!s.alive || world.state !== 'play' || !input.fire || s.cooldown > EPS) return;
+  if (!s.alive || world.state !== 'play' || !firing(s, input) || s.cooldown > EPS) return;
   if (s.power?.kind !== 'laser' && s.power?.kind !== 'flame') shoot(world); // the laser has its beam, the flame its cone (flame.js)
   else if (s.broadside > 0) {
     s.cooldown = COOLDOWN;
