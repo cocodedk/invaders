@@ -1,7 +1,7 @@
 import { EPS, MID_X, WIDTH, HEIGHT } from './kinds.js';
 import { emit, prune } from './util.js';
 import { BOMB_DAMAGE } from './damage.js';
-import { SPAWN_Y, inView } from './course-kinds.js';
+import { SPAWN_Y, rowAt, inView } from './course-kinds.js';
 import { GROUND_R, hurtGround } from './course-ground.js';
 
 // The ground weapon (world 22) and the bomb on the ground: two of the four things that hurt a ground object (the ship's shots
@@ -24,7 +24,6 @@ export const SEED_DMG = 1; // hp a burst takes off each ground object in reach
 export const SOFT_CORE = 0.55; // the share of a mark's radius that is solid colour in the view; the rest fades out (the mockup's)
 export const BOMB_BLOOM_R = Math.ceil(Math.hypot(WIDTH / 2, HEIGHT / 2) / SOFT_CORE); // px: a bomb's bloom, whose solid core reaches the screen's corners
 
-const yOf = (course, at) => SPAWN_Y + course.dist - at;
 
 // The ground objects in reach of the seed s, from their own edge: a circle in course coordinates (the ground's y
 // differs from its `at` by a sign and a constant, so distances along it are the same either way).
@@ -35,7 +34,7 @@ function burst(world, s) {
     if (inView(g) && (g.x - s.x) ** 2 + (g.at - s.at) ** 2 <= reach2) hurtGround(world, g, SEED_DMG);
   }
   course.marks.push({ x: s.x, at: s.at, r: SEED_R });
-  emit(world, 'seedBurst', { x: s.x, y: yOf(course, s.at), r: SEED_R });
+  emit(world, 'seedBurst', { x: s.x, y: rowAt(course, s.at), r: SEED_R });
 }
 
 // Was the smart bomb pressed on this very tick? stepBomb (weapons.js) runs earlier in the tick and nothing has drained
@@ -65,6 +64,6 @@ export function stepSeeds(world, dt, input) {
   }
   if (bombed(world)) {
     for (const g of course.ground) if (inView(g)) hurtGround(world, g, BOMB_DAMAGE);
-    course.marks.push({ x: MID_X, at: SPAWN_Y + course.dist - HEIGHT / 2, r: BOMB_BLOOM_R }); // the land the bomb hit wakes green
+    course.marks.push({ x: MID_X, at: rowAt(course, HEIGHT / 2), r: BOMB_BLOOM_R }); // the land the bomb hit wakes green
   }
 }

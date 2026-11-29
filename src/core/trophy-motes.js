@@ -1,4 +1,4 @@
-import { TAU, nearestTo, angleTo } from './math.js';
+import { TAU, nearestTo, angleTo, polar } from './math.js';
 import { EPS } from './kinds.js';
 import { lockables, steerShot } from './missiles.js';
 import { MOTES_T } from './trophy.js';
@@ -22,7 +22,7 @@ export const MOTE_LIFE = 2; // s
 
 const isMote = (s) => s.pattern === 'mote';
 export const moteShots = (world) => world.shots.filter((s) => isMote(s) && s.life > 0);
-export const moteAt = (ship, a) => ({ x: ship.x + Math.cos(a) * MOTE_ORBIT, y: ship.y + Math.sin(a) * MOTE_ORBIT });
+export const moteAt = (ship, a) => polar(ship, a, MOTE_ORBIT);
 
 // The ring made whole: a new mote grows where the last one is, a third of a turn on.
 function grow(s) {

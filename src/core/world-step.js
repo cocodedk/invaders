@@ -7,7 +7,10 @@ import { applyTwist } from './twists.js';
 import { enemyDt } from './twists-2.js';
 import { stepPickups, sweepPickups, tickPower } from './powerups.js';
 import { stepBeam, stepBomb } from './weapons.js';
-import { stepArsenal } from './arsenal-step.js';
+import { stepFlame } from './flame.js';
+import { stepMissiles } from './missiles.js';
+import { stepMotes } from './trophy-motes.js';
+import { stepKites } from './trophy-kites.js';
 import { stepCourseAhead, stepCourseAfter } from './course-step.js';
 import { collide } from './collide.js';
 import { sonicHits } from './sonic-hit.js';
@@ -98,7 +101,10 @@ export function stepPlay(world, dt, input) {
   stepPickups(world, dt);
   stepBomb(world);
   stepBeam(world, dt, input);
-  stepArsenal(world, dt, input);
+  stepFlame(world, dt, input); // World 22's arsenal, after the beam and before the course's first phase
+  stepMissiles(world, dt, input);
+  stepMotes(world, dt); // the Flock's trophy (trophy-motes.js)
+  stepKites(world); // the Kite Train's: where the glider is, for its kites to trail (trophy-kites.js)
   if (world.course) stepCourseAhead(world, dt, slow);
   collide(world, dt, slow);
   stepRebirth(world); // the phoenix's burst, the tick a hit was spent on it (trophy-rebirth.js)

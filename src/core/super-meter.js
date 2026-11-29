@@ -13,10 +13,10 @@ export const firing = (ship, input) => Boolean(input.fire) || superOn(ship); // 
 // Is the beam of the power `kind` (the laser's, the flame's cone) on this tick? The super fires them all.
 export const beamOn = (ship, kind, input) => ship.alive && (ship.power?.kind === kind || superOn(ship)) && firing(ship, input);
 
-// A scoring death: the meter takes one (a course only: the rest of the game has no meter). Says 'superReady' on the tick it fills.
+// A scoring death: the meter takes one (courseDeath calls it in a course only: the rest of the game has no meter). Says 'superReady' on the tick it fills.
 export function fillMeter(world) {
   const s = world.ship;
-  if (!world.course || s.meter >= SUPER_KILLS) return;
+  if (s.meter >= SUPER_KILLS) return;
   s.meter += 1;
   if (s.meter >= SUPER_KILLS) emit(world, 'superReady', { x: s.x, y: s.y });
 }

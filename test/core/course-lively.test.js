@@ -6,7 +6,8 @@ import { HOLD_Y } from '../../src/core/course-hold.js';
 import { quietStretches } from './course-fair-kit.js';
 import { stoneless, bareGround, pacing, respawnCalms, RESPAWN_CALM_MAX, ACTION_GAP_MAX, GROUND_GAP_MAX, LIVELY, ON_LINE, ENTRY_GAP } from './course-lively-kit.js';
 import { levelById } from '../../src/core/levels.js';
-import { aloneGaps, lonely, hunt, LONE } from './course-lively-hunt.js';
+import { aloneGaps, lonely, hunt } from './course-lively-hunt.js';
+import { LONE } from './course-fair-creature.js';
 import { courseLevel, FAIR_COURSE, FAIR_CP_AT, air, col, checkpoint } from './course-kit.js';
 
 // The pacing rules (world 22): a leg listed in LIVELY keeps them. A leg's data task adds its id.

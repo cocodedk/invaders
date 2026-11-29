@@ -1,3 +1,5 @@
+import { EPS } from './kinds.js';
+
 // Small helpers every world module shares.
 
 // A cleared or failed world is over and no longer moves.
@@ -21,6 +23,15 @@ export function prune(list, keep) {
   let n = 0;
   for (const item of list) if (keep(item)) list[n++] = item;
   list.length = n;
+}
+
+// Fractional damage `amount` collects on `t.burn` and lands one point at a time through hurt(t) while the target is still `alive(t)`.
+export function drain(t, amount, alive, hurt) {
+  t.burn = (t.burn ?? 0) + amount;
+  while (t.burn >= 1 - EPS && alive(t)) {
+    t.burn -= 1;
+    hurt(t);
+  }
 }
 
 // Checks for plain data read back from storage: an object (not null, not an array), a whole number

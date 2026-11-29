@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createWorld } from '../../src/core/world.js';
-import { hostileInView } from '../../src/core/powerups.js';
+import { hostileInView } from '../../src/core/course-kinds.js';
 import { WIDTH, HEIGHT } from '../../src/core/kinds.js';
 import { courseLevel } from './course-kit.js';
 import { TICK, level, wave, playing, step, bulletAt, holdAlien } from './world-kit.js';

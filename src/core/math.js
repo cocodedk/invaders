@@ -3,6 +3,9 @@ export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const TAU = Math.PI * 2;
 
+// The point `p` held inside the box { x0, x1, y0, y1 }.
+export const clampTo = ({ x, y }, box) => ({ x: clamp(x, box.x0, box.x1), y: clamp(y, box.y0, box.y1) });
+
 // Smoothstep (flat at both ends) and a cubic ease-out, both of a 0..1 progress, clamped.
 export const smooth = (x) => {
   const v = clamp(x, 0, 1);
@@ -36,12 +39,20 @@ export const dist2 = (a, b) => (b.x - a.x) ** 2 + (b.y - a.y) ** 2;
 // The first of `list` nearest to `from` among those `ok` takes, or null.
 export function nearestTo(list, from, ok = () => true) {
   let best = null;
-  for (const t of list) if (ok(t) && (!best || dist2(t, from) < dist2(best, from))) best = t;
+  let bestD = Infinity;
+  for (const t of list) {
+    if (!ok(t)) continue;
+    const d = dist2(t, from);
+    if (d < bestD) [best, bestD] = [t, d];
+  }
   return best;
 }
 
 // Angle in radians from `a` to `b`; 0 is +x, and +y points down the screen.
 export const angleTo = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
+
+// The point at angle `a` and distance `r` from the centre `c`.
+export const polar = (c, a, r) => ({ x: c.x + Math.cos(a) * r, y: c.y + Math.sin(a) * r });
 
 // Squared distance from the point (px, py) to the segment (ax, ay)-(bx, by).
 export function segDist2(ax, ay, bx, by, px, py) {

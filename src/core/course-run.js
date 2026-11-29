@@ -1,8 +1,8 @@
 import { TRAIN_N, TRAIN_GAP } from './course-train.js';
 import { ALIEN_R } from './kinds.js';
 import { hurtAlien } from './aliens.js';
-import { GROUND_HP, GROUND_R, GROUND_SCORE, hurtGround } from './course-ground.js';
-import { BOXES, SPAWN_Y, inView, mid } from './course-kinds.js';
+import { GROUND_HP, GROUND_R, canHurt, hurtGround } from './course-ground.js';
+import { BOXES, rowAt, inView, mid } from './course-kinds.js';
 import { segDist2, dist2 } from './math.js';
 import { emit } from './util.js';
 import { canKindle, kindle } from './course-kindle.js';
@@ -43,14 +43,14 @@ const wetten = (s, n) => Object.assign(s, { w: 0, n });
 export function washAt(world, m) {
   const { course } = world;
   for (const g of course.ground) {
-    if (!Object.hasOwn(GROUND_SCORE, g.kind) || !(g.hp > 0) || g.washed !== undefined || !inView(g) || !reaches(g, m)) continue;
+    if (!canHurt(g) || g.washed !== undefined || !inView(g) || !reaches(g, m)) continue;
     if (canKindle(course, g)) {
       kindle(world, g); // with 'light' a heap kindles (course-kindle.js)
       continue;
     }
     hurtGround(world, g, RUN_DMG);
     if (g.hp > 0) g.washed = WET_SECS;
-    course.marks.push({ x: g.x, at: SPAWN_Y + course.dist - g.y, r: RUN_MARK_R });
+    course.marks.push({ x: g.x, at: rowAt(course, g.y), r: RUN_MARK_R });
     emit(world, 'runBurst', { x: g.x, y: g.y });
   }
 }
@@ -91,10 +91,15 @@ export function stepRun(world, dt) {
   }
   if (line.length === 0) return;
   const front = []; // the segments that turned wet since the last tick
-  line.forEach((s, i) => {
+  let anyWet = false;
+  for (let i = 0; i < line.length; i++) {
+    const s = line[i];
+    if (s.w === undefined) continue;
+    anyWet = true;
     if (s.w === 0) front.push(i);
-    if (s.w !== undefined) s.w += dt;
-  });
+    s.w += dt;
+  }
+  if (!anyWet) return; // no ink ever wetted: nothing hops, washes or cuts
   for (const i of front) {
     for (let h = 1; h <= RUN_HOPS && i - h >= 0; h++) {
       const [from, to] = [line[i - h + 1], line[i - h]];

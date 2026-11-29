@@ -6,7 +6,7 @@ import { awardFlat } from './scoring.js';
 import { emit } from './util.js';
 import { SPAWN_Y } from './course-kinds.js';
 import { DRAGON_GAP } from './course-dragon.js';
-import { stepToward } from './math.js';
+import { lerp, stepToward } from './math.js';
 import { groupOf, retire } from './course-flock.js';
 import { washAt, cutAlien, touches, stopBullets } from './course-run.js';
 
@@ -40,7 +40,7 @@ function wakeOf(parts) {
     const i = Math.min(Math.floor(back / GAP_TICKS), parts.length - 2);
     const u = back / GAP_TICKS - i;
     const [a, b] = [parts[i], parts[i + 1]];
-    return { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u };
+    return { x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u) };
   });
 }
 

@@ -1,4 +1,5 @@
 import { ALIEN_R } from './kinds.js';
+import { polar } from './math.js';
 import { targets, drip } from './damage.js';
 import { standingGround, groundGap, bodyGap } from './course-shots.js';
 import { hurtGround } from './course-ground.js';
@@ -24,7 +25,13 @@ export const BITE_DMG = 2;
 
 // The segments' centres, the head first.
 export const coilSegments = (ship, a = ship.coilA) =>
-  Array.from({ length: COIL_SEGS }, (_, i) => ({ x: ship.x + Math.cos(a - i * COIL_STEP) * RING_R, y: ship.y + Math.sin(a - i * COIL_STEP) * RING_R }));
+  Array.from({ length: COIL_SEGS }, (_, i) => polar(ship, a - i * COIL_STEP, RING_R));
+
+// Does the bullet `b` touch one of the segments `segs`?
+function touchesCoil(b, segs) {
+  for (const p of segs) if (Math.hypot(b.x - p.x, b.y - p.y) <= COIL_SEG_R + b.r) return true;
+  return false;
+}
 
 // The nearest thing the head can bite: { t, ground } or null.
 function prey(world, head) {
@@ -48,7 +55,7 @@ export function stepCoil(world, dt) {
   s.coilA += COIL_SPIN * dt;
   const segs = coilSegments(s);
   for (const b of world.bullets) {
-    if (b.life > 0 && segs.some((p) => Math.hypot(b.x - p.x, b.y - p.y) <= COIL_SEG_R + b.r)) hurtBullet(world, b, Infinity, COIL_T);
+    if (b.life > 0 && touchesCoil(b, segs)) hurtBullet(world, b, Infinity, COIL_T);
   }
   s.biteCool = Math.max(0, s.biteCool - dt);
   if (s.biteCool > 0) return;

@@ -70,6 +70,20 @@ export function scraps(fx, rng, x, y, k, colors, { speed, size, life, gravity, d
   }
 }
 
+// k solid sparks of `colors` thrown from (x, y) in every direction (kept within +-`jitter` px of it when that is set), each at `minShare` to 1 times `speed` px/s,
+// `lift` px/s upward more, pulled down by `gravity` (0 if none), shrinking at `grow` (negative), living `life` s at a radius of `size` px.
+export function sparks(fx, rng, x, y, k, colors, { speed, minShare, size, life, grow, drag, gravity = 0, jitter = 0, lift = 0 }) {
+  for (let i = 0, m = count(fx, k); i < m; i++) {
+    const a = rng() * TAU;
+    const v = between(rng, speed * minShare, speed);
+    addParticle(fx, {
+      x: jitter ? x + between(rng, -jitter, jitter) : x, y: jitter ? y + between(rng, -jitter, jitter) : y,
+      vx: Math.cos(a) * v, vy: Math.sin(a) * v - lift, life: between(rng, life[0], life[1]),
+      size: between(rng, size[0], size[1]), grow, color: pick(rng, colors), kind: 'spark', gravity, drag,
+    });
+  }
+}
+
 const lit = (fx, rng, x, y, k) => puffs(fx, rng, x, y, k, GOLDS, { spread: GLOW.spread, size: GLOW.size, rise: GLOW.rise });
 
 function checkpoint(fx, ev, rng) {

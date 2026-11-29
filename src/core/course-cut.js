@@ -1,10 +1,10 @@
-import { EPS, OWN_SHOTS } from './kinds.js';
+import { OWN_SHOTS } from './kinds.js';
 import { sweepRel2, dist2 } from './math.js';
 import { firstAlien } from './aliens.js';
 import { MUZZLE } from './ship.js';
 import { BEAM_W } from './weapons.js';
 import { awardFlat } from './scoring.js';
-import { emit } from './util.js';
+import { emit, drain } from './util.js';
 
 // Shooting down incoming fire (world 22 only: stepPlay calls cutBullets when the world has a course). An enemy bullet has
 // hit points by its pattern, taken from BULLET_HP the first time it is hurt (b.hp, so a bullet nobody shoots at gains no
@@ -80,11 +80,7 @@ function beamVsBullets(world, dt) {
   const top = ship.y - MUZZLE;
   for (const b of world.bullets) {
     if (!shootable(b) || b.y < 0 || b.y >= top || Math.abs(b.x - ship.x) > BEAM_W / 2 + b.r) continue;
-    b.burn = (b.burn ?? 0) + BEAM_CUT_DPS * dt;
-    while (b.burn >= 1 - EPS && b.life > 0) {
-      b.burn -= 1;
-      hurtBullet(world, b, 1);
-    }
+    drain(b, BEAM_CUT_DPS * dt, (x) => x.life > 0, (x) => hurtBullet(world, x, 1));
   }
 }
 

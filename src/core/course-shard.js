@@ -1,6 +1,7 @@
 import { MAX_BULLETS, addBullets } from './aliens.js';
 import { emitPattern } from './patterns.js';
 import { emit } from './util.js';
+import { dist2 } from './math.js';
 import { SHARD, SHARD_SPEED, SHARD_MIN_RANGE } from './course-kinds.js';
 
 // A mirror shard (world 22, Leg 3: the Mirror Flats) throws your shot back. A ship shot that hurts a shard which still stands (course-shots.js
@@ -11,7 +12,7 @@ import { SHARD, SHARD_SPEED, SHARD_MIN_RANGE } from './course-kinds.js';
 export function bounceShard(world, g, shot) {
   if (g.kind !== SHARD || !(g.hp > 0) || world.bullets.length >= MAX_BULLETS) return;
   const { ship } = world;
-  if ((ship.x - shot.x) ** 2 + (ship.y - shot.y) ** 2 < SHARD_MIN_RANGE ** 2) return;
+  if (dist2(shot, ship) < SHARD_MIN_RANGE ** 2) return;
   addBullets(world, emitPattern('aimed', shot, ship, { speed: world.scale.bulletSpeed * SHARD_SPEED }, world.rng));
   emit(world, 'shardBounce', { x: shot.x, y: shot.y });
 }

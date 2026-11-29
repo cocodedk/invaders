@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { levelById } from '../../src/core/levels.js';
 import { LONE_GAP } from './course-fair-flats.js';
-import { lonely, followGaps, LONE, FOLLOW_SLACK } from './course-lively-hunt.js';
+import { lonely, followGaps, FOLLOW_SLACK } from './course-lively-hunt.js';
+import { LONE } from './course-fair-creature.js';
 import { courseLevel, air } from './course-kit.js';
 
 // The owner's halved alone time (2026-11-29): the first flight after each lone creature comes LONE_GAP to LONE_GAP + FOLLOW_SLACK rows after it.

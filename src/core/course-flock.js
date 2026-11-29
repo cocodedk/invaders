@@ -3,7 +3,7 @@ import { ROLE } from './levels-2.js';
 import { dropFor, MOTES_T, KITES_T } from './trophy.js';
 import { emit } from './util.js';
 import { SPAWN_Y } from './course-kinds.js';
-import { TAU, dist2 } from './math.js';
+import { TAU, dist2, lerp } from './math.js';
 
 // The Flock (world 22, Leg 3): FLOCK_N motes that wheel round a centre which drifts down at FLOCK_VY, one air entry with the path 'flock'.
 // They sit in world.aliens like any air craft ({ id, role: grunt, hp 1, mode: 'path', path: 'flock', t, x0, group, i, sc }): group is the
@@ -47,7 +47,7 @@ function motePos(a) {
   if (u <= SCATTER_SECS) return far;
   const k = Math.min(1, (u - SCATTER_SECS) / REGROUP_SECS);
   const w = wheel(a, a.t);
-  return { x: far.x + (w.x - far.x) * k, y: far.y + (w.y - far.y) * k };
+  return { x: lerp(far.x, w.x, k), y: lerp(far.y, w.y, k) };
 }
 
 // A flock of the course entry `e`: FLOCK_N motes on the wheel at t = 0.
@@ -68,7 +68,7 @@ export function dropLast(world, all) {
     const mine = all.filter((a) => a.group === group);
     if (mine.some((a) => a.hp > 0)) continue;
     const dead = mine.filter((a) => !a.left);
-    if (dead.length > 0) dropFor(world, dead.at(-1).path === 'train' ? KITES_T : MOTES_T, { ...dead.at(-1), rammed: dead.some((d) => d.rammed) }); // a rammed member means the group was not all downed
+    if (dead.length > 0) dropFor(world, dead.at(-1).path === 'train' ? KITES_T : MOTES_T, dead.at(-1), !dead.some((d) => d.rammed)); // a rammed member means the group was not all downed
   }
 }
 

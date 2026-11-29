@@ -6,9 +6,8 @@
 //   emberOut     the coal goes out (core 'emberOut' { x, y }): a puff of pale steam that rises
 import { addParticle } from './particles.js';
 import { count } from './emit.js';
-import { GOLDS, puffs, scraps } from './react-road.js';
+import { GOLDS, puffs, scraps, sparks } from './react-road.js';
 import { between, pick } from '../core/rng.js';
-import { TAU } from '../core/math.js';
 
 export const KILN_ROSES = ['#e8707c', '#d8492b']; // kiln rose and ember red (ui/course-fire-view.js KILN_ROSE; react-kilns.test.js keeps the first alike)
 export const ASH_GREYS = ['#d9d3c4', '#b9b3a6', '#8d877b', '#5f5a55']; // the phoenix's grey paper and its cinders
@@ -18,22 +17,16 @@ export const FIREFLIES = { n: 14, life: [1.6, 2.6], size: [2, 4], speed: 120, ri
 export const FOLD_ASH = { flakes: 16, speed: 240, size: [10, 18], life: [1, 1.8], gravity: 90, drag: 1.4 };
 const KINDLE_PUFF_DRIFT = 40; // px/s: a warm puff drifts sideways this much at most, either way
 const KINDLE_PUFF_LIFE = [0.9, 1.4]; // s a warm puff lives
-const SPARK_SPEED_MIN = 0.3; // x KINDLE.speed: the slowest spark
+const KINDLE_SPARKS = { // the eruption's sparks: the slowest is 0.3 of KINDLE.speed, they start within half the spread and are thrown a little upward
+  ...KINDLE, minShare: 0.3, grow: -1, jitter: KINDLE.spread * 0.5, lift: KINDLE.speed * 0.2,
+};
 const PUFF_RISE_MIN = 0.5; // x the rise: the slowest puff or mote
 const STEAM_DRIFT = 20; // px/s: a steam puff drifts sideways this much at most, either way
 export const STEAM = { puffs: 4, spread: 10, size: 12, grow: 22, rise: 70, life: [0.8, 1.3] };
 
 function kindle(fx, ev, rng) {
   const colours = [...GOLDS, ...GOLDS, ...KILN_ROSES]; // mostly gold
-  for (let i = 0, m = count(fx, KINDLE.sparks); i < m; i++) {
-    const a = rng() * TAU;
-    const v = between(rng, KINDLE.speed * SPARK_SPEED_MIN, KINDLE.speed);
-    addParticle(fx, {
-      x: ev.x + between(rng, -KINDLE.spread, KINDLE.spread) * 0.5, y: ev.y + between(rng, -KINDLE.spread, KINDLE.spread) * 0.5,
-      vx: Math.cos(a) * v, vy: Math.sin(a) * v - KINDLE.speed * 0.2, life: between(rng, KINDLE.life[0], KINDLE.life[1]),
-      size: between(rng, KINDLE.size[0], KINDLE.size[1]), grow: -1, color: pick(rng, colours), kind: 'spark', gravity: KINDLE.gravity, drag: KINDLE.drag,
-    });
-  }
+  sparks(fx, rng, ev.x, ev.y, KINDLE.sparks, colours, KINDLE_SPARKS);
   for (let i = 0, m = count(fx, KINDLE.puffs); i < m; i++) {
     addParticle(fx, {
       x: ev.x + between(rng, -KINDLE.spread, KINDLE.spread), y: ev.y + between(rng, -KINDLE.spread, KINDLE.spread) * 0.5, vx: between(rng, -KINDLE_PUFF_DRIFT, KINDLE_PUFF_DRIFT),

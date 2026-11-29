@@ -1,12 +1,11 @@
-import { EPS } from './kinds.js';
 import { MAX_BULLETS, addBullets } from './aliens.js';
 import { emitPattern } from './patterns.js';
 import { makePickup, dropPickup } from './powerups.js';
 import { awardPoints } from './scoring.js';
 import { superOn, SUPER_GATE_SHARE } from './super-meter.js';
 import { courseDeath } from './course-bloom.js';
-import { emit } from './util.js';
-import { inView, hpFor, BOXES, THORN, SHARD, CRANE, ASH, STACK } from './course-kinds.js';
+import { emit, drain } from './util.js';
+import { due, hpFor, TURRET, BOXES, THORN, SHARD, CRANE, ASH, STACK } from './course-kinds.js';
 import { dropTrophy, THORNS_T } from './trophy.js';
 import { endsOf } from './course-crane.js';
 import { aimPoint } from './stealth.js';
@@ -37,7 +36,7 @@ export const GROUND_HP = { stone: hpFor('stone'), pillar: hpFor('pillar'), [THOR
 // A ground object of the course entry `e` (course.js hands it over on the tick its `at` comes up).
 export function spawnGround(world, e) {
   const g = { id: world.nextId++, kind: e.kind, at: e.at, x: e.x, y: 0, hp: e.hp ?? GROUND_HP[e.kind] ?? null };
-  if (e.kind === 'turret') g.cool = TURRET_COOL;
+  if (e.kind === TURRET) g.cool = TURRET_COOL;
   if (e.kind === 'crate') g.drop = e.drop ?? null;
   if (BOXES.includes(e.kind)) Object.assign(g, { w: e.w, h: e.h });
   if (e.kind === 'checkpoint') Object.assign(g, { grants: e.grants ?? null, reached: false });
@@ -50,30 +49,26 @@ export function spawnGround(world, e) {
 // its time is up. While the field holds MAX_BULLETS the shot is lost (an alien does not fire then either).
 export function stepGround(world, dt) {
   for (const g of world.course.ground) {
-    if (g.kind !== 'turret' || g.hp <= 0 || !inView(g)) continue;
-    g.cool -= dt;
-    if (g.cool > EPS) continue;
-    g.cool += TURRET_COOL;
+    if (g.kind !== TURRET || g.hp <= 0 || !due(g, dt, TURRET_COOL)) continue;
     if (world.bullets.length >= MAX_BULLETS) continue;
     addBullets(world, emitPattern(TURRET_PATTERN, g, aimPoint(world), { speed: world.scale.bulletSpeed }, world.rng));
-    emit(world, 'fire', { side: 'enemy', id: g.id, role: 'turret', x: g.x, y: g.y, pattern: TURRET_PATTERN }); // as an alien's shot says it (aliens.js fire)
+    emit(world, 'fire', { side: 'enemy', id: g.id, role: TURRET, x: g.x, y: g.y, pattern: TURRET_PATTERN }); // as an alien's shot says it (aliens.js fire)
   }
 }
 
 // `amount` of fractional damage collects on the ground target (g.burn) and lands one hp at a time through hurtGround (as damage.js drip does for an air craft).
 export function burnGround(world, g, amount) {
-  g.burn = (g.burn ?? 0) + amount;
-  while (g.burn >= 1 - EPS && g.hp > 0) {
-    g.burn -= 1;
-    hurtGround(world, g, 1);
-  }
+  drain(g, amount, (x) => x.hp > 0, (x) => hurtGround(world, x, 1));
 }
+
+// Is the ground target one that scores and stands (so it can be hurt)? A checkpoint, a wall and a broken one are not.
+export const canHurt = (g) => Object.hasOwn(GROUND_SCORE, g.kind) && g.hp > 0;
 
 // `dmg` hp off a ground target. One that stands says 'groundHit' { kind, x, y }. At 0 it breaks: its points go on the score with
 // the combo's rules (every kill within the window raises the multiplier, scoring.js), 'groundKill' { kind, x, y, score, mult } says so (the points
 // it paid and the multiplier they came at, as a 'kill' does), and a crate drops what it holds. Anything that has no hp to lose (a checkpoint) or has broken already ignores the call.
 export function hurtGround(world, g, dmg) {
-  if (!Object.hasOwn(GROUND_SCORE, g.kind) || !(g.hp > 0)) return;
+  if (!canHurt(g)) return;
   g.hp = Math.max(0, g.hp - (g.kind === 'gate' && superOn(world.ship) ? dmg * SUPER_GATE_SHARE : dmg)); // a hold's gates stand against the super (super-meter.js)
   if (g.hp > 0) {
     emit(world, 'groundHit', { kind: g.kind, x: g.x, y: g.y });

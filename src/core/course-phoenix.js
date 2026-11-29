@@ -2,8 +2,8 @@ import { ROLES, EPS } from './kinds.js';
 import { FREE_ZONE } from './ship.js';
 import { ROLE } from './levels-2.js';
 import { addBullets, emitEnemyFire } from './aliens.js';
-import { dropFor, REBIRTH_T } from './trophy.js';
-import { clamp, TAU } from './math.js';
+import { dropFor, downed, REBIRTH_T } from './trophy.js';
+import { clamp, clampTo, TAU } from './math.js';
 import { emit } from './util.js';
 import { SPAWN_Y, SHOT_SECS, due } from './course-kinds.js';
 import { RAIN_R, BULLET_LIFE } from './patterns.js';
@@ -57,7 +57,7 @@ export const unit = (dx, dy) => {
 };
 
 // Where the ship is at the lock, as the aim: kept inside the free zone.
-export const aimOf = ({ x, y }) => ({ x: clamp(x, FREE_ZONE.x0, FREE_ZONE.x1), y: clamp(y, FREE_ZONE.y0, FREE_ZONE.y1) });
+export const aimOf = (p) => clampTo(p, FREE_ZONE);
 
 const rearPoint = (x0) => ({ x: centreX(x0), y: CENTRE_Y });
 const swoopAngle = (u) => (TAU * u) / SWOOP_SECS;
@@ -127,7 +127,7 @@ function fold(world, body, all) {
   foldGroup(all, body);
   const reborn = body.reborn === true;
   emit(world, 'phoenixFold', { x: body.x, y: body.y, reborn });
-  if (!reborn) dropFor(world, REBIRTH_T, body);
+  if (!reborn) dropFor(world, REBIRTH_T, body, downed(body));
   if (!reborn) dropAsh(world, body.x, body.y); // a reborn bird rises once: no second heap
 }
 

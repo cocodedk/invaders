@@ -1,6 +1,6 @@
 import { segSegDist2 } from './math.js';
 import { hurtAlien } from './aliens.js';
-import { GROUND_SCORE, hurtGround } from './course-ground.js';
+import { canHurt, hurtGround } from './course-ground.js';
 import { BOXES, LINE_STEP } from './course-kinds.js';
 import { emit } from './util.js';
 import { startRun } from './course-run.js';
@@ -76,7 +76,7 @@ export function closeLoop(world) {
   const craft = aliens.filter((a) => a.hp > 0 && a.path !== 'dragon' && inside(poly, a.x, a.y)); // a loop slips off a dragon
   for (const a of craft) hurtAlien(world, a, a.hp);
   const before = pickups.length; // what a crate lets go in this catch lies past it, and is caught too
-  const ground = course.ground.filter((g) => Object.hasOwn(GROUND_SCORE, g.kind) && g.hp > 0 && holds(poly, g));
+  const ground = course.ground.filter((g) => canHurt(g) && holds(poly, g));
   for (const g of ground) (canKindle(course, g) ? kindle(world, g) : hurtGround(world, g, g.hp)); // with 'light' a heap kindles (course-kindle.js)
   let n = 0;
   pickups.forEach((p, i) => {

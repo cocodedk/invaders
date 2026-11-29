@@ -4,8 +4,7 @@ import { RESPAWN_Y } from '../../src/core/course-check.js';
 import { stopAt } from '../../src/core/course-hold.js';
 import { GUST_V_MAX } from '../../src/core/course-gust.js';
 import { TRAIN_N, TRAIN_GAP, TRAIN_VY } from '../../src/core/course-train.js';
-import { LONE_GAP } from './course-fair-flats.js';
-import { HARMLESS } from './course-fair-kit.js';
+import { stillUp, aloneOf, LONE } from './course-fair-creature.js';
 
 // The data rules of the Kite Highlands (world 22, Leg 4) that course-fair-kit.js unfair() adds to the course's own. Pure, as the kit is; each
 // returns what breaks the rule, each as 'rule: what'. (The ring rule of course-fair-flats.js covers the Cairn Line: Leg 4 starts with the lasso.)
@@ -20,25 +19,9 @@ export const TRAIN_STAY = (HEIGHT - SPAWN_Y + ALIEN_R) / TRAIN_VY + (TRAIN_N - 1
 const holds = ({ spawns }) => spawns.filter((e) => e.kind === 'hold');
 const trainsOf = ({ spawns }) => spawns.filter((e) => e.kind === 'air' && e.path === 'train').sort((a, b) => a.at - b.at);
 
-export function trains(course) {
-  const { speed } = course;
-  const stops = holds(course).map(stopAt);
-  const late = trainsOf(course)
-    .flatMap((e) => stops.filter((stop) => stop >= e.at && stop - e.at < speed * TRAIN_STAY).map((stop) => [e, stop]))
-    .map(([e, stop]) => `train: the train at ${e.at} is still on the screen when the hold stops at ${stop}`);
-  const flights = holds(course).flatMap((h) => h.flights.filter((f) => f.path === 'train').map(() => `train: a flight of the hold at ${h.at} is a train`));
-  return [...late, ...flights];
-}
+export const trains = (course) => stillUp(course, trainsOf(course), TRAIN_STAY, 'train');
 
-export function alone(course) {
-  const { spawns } = course;
-  const all = trainsOf(course);
-  const brush = spawns.find((e) => e.kind === 'checkpoint' && e.grants === 'brush');
-  const firsts = [all[0], brush && all.find((t) => t.at > brush.at)].filter(Boolean);
-  return firsts.flatMap((t) => spawns
-    .filter((e) => e !== t && e.kind !== 'checkpoint' && !HARMLESS.includes(e.kind) && Math.abs(e.at - t.at) < LONE_GAP)
-    .map((e) => `alone: the ${e.kind} at ${e.at} is within ${LONE_GAP} of the train at ${t.at}`));
-}
+export const alone = (course) => aloneOf(course, LONE['w22-4'], 'alone', 'train');
 
 export function gusts(course) {
   const { speed, spawns, gusts: lanes = [] } = course;

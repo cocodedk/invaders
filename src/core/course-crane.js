@@ -47,7 +47,8 @@ export function armRam(world) {
 export function wipeInk(world) {
   const { course } = world;
   if (course.line.length === 0) return;
-  const arms = course.ground.filter(standing).map((g) => armOf(course, g));
+  const arms = [];
+  for (const g of course.ground) if (standing(g)) arms.push(armOf(course, g));
   if (arms.length === 0) return;
   const reach2 = (ARM_W / 2) ** 2;
   prune(course.line, (l) => arms.every((a) => segSegDist2(l.x1, l.y1, l.x2, l.y2, a.x1, a.y1, a.x2, a.y2) > reach2));

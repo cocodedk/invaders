@@ -7,6 +7,7 @@ import { COOLDOWN } from './ship.js';
 
 export const LINE_STEP = 16; // px: one segment of the player's line (course-line.js); here so the lasso (course-lasso.js) can read it without a cycle
 export const SPAWN_Y = -80; // screen y of a thing on the tick dist reaches its `at`: just above the top edge
+export const rowAt = (course, at) => SPAWN_Y + course.dist - at; // the screen row of scroll position `at` (the same sum gives `at` from a row)
 export const GROUND_MARGIN = -SPAWN_Y; // px below the screen a ground object may sink before it is dropped
 export const CROSS_Y = 260; // screen y a crossing air craft starts at, beyond the side edge it comes from
 
@@ -22,6 +23,7 @@ export const END_RUN = 600; // px of scroll a leg that ends on its hold runs on 
 // break everything on the ground now, and with auto-fire on a gate of 6-8 hp fell in about a second). A shot takes 1 hp, so a kind's
 // hp is its seconds over SHOT_SECS, the time between two shots as the gun really fires them (whole ticks, ship.js shoots on the first
 // tick its cooldown is within EPS of 0). Leg 1 (levels-8.js) and the defaults of course-ground.js read hpFor, so a change is one line.
+export const TURRET = 'turret'; // the kind of a turret: it fires at the ship while it is in view (course-ground.js)
 export const CRANE = 'crane'; // the kind of a bell crane (Leg 5, course-crane.js): a swinging arm on a quay
 export const ASH = 'ash'; // the kind of a phoenix's ash heap (Leg 6, course-ash.js): round, never rams, rises again unless put out
 export const STACK = 'stack'; // the kind of a kiln stack (Leg 6, course-stack.js): a brick chimney, a box whose spark plume catches the ink
@@ -58,6 +60,14 @@ export function ellipsePos(t, orbit, { vy, rx, ry, w }) {
 
 // The rad/s that goes about the ellipse at about `v` px/s.
 export const ellipseRate = (v, rx, ry) => v / Math.sqrt((rx ** 2 + ry ** 2) / 2);
+
+// World 22 (the quiet stretch at a lantern, a respawn's calm): a live air craft or turret in view, an enemy bullet or a hold standing.
+// A power's clock waits while none of these is (powerups.js tickPower), so a pickup is not burnt on an empty sky.
+export function hostileInView(world) {
+  const { course } = world;
+  return course.held !== null || world.bullets.length > 0 || world.aliens.some((a) => a.hp > 0 && inView(a))
+    || course.ground.some((g) => g.kind === TURRET && g.hp > 0 && inView(g));
+}
 
 // Is the thing (an air craft, a ground object) on the screen, where the player can see it?
 export const inView = (a) => a.x >= 0 && a.x <= WIDTH && a.y >= 0 && a.y <= HEIGHT;

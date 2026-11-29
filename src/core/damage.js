@@ -1,5 +1,6 @@
 import { hurtAlien } from './aliens.js';
-import { ALIEN_R, WIDTH, HEIGHT, EPS } from './kinds.js';
+import { ALIEN_R, WIDTH, HEIGHT } from './kinds.js';
+import { drain } from './util.js';
 import { liveParts, hurtPart, bombBoss } from './boss-hit.js';
 import { hurtWreck } from './twists-2.js';
 
@@ -41,11 +42,7 @@ export function bombAll(world) {
 // whole number and a beam does not send a hit event every tick. (An armour plate turns each point
 // into a quarter.)
 export function drip(world, t, amount) {
-  t.burn = (t.burn ?? 0) + amount;
-  while (t.burn >= 1 - EPS && t.hp > 0) {
-    t.burn -= 1;
-    hurt(world, t, 1);
-  }
+  drain(t, amount, (x) => x.hp > 0, (x) => hurt(world, x, 1));
 }
 
 // Is the target within BURST_R of (x, y)? An alien is measured from its centre, a boss part from the

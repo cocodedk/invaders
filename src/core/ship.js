@@ -1,4 +1,4 @@
-import { approach, clamp, segDist2, stepScale } from './math.js';
+import { approach, clamp, clampTo, segDist2, stepScale } from './math.js';
 import { emit, tap } from './util.js';
 import { EPS, MID_X, WIDTH, REBIRTH_T, FLAME, trophyInit } from './kinds.js';
 import { stealthInit } from './stealth.js';
@@ -47,7 +47,7 @@ export const createShip = () => ({
 });
 
 // The pointer target, held inside the zone `z`.
-const goal = (t, z) => t && { x: clamp(t.x, z.x0, z.x1), y: clamp(t.y, z.y0, z.y1) };
+const goal = (t, z) => t && clampTo(t, z);
 
 // Where the ship's move this tick began: createShip sets it, and moveShip sets it again every tick, before
 // the collisions and the pickups read it. pathDist2 is the squared distance from the point `p` to the path

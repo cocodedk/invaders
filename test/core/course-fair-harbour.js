@@ -7,8 +7,7 @@ import { CRANE_L } from '../../src/core/course-crane.js';
 import { DRAGON_LOCK, COIL_SECS, DRAGON_N, DRAGON_GAP, APPROACH_V, EXIT_V, COIL_R } from '../../src/core/course-dragon.js';
 import { FREE_ZONE } from '../../src/core/ship.js';
 import { AIR_MARGIN } from '../../src/core/course-air.js';
-import { LONE_GAP } from './course-fair-flats.js';
-import { HARMLESS } from './course-fair-kit.js';
+import { stillUp, aloneOf, LONE } from './course-fair-creature.js';
 import { rowsOf, blocksOf, widestGap } from './course-fair-rows.js';
 
 // The data rules of the Harbour of Bells (world 22, Leg 5) that course-fair-kit.js unfair() adds to the course's own. Pure, as the kit is; each
@@ -31,25 +30,9 @@ const holds = ({ spawns }) => spawns.filter((e) => e.kind === 'hold');
 const dragonsOf = ({ spawns }) => spawns.filter((e) => e.kind === 'air' && e.path === 'dragon').sort((a, b) => a.at - b.at);
 const cranesOf = ({ spawns }) => spawns.filter((e) => e.kind === CRANE);
 
-export function dragons(course) {
-  const { speed } = course;
-  const stops = holds(course).map(stopAt);
-  const late = dragonsOf(course)
-    .flatMap((e) => stops.filter((stop) => stop >= e.at && stop - e.at < speed * DRAGON_STAY).map((stop) => [e, stop]))
-    .map(([e, stop]) => `dragon: the dragon at ${e.at} is still on the screen when the hold stops at ${stop}`);
-  const flights = holds(course).flatMap((h) => h.flights.filter((f) => f.path === 'dragon').map(() => `dragon: a flight of the hold at ${h.at} is a dragon`));
-  return [...late, ...flights];
-}
+export const dragons = (course) => stillUp(course, dragonsOf(course), DRAGON_STAY, DRAGON_PATH);
 
-export function fresh(course) {
-  const { spawns } = course;
-  const all = dragonsOf(course);
-  const voice = spawns.find((e) => e.kind === 'checkpoint' && e.grants === 'voice');
-  const after = voice && all.find((d) => d.at > voice.at);
-  return [all[0], after].filter(Boolean).flatMap((d) => spawns
-    .filter((e) => e !== d && e.kind !== 'checkpoint' && !HARMLESS.includes(e.kind) && !(d === after && e.path === 'flock') && Math.abs(e.at - d.at) < LONE_GAP)
-    .map((e) => `fresh: the ${e.kind} at ${e.at} is within ${LONE_GAP} of the dragon at ${d.at}`));
-}
+export const fresh = (course) => aloneOf(course, LONE['w22-5'], 'fresh', DRAGON_PATH, (e, d, after) => d === after && e.path === 'flock');
 
 // The band a crane leaves: its arm's whole reach from its quay is a block over the rows its arm sweeps, with the pivot's disc on the quay's side.
 const reachOf = (g) => ({ at: g.at, x: g.x + (g.side < 0 ? CRANE_L - GROUND_R : GROUND_R - CRANE_L) / 2, w: CRANE_L + GROUND_R, h: 2 * CRANE_L });

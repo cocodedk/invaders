@@ -3,8 +3,8 @@ import { SHIP_R, FREE_ZONE } from './ship.js';
 import { ROLE } from './levels-2.js';
 import { addBullets, emitEnemyFire } from './aliens.js';
 import { emitPattern } from './patterns.js';
-import { dropFor, COIL_T } from './trophy.js';
-import { clamp, TAU } from './math.js';
+import { dropFor, downed, COIL_T } from './trophy.js';
+import { clampTo, lerp, TAU } from './math.js';
 import { emit } from './util.js';
 import { SPAWN_Y, SHOT_SECS, due, ellipsePos, ellipseRate } from './course-kinds.js';
 import { aimPoint } from './stealth.js';
@@ -56,7 +56,7 @@ const LOCK_POINT_Y = SPAWN_Y + DRAGON_VY * DRAGON_LOCK;
 const FIT = { x0: FREE_ZONE.x0 + COIL_R, x1: FREE_ZONE.x1 - COIL_R, y0: FREE_ZONE.y0 + COIL_R, y1: FREE_ZONE.y1 - COIL_R };
 
 // Where the coil runs for a ship at (x, y): its centre, kept inside the free zone.
-export const coilCentre = ({ x, y }) => ({ x: clamp(x, FIT.x0, FIT.x1), y: clamp(y, FIT.y0, FIT.y1) });
+export const coilCentre = (p) => clampTo(p, FIT);
 
 const fallPos = (u, x0) => ({ x: x0, y: SPAWN_Y + DRAGON_VY * u });
 const onCoil = (aim, a) => ({ x: aim.x + COIL_R * Math.cos(a), y: aim.y + COIL_R * Math.sin(a) });
@@ -77,7 +77,7 @@ export function dragonPos(t, x0, aim = null, coil = aim && coilTimes(x0, aim)) {
   const { th, from, entry, t1, t2 } = coil;
   if (t <= t1) {
     const k = (t - DRAGON_LOCK) / (t1 - DRAGON_LOCK);
-    return { x: from.x + (entry.x - from.x) * k, y: from.y + (entry.y - from.y) * k };
+    return { x: lerp(from.x, entry.x, k), y: lerp(from.y, entry.y, k) };
   }
   if (t <= t2) return onCoil(aim, th + (x0 < MID_X ? 1 : -1) * COIL_W * (t - t1));
   return { x: entry.x + Math.cos(th) * EXIT_V * (t - t2), y: entry.y + Math.sin(th) * EXIT_V * (t - t2) };
@@ -135,7 +135,7 @@ function breathe(world, head, dt) {
 function fold(world, head, all) {
   foldGroup(all, head);
   emit(world, 'dragonFold', { x: head.x, y: head.y });
-  dropFor(world, COIL_T, head);
+  dropFor(world, COIL_T, head, downed(head));
 }
 
 // One tick of every dragon (`all`, the parts of world.aliens, the elder's too), `dt` being the enemy time: a head that has just died folds its dragon, then the parts fly on, the head locks the coil

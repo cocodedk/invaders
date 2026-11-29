@@ -5,7 +5,7 @@ import { BEAM_W, BEAM_DPS } from './weapons.js';
 import { inView, BOXES, CRANE } from './course-kinds.js';
 import { ARM_W, armOf } from './course-crane.js';
 import { bounceShard } from './course-shard.js';
-import { GROUND_R, GROUND_SCORE, hurtGround, burnGround } from './course-ground.js';
+import { GROUND_R, canHurt, hurtGround, burnGround } from './course-ground.js';
 
 // The ship's gun against the ground (world 22 only: stepPlay calls gunVsGround when the world has a course). The owner's rule
 // (2026-11-22): every ground object that stands is an enemy's and can be shot, the stones asleep, the pillars and the thorns too, so the gun
@@ -22,7 +22,7 @@ import { GROUND_R, GROUND_SCORE, hurtGround, burnGround } from './course-ground.
 //                each whole point. Nothing stops it: what stands in front does not shield what stands behind
 // The ground's y is the one the last tick's scroll gave it (stepCourse places it after this), a tick of scroll, a few px, old.
 
-const hurtable = (g) => Object.hasOwn(GROUND_SCORE, g.kind) && g.hp > 0 && inView(g);
+const hurtable = (g) => canHurt(g) && inView(g);
 // The ground a weapon may hurt this tick: standing, on screen; none outside a course.
 export const standingGround = (world) => (world.course?.ground ?? []).filter(hurtable);
 export const reachOf = (g) => (BOXES.includes(g.kind) ? { x: g.w / 2, y: g.h / 2 } : { x: GROUND_R, y: GROUND_R }); // how far it reaches from its centre
@@ -45,25 +45,29 @@ function touches(s, px, py, g, course) {
   return segDist2(px, py, s.x, s.y, g.x, g.y) <= (GROUND_R + s.r) ** 2;
 }
 
-function shotsVsGround(world, dt) {
-  const standing = standingGround(world);
-  if (standing.length === 0) return;
+const far = (g, px, py) => (g.x - px) ** 2 + (g.y - py) ** 2; // squared distance from where the shot's path began
+const reaches = (g, s, px, py, course) => g.hp > 0 && !s.pierced?.includes(g.id) && touches(s, px, py, g, course);
+
+function shotsVsGround(world, dt, standing) {
   for (const s of world.shots) {
     if (s.life <= 0 || isArc(s)) continue; // the sound wave hurts the ground its own way (sonic.js)
     const px = s.x - s.vx * dt;
     const py = s.y - s.vy * dt;
-    const far = (g) => (g.x - px) ** 2 + (g.y - py) ** 2;
-    const reaches = (g) => g.hp > 0 && !s.pierced?.includes(g.id) && touches(s, px, py, g, world.course);
     if (!s.trident) {
       let first = null; // the nearest one touched, the first of a tie
-      for (const g of standing) if (reaches(g) && (!first || far(g) < far(first))) first = g;
+      let best = Infinity;
+      for (const g of standing) {
+        if (!reaches(g, s, px, py, world.course)) continue;
+        const d = far(g, px, py);
+        if (d < best) [first, best] = [g, d];
+      }
       if (!first) continue;
       s.life = 0;
       hurtGround(world, first, s.dmg ?? 1);
       bounceShard(world, first, s);
       continue;
     }
-    for (const g of standing.filter(reaches).sort((a, b) => far(a) - far(b))) {
+    for (const g of standing.filter((o) => reaches(o, s, px, py, world.course)).sort((a, b) => far(a, px, py) - far(b, px, py))) {
       s.pierced.push(g.id);
       hurtGround(world, g, s.dmg ?? 1);
       bounceShard(world, g, s);
@@ -71,19 +75,21 @@ function shotsVsGround(world, dt) {
   }
 }
 
-function beamVsGround(world, dt) {
+function beamVsGround(world, dt, standing) {
   const ship = world.ship;
   if (!ship.beam) return;
   const top = ship.y - MUZZLE;
-  for (const g of standingGround(world)) {
+  for (const g of standing) {
     const reach = reachOf(g);
-    if (g.y - reach.y >= top || Math.abs(g.x - ship.x) > BEAM_W / 2 + reach.x) continue;
+    if (g.hp <= 0 || g.y - reach.y >= top || Math.abs(g.x - ship.x) > BEAM_W / 2 + reach.x) continue;
     burnGround(world, g, BEAM_DPS * dt);
   }
 }
 
 // One tick, after collide.js and before the course steps: the shots first, then the beam. `dt` is real time, the player's.
 export function gunVsGround(world, dt) {
-  shotsVsGround(world, dt);
-  beamVsGround(world, dt);
+  const standing = standingGround(world); // built once: the shots may break some, which the beam then skips by their hp
+  if (standing.length === 0) return;
+  shotsVsGround(world, dt, standing);
+  beamVsGround(world, dt, standing);
 }

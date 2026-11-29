@@ -4,7 +4,7 @@ import { powersFor, HEIGHT, SIDE_GUNS, STEALTH, STEALTH_MAX } from './kinds.js';
 import { SHIP_R, ZONE, pathDist2 } from './ship.js';
 import { emit, prune } from './util.js';
 import { awardPickup } from './scoring.js';
-import { inView } from './course-kinds.js';
+import { hostileInView } from './course-kinds.js';
 import { endPower } from './power-end.js';
 
 // What the dead drop (every carrier, and a killDrop(d) share of the other aliens), and what the ship
@@ -122,14 +122,6 @@ export function sweepPickups(world) {
 // The side guns and the running power count down; when the power ends, the reserve (if any) takes over
 // at the time it had left. The guns run before a catch can reset them (stepPickups follows), so a
 // catch leaves them a full BROADSIDE_TIME.
-// World 22 (the quiet stretch at a lantern, a respawn's calm): a live air craft or turret in view, an enemy bullet or a hold standing.
-// A power's clock waits while none of these is, so a pickup is not burnt on an empty sky.
-export function hostileInView(world) {
-  const { course } = world;
-  return course.held !== null || world.bullets.length > 0 || world.aliens.some((a) => a.hp > 0 && inView(a))
-    || course.ground.some((g) => g.kind === 'turret' && g.hp > 0 && inView(g));
-}
-
 export function tickPower(world, dt) {
   const ship = world.ship;
   if (ship.broadside > 0) {

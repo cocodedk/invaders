@@ -1,5 +1,5 @@
 import { EPS } from './kinds.js';
-import { SPAWN_Y, ASH, inView } from './course-kinds.js';
+import { rowAt, ASH, inView } from './course-kinds.js';
 import { GROUND_HP } from './course-ground.js';
 import { spawnPhoenix } from './course-phoenix.js';
 import { emit } from './util.js';
@@ -20,7 +20,7 @@ export const REBIRTH_WARN = 1.5; // s before the rise that the heap stirs
 // A heap where a phoenix body folded at (x, y) (returned).
 export function dropAsh(world, x, y) {
   const { course } = world;
-  const heap = { id: world.nextId++, kind: ASH, x, y, at: SPAWN_Y + course.dist - y, hp: GROUND_HP[ASH], rise: REBIRTH_SECS };
+  const heap = { id: world.nextId++, kind: ASH, x, y, at: rowAt(course, y), hp: GROUND_HP[ASH], rise: REBIRTH_SECS };
   course.ground.push(heap);
   return heap;
 }
@@ -29,8 +29,8 @@ export function dropAsh(world, x, y) {
 export function stepAsh(world, dt) {
   for (const g of world.course.ground) {
     if (g.kind !== ASH || !(g.hp > 0)) continue;
-    g.at = Math.max(g.at, SPAWN_Y + world.course.dist - ASH_FLOOR_Y); // the land carries it down to the floor and no further: its row moves with the scroll there
-    g.y = SPAWN_Y + world.course.dist - g.at;
+    g.at = Math.max(g.at, rowAt(world.course, ASH_FLOOR_Y)); // the land carries it down to the floor and no further: its row moves with the scroll there
+    g.y = rowAt(world.course, g.at);
     const was = g.rise;
     g.rise -= dt;
     if (was > REBIRTH_WARN && g.rise <= REBIRTH_WARN) emit(world, 'ashStir', { x: g.x, y: g.y });

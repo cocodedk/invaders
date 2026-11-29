@@ -90,11 +90,15 @@ function stepHang(world, a, dt) {
   emitEnemyFire(world, a, a.pattern);
 }
 
+// A craft that fires through the shared fire below: a live one on its path that is not a group's part, nor a hang craft (stepHang) nor a train's kite but the head.
+const firesHere = (a) => a.mode === 'path' && a.hp > 0 && a.path !== 'hang' && !GROUP_PATHS.includes(a.path) && (a.path !== 'train' || a.i === 0);
+
 // One tick of every live craft, `dt` being the enemy time of the tick (bullet time slows it): fly, lock a dive,
 // retire what has left, and fire (aliens.js `fire`, once for each pattern among the craft still flying, in the
 // order first met; one rng draw per craft, in array order within a pattern; a hang craft is not among them, it fires
 // by its own cadence, stepHang). A craft fires only while it is on screen, so no shot ever comes from where the player cannot see.
 export function stepAir(world, dt) {
+  if (world.aliens.length === 0) return;
   const patterns = [];
   const crafts = { flock: [], train: [], dragon: [], phoenix: [], elder: [] }; // each group's parts, in array order
   for (const a of world.aliens) crafts[a.elder === true && a.path === 'phoenix' ? 'elder' : a.path]?.push(a);
@@ -106,7 +110,7 @@ export function stepAir(world, dt) {
   for (const a of world.aliens) {
     if (a.mode !== 'path' || a.hp <= 0 || GROUP_PATHS.includes(a.path)) continue;
     if (a.path === 'train') {
-      if (a.i === 0 && !patterns.includes(a.pattern)) patterns.push(a.pattern);
+      if (firesHere(a) && !patterns.includes(a.pattern)) patterns.push(a.pattern);
       continue;
     }
     a.t += dt;
@@ -114,9 +118,9 @@ export function stepAir(world, dt) {
     Object.assign(a, pathPos(a.path, a.t, a.x0, a.aim));
     if (gone(a)) a.hp = 0;
     else if (a.path === 'hang') stepHang(world, a, dt);
-    else if (!patterns.includes(a.pattern)) patterns.push(a.pattern);
+    else if (firesHere(a) && !patterns.includes(a.pattern)) patterns.push(a.pattern);
   }
   for (const pattern of patterns) {
-    fire(world, dt, pattern, (a) => a.mode === 'path' && a.path !== 'hang' && !GROUP_PATHS.includes(a.path) && (a.path !== 'train' || a.i === 0) && a.hp > 0 && a.pattern === pattern && inView(a));
+    fire(world, dt, pattern, (a) => firesHere(a) && a.pattern === pattern && inView(a));
   }
 }
