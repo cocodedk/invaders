@@ -7,6 +7,7 @@ import { enemyDt } from './twists-2.js';
 import { stepPickups, sweepPickups, tickPower } from './powerups.js';
 import { stepBeam, stepBomb } from './weapons.js';
 import { stepFlame } from './flame.js';
+import { stepMissiles } from './missiles.js';
 import { collide } from './collide.js';
 import { sonicHits } from './sonic-hit.js';
 import { stepCourse } from './course.js';
@@ -103,6 +104,7 @@ export function stepPlay(world, dt, input) {
   stepBomb(world);
   stepBeam(world, dt, input);
   stepFlame(world, dt, input);
+  stepMissiles(world, dt, input);
   if (world.course) {
     lineStops(world, slow); // the ink laid before this tick stops what flew into it, then this tick's move is drawn: it never shields itself
     drawLine(world, dt);

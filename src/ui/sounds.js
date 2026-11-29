@@ -43,6 +43,8 @@ export const SILENT = {
   emberPen: 'Leg 6: the coal reaches the pen; left silent on purpose until the owner\'s flight',
   stealthOn: 'the arsenal: stealth begins; the view draws the shimmer and the sounds leave it to it until the owner\'s flight',
   stealthOff: 'the arsenal: stealth ends; likewise',
+  lockOn: 'the arsenal: a missile locks; the view draws the mark and the sounds leave it to it until the owner\'s flight',
+  missileLaunch: 'the arsenal: a missile leaves; likewise',
 };
 
 const at = (e) => ({ x: e.x });
