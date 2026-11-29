@@ -17,6 +17,7 @@ import { suds } from './pickup-bath.js';
 import { type } from './pickup-press.js';
 import { lotus } from './pickup-isle.js';
 import { paper } from './pickup-wander.js';
+import { ICONS22 } from './pickup-arsenal.js';
 export { disc, ring }; // pickups-view.js takes them from here
 export const FRAMES = {
   1(g, color) { // a ring of phosphor pixels
@@ -181,4 +182,4 @@ export const FRAMES = {
   21: lotus, // a lotus of gold petals tipped in vermilion round a band of gold leaf (pickup-isle.js)
   22: paper, // a pencilled band of parchment (pickup-wander.js)
 };
-export const ICONS = { ...ICONS1, ...ICONS2, 13: ICONS13, 15: ICONS15, 16: ICONS16, 18: ICONS18 };
+export const ICONS = { ...ICONS1, ...ICONS2, 13: ICONS13, 15: ICONS15, 16: ICONS16, 18: ICONS18, 22: ICONS22 };

@@ -18,6 +18,7 @@ import { HUD_BOTTOM } from '../core/kinds.js';
 import { panel, text, label, shipIcon, bombIcon, stockRow } from './hud-kit.js';
 import { drawIcon } from './pickups-view.js';
 import { autofireSign } from './hud-autofire.js';
+import { arsenal } from './hud-arsenal.js';
 
 const TOP = 16;
 const PH = HUD_BOTTOM - TOP; // panel height
@@ -193,4 +194,5 @@ export function drawHud(ctx, world, look, hud, t) {
   else if (world.course) course(ctx, world, look);
   else wave(ctx, world, look);
   stock(ctx, world, look, t);
+  if (world.course) arsenal(ctx, world, look, hud, t); // world 22: the meter, the stealth charges, the key hints
 }
