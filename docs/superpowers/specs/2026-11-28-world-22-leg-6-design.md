@@ -130,7 +130,7 @@ alive, at world 22's simple art bar (vault notes `art-ambition`, `boss-alive`). 
 - When the scroll stops an **elder phoenix** (`ELDER_PHOENIX_N` parts, bigger hp) comes down and circles the gates' centre on an ellipse wide
   enough to pass under all three mouths and low enough to stay on the screen (as Leg 5's elder dragon); its wings soak shots aimed at the mouths,
   seeds still fall through to them, it sheds ash fans and never stoops. It counts as one flight; while it lives no other flight comes.
-- Downed, its ash falls on the kiln's crown and stirs, and it rises again while the scroll stands still, unless the gun or a seed puts the heap
+- Downed, its ash falls on the kiln's crown and stirs, and it rises again while the scroll stands still, as a young phoenix (it stoops, and other flights come once the elder is down), unless the gun or a seed puts the heap
   out (the clear kit's way). With the light, a loop round the crown heap gives a great firebird whose ring washes the mouths as the glider flies
   past them.
 - When the last mouth breaks, every firebird kindled during the leg (`course.kindled`) rises out of the kiln in colour and circles overhead
@@ -153,7 +153,8 @@ alive, at world 22's simple art bar (vault notes `art-ambition`, `boss-alive`). 
 ## What the player sees and hears with the plain leg
 
 - The night: parchment washed a warm indigo with a gold cast (one cached vignette sprite, never a per-frame gradient), a soft gold glow under
-  the glider, warm pools at lit lanterns, a few drifting firefly motes (cached sprite, well within the 600 cap). Threats drawn with a pale rim.
+  the glider, warm pools at lit lanterns, a few drifting firefly motes (cached sprite, well within the 600 cap). Every threat stayed clearly
+  readable on the built wash (checked by eye, 2026-11-29), so no pale rim was added; the wash is a soft lilac dusk, darker is one constant.
 - The phoenixes, alive as above; the stoop's pencil line; the ash heap that stirs; the coal crawling down the line; the stacks and their plumes.
 - A kindle: the heap erupts in gold and kiln rose, the firebird flares and circles, its ring of fire, the wash it leaves; freed birds rising.
 - Sounds: the kindle (a rising major arpeggio with a soft whoomph, in the road loop's scale), the phoenix's fold (a paper whoosh), the ember
