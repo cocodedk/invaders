@@ -51,7 +51,7 @@ He approved, word for word in substance:
 ### Harmless things in the lantern stretches
 
 - The quiet rule (`test/core/course-fair-kit.js` `quiet()`) keeps out what can hurt: every kind but the harmless ones. The one harmless kind
-  is the sleeping `'stone'` (`HARMLESS = ['stone']`, defined once in `src/core/course-kinds.js`): it never rams, never fires, takes shots and
+  is the sleeping `'stone'` (`HARMLESS = ['stone']`, defined once in `test/core/course-fair-kit.js`, since only the data rules read it): it never rams, never fires, takes shots and
   seeds and pays `GROUND_SCORE.stone`. A crate is not harmless in this sense: it drops a pickup (a random one when its entry names none,
   `course-ground.js`), so crates in every lantern stretch would shift the drops and the medals.
 - The legs' "first creature alone" rules (`lone` in `course-fair-flats.js`, `alone` in `-highlands`, `fresh` in `-harbour`, `bird` in `-kilns`)
