@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createSession, stepSession, recording, runOf, taint } from '../../src/ui/session.js';
+import { IDLE } from '../../src/core/input-codec.js';
 import { finished } from '../../src/core/util.js';
 import { levelById, DEMO_LEVEL } from '../../src/core/levels.js';
 import { autopilot } from '../../src/core/autopilot.js';
@@ -62,10 +63,10 @@ const rawKeys = () => ({ dx: 0.4, dy: -3, fire: 1, bomb: 0, target: null });
 test('inputs are quantized before the core and the recording see them', () => {
   const s = createSession(levelById('w1-1'));
   for (let i = 0; i < 4; i++) stepSession(s, TICK, rawKeys);
-  assert.deepEqual(s.inputs[0], { dx: 1, dy: -1, fire: true, bomb: false, target: null });
+  assert.deepEqual(s.inputs[0], { ...IDLE, dx: 1, dy: -1, fire: true });
   const p = createSession(levelById('w1-1'));
   stepSession(p, TICK, () => ({ dx: 1, fire: true, target: { x: 100.6, y: 2000 } }));
-  assert.deepEqual(p.inputs[0], { dx: 0, dy: 0, fire: true, bomb: false, target: { x: 101, y: 1080 } });
+  assert.deepEqual(p.inputs[0], { ...IDLE, fire: true, target: { x: 101, y: 1080 } });
 });
 
 test('once the level ends nothing more is recorded, and the time since is counted', () => {

@@ -7,7 +7,7 @@
 // hand's pace, see readInput), the left button fires, the right button bombs.
 //   createInput(canvas) -> input   input.onKey(code, event) for screens and global keys,
 //                                  input.onGesture() on the first key or click (audio unlock)
-//   readInput(input, view, zone, ship) -> raw  { dx, dy, fire, bomb, target } for quantizeInput; zone: the
+//   readInput(input, view, zone, ship) -> raw  { dx, dy, fire, bomb, lock, stealth, super, target } for quantizeInput; zone: the
 //                                  level's (ship.js zoneOf), ZONE by default; ship: the world's, so a pointer
 //                                  that wakes after the keys had the ship can walk it back (see readInput)
 //   resetInput(input)              forget held keys and buttons (a screen took over)
@@ -27,6 +27,9 @@ import { createLock, lockedMove } from './pointer-lock.js';
 const FIRE = ['Space'];
 const BOMB = ['KeyB', 'ShiftLeft', 'ShiftRight'];
 export const AUTOFIRE_KEY = 'KeyF';
+export const LOCK_KEY = 'KeyE'; // world 22's arsenal: each is a tap, never a hold (a laptop touchpad freezes while a key is held)
+export const STEALTH_KEY = 'KeyQ';
+export const SUPER_KEY = 'KeyR';
 const GAME_KEYS = new Set([...Object.keys(MOVE), 'Space', 'Enter', 'NumpadEnter', 'Escape', 'Tab']);
 
 export function createInput(canvas) {
@@ -164,6 +167,9 @@ export function readInput(input, view, zone = ZONE, ship = null) {
     dx, dy,
     fire: any(input, FIRE) || m.left || input.taps.has('Mouse0') || input.autofire === true,
     bomb: any(input, BOMB) || m.right || input.taps.has('Mouse2'),
+    lock: any(input, [LOCK_KEY]), // down or tapped since the last tick: a tap holds for at least one tick
+    stealth: any(input, [STEALTH_KEY]),
+    super: any(input, [SUPER_KEY]),
     target: m.active ? steer(m, view, zone) : null,
   };
   if (raw.target && m.walk && ship) {

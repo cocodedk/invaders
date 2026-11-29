@@ -2,7 +2,7 @@ import { clamp } from './math.js';
 import { WIDTH, HEIGHT, MID_X } from './kinds.js';
 
 // The inputs of a run, one per tick, as a short string.
-//   input  { dx, dy, fire, bomb, target }  dx, dy in -1..1, target null or { x, y } in whole pixels
+//   input  { dx, dy, fire, bomb, lock, stealth, super, target }  dx, dy in -1..1, target null or { x, y } in whole pixels
 // A pointer target wins over the keys in the ship's movement, so an input with a target carries no
 // dx or dy (quantizeInput zeroes them).
 //
@@ -22,10 +22,17 @@ export const MAX_TICKS = 60 * 60 * 30; // half an hour of play: more than any le
 const HEADS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmn'; // 36 without a pointer, then 4 with
 const POINTER = 36;
 const DIGITS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+// The escape of a token that carries the arsenal's taps (world 22): ESCAPE, one DIGITS character holding the
+// three bits, then the usual token. '~' is no head, digit or count, so no old run string holds it; a tick with
+// none of the three set is written as before, byte for byte.
+export const ESCAPE = '~';
+export const BIT_LOCK = 1;
+export const BIT_STEALTH = 2;
+export const BIT_SUPER = 4;
 const START = { x: MID_X, y: 960 }; // where the pointer is taken to be before it first appears
 
 // The input of a tick with nothing pressed.
-export const IDLE = Object.freeze({ dx: 0, dy: 0, fire: false, bomb: false, target: null });
+export const IDLE = Object.freeze({ dx: 0, dy: 0, fire: false, bomb: false, lock: false, stealth: false, super: false, target: null });
 
 // The one shape the core is fed and the encoder writes: keys signed (and dropped under a pointer),
 // flags boolean, the pointer rounded to whole pixels and held on the screen (the ship's zone lies
@@ -38,6 +45,9 @@ export function quantizeInput(raw = {}) {
     dy: aimed ? 0 : Math.sign(raw.dy) || 0,
     fire: Boolean(raw.fire),
     bomb: Boolean(raw.bomb),
+    lock: Boolean(raw.lock),
+    stealth: Boolean(raw.stealth),
+    super: Boolean(raw.super),
     target: aimed ? { x: clamp(Math.round(t.x), 0, WIDTH), y: clamp(Math.round(t.y), 0, HEIGHT) } : null,
   };
 }
@@ -76,6 +86,7 @@ export function encodeInputs(inputs) {
   for (const raw of inputs) {
     const i = quantizeInput(raw);
     const flags = (i.fire ? 2 : 0) + (i.bomb ? 1 : 0);
+    const bits = (i.lock ? BIT_LOCK : 0) + (i.stealth ? BIT_STEALTH : 0) + (i.super ? BIT_SUPER : 0);
     let t;
     if (i.target) {
       t = HEADS[POINTER + flags] + put(i.target.x - at.x) + put(i.target.y - at.y);
@@ -83,6 +94,7 @@ export function encodeInputs(inputs) {
     } else {
       t = HEADS[(i.dx + 1) * 12 + (i.dy + 1) * 4 + flags];
     }
+    if (bits) t = ESCAPE + DIGITS[bits] + t;
     if (t === last) {
       run++;
       continue;
@@ -104,6 +116,12 @@ export function decodeInputs(text, max = MAX_TICKS) {
   let at = START;
   let pos = 0;
   while (pos < text.length) {
+    let bits = 0;
+    if (text[pos] === ESCAPE) {
+      bits = DIGITS.indexOf(text[pos + 1]);
+      if (bits < 1 || bits > BIT_LOCK + BIT_STEALTH + BIT_SUPER) return null; // no bits set is written without the escape
+      pos += 2;
+    }
     const head = HEADS.indexOf(text[pos++]);
     if (head < 0) return null;
     let move = null;
@@ -126,13 +144,14 @@ export function decodeInputs(text, max = MAX_TICKS) {
     const flags = move ? head - POINTER : head;
     const fire = (flags & 2) !== 0;
     const bomb = (flags & 1) !== 0;
+    const arsenal = { lock: (bits & BIT_LOCK) !== 0, stealth: (bits & BIT_STEALTH) !== 0, super: (bits & BIT_SUPER) !== 0 };
     for (let i = 0; i < n; i++) {
       if (move) {
         at = { x: at.x + move.x, y: at.y + move.y };
         if (at.x < 0 || at.x > WIDTH || at.y < 0 || at.y > HEIGHT) return null;
-        out.push({ dx: 0, dy: 0, fire, bomb, target: { ...at } });
+        out.push({ dx: 0, dy: 0, fire, bomb, ...arsenal, target: { ...at } });
       } else {
-        out.push({ dx: Math.floor(head / 12) - 1, dy: Math.floor((head % 12) / 4) - 1, fire, bomb, target: null });
+        out.push({ dx: Math.floor(head / 12) - 1, dy: Math.floor((head % 12) / 4) - 1, fire, bomb, ...arsenal, target: null });
       }
     }
   }
