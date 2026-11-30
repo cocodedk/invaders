@@ -1,6 +1,7 @@
 import { HEIGHT } from '../../src/core/kinds.js';
 import { SPAWN_Y } from '../../src/core/course-kinds.js';
 import { stopAt } from '../../src/core/course-hold.js';
+import { isBirdHold } from '../../src/core/course-bird.js';
 import { HARMLESS } from './course-fair-kit.js';
 
 // What the per-leg rule files (course-fair-flats.js, -highlands.js, -harbour.js, -kilns.js) ask of each leg's creature, written once: it is gone before
@@ -20,13 +21,13 @@ export const LONE = {
 
 const holds = ({ spawns }) => spawns.filter((e) => e.kind === 'hold');
 
-// No creature of `list` (the entries of the air path `noun`) is still on the screen when a hold stops the scroll: it is gone `stay` s after it spawns. A hold's flights are never the creature.
+// No creature of `list` (the entries of the air path `noun`) is still on the screen when a hold stops the scroll: it is gone `stay` s after it spawns. A hold's flights are never the creature, except a bird hold's (Leg 7's finale), whose flights may be any earlier Hush.
 export function stillUp(course, list, stay, noun) {
   const stops = holds(course).map(stopAt);
   const late = list
     .flatMap((e) => stops.filter((stop) => stop >= e.at && stop - e.at < course.speed * stay).map((stop) => [e, stop]))
     .map(([e, stop]) => `${noun}: the ${noun} at ${e.at} is still on the screen when the hold stops at ${stop}`);
-  const flights = holds(course).flatMap((h) => h.flights.filter((f) => f.path === noun).map(() => `${noun}: a flight of the hold at ${h.at} is a ${noun}`));
+  const flights = holds(course).filter((h) => !isBirdHold(h)).flatMap((h) => h.flights.filter((f) => f.path === noun).map(() => `${noun}: a flight of the hold at ${h.at} is a ${noun}`));
   return [...late, ...flights];
 }
 

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { makeRng } from '../../src/core/rng.js';
 import { createFx, stepFx } from '../../src/fx/fx.js';
 import { applyEvent } from '../../src/fx/react.js';
+import { PRIZE_POP } from '../../src/fx/react-fight.js';
+import { MID_X } from '../../src/core/kinds.js';
 import { TICK, kindsOf, ofKind, react, run } from './fx-kit.js';
 
 const kill = (o) => ({ type: 'kill', id: 1, role: 'gunner', x: 500, y: 300, score: 200, mult: 1, scored: true, ...o });
@@ -116,6 +118,15 @@ test('cleared: the bonus floats up; failed is for the screens, not for fx', () =
   assert.match(cleared.popups[0].text, /5000/);
   const failed = react({ type: 'failed', score: 100 });
   assert.equal(failed.particles.length + failed.flashes.length + failed.popups.length, 0);
+});
+
+test('prize: a big pop-up with the points, seven digits and thousands commas', () => {
+  const fx = react({ type: 'prize', points: 1_000_000 });
+  assert.equal(fx.popups.length, 1);
+  assert.equal(fx.popups[0].text, '+1,000,000');
+  assert.equal(fx.popups[0].x, MID_X);
+  assert.equal(fx.popups[0].scale, PRIZE_POP.scale);
+  assert.equal(fx.popups[0].color, PRIZE_POP.color);
 });
 
 test('shieldHit: a flare at the ship, throttled so a burning beam cannot flood', () => {

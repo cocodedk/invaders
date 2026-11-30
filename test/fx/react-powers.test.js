@@ -21,7 +21,7 @@ test('every pickup kind has its own colour in the fx, not the white a stranger g
 
 test('pickup pop-ups: a power says its name, a bomb and an extra life say what they give', () => {
   const text = (kind) => react({ type: 'pickup', kind, x: 500, y: 700, points: 500 }).popups[0].text;
-  assert.deepEqual(['homing', 'slow', 'bomb', 'life'].map(text), ['HOMING', 'SLOW', '+1 BOMB', '+1 LIFE']);
+  assert.deepEqual(['homing', 'slow', 'bomb', 'life', 'nova'].map(text), ['HOMING', 'SLOW', '+1 BOMB', '+1 LIFE', 'RING SHOT']);
   const life = react({ type: 'pickup', kind: 'life', x: 500, y: 700, points: 500 });
   assert.equal(life.rings[0].color, powerColor('life'));
   assert.ok(life.particles.length > 0);

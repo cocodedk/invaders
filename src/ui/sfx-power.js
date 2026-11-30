@@ -5,6 +5,9 @@
 // A patch is (a, o) -> seconds (audio-kit.js).
 import { tone, hiss, fm, wobble, noteHz, panOf } from './audio-kit.js';
 import { TROPHY_ON } from './sfx-trophy.js';
+import { NOVA } from '../core/kinds.js';
+
+const NOVA_CHORD = [0, 4, 7, 11, 14]; // scale steps of the nova's pickup: a bright major chord, rising to its ninth
 
 export const ON = {
   spread(a) { // a fan opening
@@ -64,6 +67,11 @@ export const POWER = {
       [0, 2, 4, 7, 9, 11].forEach((d, i) => tone(a, { type: 'triangle', t: a.t + i * 0.06, f0: noteHz(a.kit, d, 5), dur: i === 5 ? 0.3 : 0.1, peak: 0.15 }));
       hiss(a, { type: 'highpass', f0: 7500, t: a.t + 0.3, attack: 0.05, dur: 0.2, peak: 0.04 });
       return 0.7;
+    }
+    if (o.kind === NOVA) { // a sun rising: the chord struck together, each note a pair a few cents apart, and a glint
+      NOVA_CHORD.forEach((d, i) => [-6, 6].forEach((detune) => tone(a, { type: 'triangle', t: a.t + i * 0.03, f0: noteHz(a.kit, d, 5), detune, dur: 0.4, peak: 0.07 })));
+      hiss(a, { type: 'highpass', f0: 8000, attack: 0.04, dur: 0.22, peak: 0.05 });
+      return 0.6;
     }
     [0, 2, 4, 7].forEach((d, i) => tone(a, { type: 'triangle', t: a.t + i * 0.045, f0: noteHz(a.kit, d, 6), dur: 0.14, peak: 0.15 }));
     hiss(a, { type: 'highpass', f0: 7500, attack: 0.05, dur: 0.18, peak: 0.04 });

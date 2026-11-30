@@ -9,13 +9,14 @@ import { trainPos, spawnTrain, stepTrains } from './course-train.js';
 import { dragonPos, spawnDragon, stepDragons } from './course-dragon.js';
 import { phoenixPos, spawnPhoenix, stepPhoenixes } from './course-phoenix.js';
 import { stepElderPhoenix } from './course-elder-phoenix.js';
+import { stepBird } from './course-bird.js';
 import { aimPoint } from './stealth.js';
 import { CURTAIN_T } from './trophy.js';
 
 // Air craft (world 22): ordinary aliens that fly a path through a course instead of holding a formation, so
 // shots, rams, scoring and drops are the aliens' own (aliens.js, collide.js). They sit in world.aliens as
 //   { id, role, x, y, hp, maxHp, mode: 'path', path, t, x0, aim, pattern }
-//   path     'swoop' | 'cross' | 'dive' | 'hang' | 'flock' | 'train' | 'dragon' | 'phoenix' (pathPos; a flock's is its wheel's centre, and its motes are course-flock.js's; a train's is its head's, its kites course-train.js's; a dragon's is its head's, its parts course-dragon.js's; a phoenix's is its body's, its parts course-phoenix.js's)
+//   path     'swoop' | 'cross' | 'dive' | 'hang' | 'flock' | 'train' | 'dragon' | 'phoenix' | 'bird' (the bird of a hold, course-bird.js, has no pathPos; pathPos: a flock's is its wheel's centre, and its motes are course-flock.js's; a train's is its head's, its kites course-train.js's; a dragon's is its head's, its parts course-dragon.js's; a phoenix's is its body's, its parts course-phoenix.js's)
 //   t        seconds since it spawned: the path is a pure function of t, so the craft never integrates its position
 //   x0       the x it spawned at (the course entry's x; a crossing's lies beyond the side edge it comes from, within AIR_MARGIN)
 //   aim      a dive's locked x (the ship's x at DIVE_LOCK s), null until then and for the other paths
@@ -61,7 +62,7 @@ const PATHS = {
   hang: (t, x0) => ({ x: x0, y: t <= HANG_LEAVE ? Math.min(HANG_Y, SPAWN_Y + HANG_VY * t) : HANG_Y + HANG_VY * (t - HANG_LEAVE) }),
 };
 const SPAWNERS = { flock: spawnFlock, train: spawnTrain, dragon: spawnDragon, phoenix: spawnPhoenix }; // the paths whose craft come as a group of parts
-const GROUP_PATHS = ['flock', 'dragon', 'phoenix']; // the groups that fly (and fire) by their own steppers; a train's kites fly there too, its head fires here
+const GROUP_PATHS = ['flock', 'dragon', 'phoenix', 'bird']; // the groups that fly (and fire) by their own steppers; a train's kites fly there too, its head fires here
 export const pathPos = (path, t, x0, aim = null) => PATHS[path](t, x0, aim);
 export const PATH_NAMES = Object.keys(PATHS); // the names a course entry's `path` may be (the data check reads them)
 
@@ -100,13 +101,14 @@ const firesHere = (a) => a.mode === 'path' && a.hp > 0 && a.path !== 'hang' && !
 export function stepAir(world, dt) {
   if (world.aliens.length === 0) return;
   const patterns = [];
-  const crafts = { flock: [], train: [], dragon: [], phoenix: [], elder: [] }; // each group's parts, in array order
+  const crafts = { flock: [], train: [], dragon: [], phoenix: [], elder: [], bird: [] }; // each group's parts, in array order
   for (const a of world.aliens) crafts[a.elder === true && a.path === 'phoenix' ? 'elder' : a.path]?.push(a);
   stepFlocks(world, crafts.flock, dt, gone); // a flock's motes fly and fire nothing, here and below
   stepTrains(world, crafts.train, dt, gone); // a train's kites fly here, and only its head fires, below
   stepDragons(world, crafts.dragon, dt, gone); // a dragon's parts fly here and its head breathes on its own cadence, not through the fire below
   stepElderPhoenix(world, crafts.elder, dt); // the hold's elder phoenix circles and sheds here, course-elder-phoenix.js
   stepPhoenixes(world, crafts.phoenix, dt, gone); // a phoenix's parts fly here and its body sheds ash on its own cadence, likewise
+  stepBird(world, crafts.bird, dt); // the hold's bird, course-bird.js
   for (const a of world.aliens) {
     if (a.mode !== 'path' || a.hp <= 0 || GROUP_PATHS.includes(a.path)) continue;
     if (a.path === 'train') {

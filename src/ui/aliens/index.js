@@ -137,7 +137,7 @@ export function drawAliens(ctx, world, look, t) {
   for (const w of world.wrecks) wreck(ctx, w, look, t);
   if (world.course) drawTrainStrings(ctx, world.aliens); // world 22, Leg 4: under the kites it joins
   for (const a of world.aliens) {
-    if (drawnAlive(a)) continue; // world 22, Legs 5 and 6: drawn alive by course-creatures-view.js
+    if (drawnAlive(a)) continue; // world 22, Legs 5 to 7: drawn alive by course-creatures-view.js
     const set = roleSprites(look, craftRole(a));
     const f = frameOf(A, a, t);
     const k = crackStage(a);

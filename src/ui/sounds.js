@@ -42,6 +42,7 @@ export const SILENT = {
   phoenixRise: 'Leg 6: a phoenix rises again; left silent on purpose until the owner\'s flight',
   singe: 'Leg 6: a phoenix sets the line alight; left silent on purpose until the owner\'s flight',
   emberPen: 'Leg 6: the coal reaches the pen; left silent on purpose until the owner\'s flight',
+  birdFall: 'Leg 7: the Thirty-Feather Bird falls; the view draws it',
 };
 
 // The world 22 events that only sound a patch at the event's x (the patches are in sfx-road.js, sfx-flats.js, sfx-highlands.js, sfx-harbour.js, sfx-kilns.js,
@@ -140,6 +141,7 @@ export function eventSounds(events, world, play) {
         if (e.kind === THORN) play('brambleSnap', at(e)); // a twig cracks
         break;
       case 'groundHit': play('hit', { role: groundRole(e.kind), x: e.x }); break;
+      case 'prize': play('prize'); break; // Leg 7's million: the fanfare again, longer
       case 'ability': play('ability', { x: world.ship?.x }); break;
       case 'holdBreak': play('holdBreak'); break;
       case 'lasso': play('lasso', { x: e.x, count: e.shots + e.craft + e.ground + e.pickups }); break; // a bell for each thing the loop caught

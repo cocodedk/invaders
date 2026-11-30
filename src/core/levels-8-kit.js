@@ -16,6 +16,13 @@ export const LAND_FLATS = 'flats'; // Leg 3's: the Mirror Flats, a salt flat
 export const LAND_HIGHLANDS = 'highlands'; // Leg 4's: the Kite Highlands, a heather moor
 export const LAND_HARBOUR = 'harbour'; // Leg 5's: the Harbour of Bells, quays and still water
 export const LAND_KILNS = 'kilns'; // Leg 6's: the Kiln Downs, downland and brick kilns at firefly night
+export const LAND_PAGE = 'page'; // Leg 7's: the Last Page (not yet drawn: course-lands.js falls back to the valley)
+export const FINALE_PRIZE = 1_000_000; // the points clearing Leg 7 adds to the score, flat (scoring.js awardClear reads a course's `prize`)
+// The Thirty-Feather Bird's flyover (Leg 7, view only: course-flyover-view.js): as the scroll passes `at` the bird crosses the top of the screen from
+// fromX to toX over FLYOVER_SECS, shedding feathers where the stretch's new Hush comes up. A course's `flyovers` is a list of these; the core never reads it.
+export const FLYOVER_SECS = 5;
+export const flyover = (at, fromX, toX) => [at, fromX, toX];
+export const LAND_VALLEY = 'valley'; // the valley's floor, which a land nothing registers falls back to
 
 // An air craft takes its role letter (g grunt, d diver, u gunner, a armored, c carrier: a carrier fires nothing and always drops a power-up),
 // its path, the x it starts at and the pattern it fires; a crate holds 'bomb', 'life' or, with none, the usual random drop; a lantern is a

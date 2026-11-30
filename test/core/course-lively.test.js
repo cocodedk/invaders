@@ -68,13 +68,13 @@ test('stoneless fails a checkpoint whose lantern comes down over bare ground', (
 });
 
 test('every lively leg has a stone on the screen all through its quiet stretches', () => {
-  assert.equal(LIVELY.length, 6);
+  assert.equal(LIVELY.length, 7);
   for (const id of LIVELY) {
     assert.deepEqual(stoneless(levelById(id)), [], id);
     assert.deepEqual(bareGround(levelById(id)), [], id);
     assert.deepEqual(pacing(levelById(id)), [], id);
     const calms = respawnCalms(levelById(id));
-    assert.equal(calms.length, 2, id); // a death at each of the leg's two lanterns
+    assert.equal(calms.length, levelById(id).course.spawns.filter((e) => e.kind === 'checkpoint').length, id); // a death at each of the leg's lanterns
     for (const c of calms) assert.ok(c.secs <= RESPAWN_CALM_MAX, `${id} lantern ${c.at}: ${c.secs} s`);
   }
 });

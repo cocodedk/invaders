@@ -78,8 +78,9 @@ function won(world) {
 function settle(world) {
   if (won(world)) {
     sweepPickups(world);
-    const { bonus, medal } = awardClear(world); // the whole tally stays on world.tally
+    const { bonus, medal, prize } = awardClear(world); // the whole tally stays on world.tally
     world.state = 'cleared';
+    if (prize) emit(world, 'prize', { points: prize });
     emit(world, 'cleared', { score: world.score, bonus, stars: stars(world), medal });
   } else if (!world.course && world.ship.lives <= 0) {
     world.state = 'failed';

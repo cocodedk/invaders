@@ -9,6 +9,8 @@
 //                     | 'sideguns' (world 18)
 //   clear(hits?)      empty the field now (a boss level runs its death chain); hits sets the stars
 //   fail()            the last life goes
+//   scroll(dist)      a course: set the scroll to dist px (the spawn entries before it count as come up)
+//   immortal()        the glider cannot be hit (invuln = Infinity)
 //   drive(mode)       who flies: 'auto' (the autopilot), 'idle' (nobody) or null (the player). It
 //                     changes only where the inputs come from, never the world, so the run stays
 //                     untainted: recorded, replayable, saved as a best run, cut into a trailer.
@@ -70,6 +72,13 @@ export function installDebug(r) {
       w.wave = w.level.waves?.length ?? 0; // a course has no waves: its clear is the scroll's end, not this hook's to fake
     }),
     fail: () => touch((w) => { w.ship.lives = 0; }),
+    scroll: (dist) => touch((w) => {
+      const { course } = w;
+      course.dist = dist;
+      const at = w.level.course.spawns.findIndex((e) => e.at > dist);
+      course.next = at < 0 ? w.level.course.spawns.length : at;
+    }),
+    immortal: () => touch((w) => { w.ship.invuln = Infinity; }),
     drive(mode = 'auto') {
       const sc = live();
       if (!sc) return false;

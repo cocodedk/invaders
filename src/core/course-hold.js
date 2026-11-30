@@ -4,6 +4,7 @@ import { spawnAir } from './course-air.js';
 import { spawnElder } from './course-dragon.js';
 import { spawnElderPhoenix, clearElderAsh, ELDER_PHOENIX_TOP } from './course-elder-phoenix.js';
 import { spawnGround, GROUND_R } from './course-ground.js';
+import { spawnBird, isBirdHold } from './course-bird.js';
 import { SPAWN_Y } from './course-kinds.js';
 
 // The end hold (world 22): the scroll stops until every gate of the hold is broken. A hold is a spawn entry
@@ -25,8 +26,11 @@ import { SPAWN_Y } from './course-kinds.js';
 // run-out past the last gate is safe.
 // A hold with `elder: true` (Leg 5's Bell Mole) also brings one elder dragon when the scroll stops (course-dragon.js spawnElder), circling the centre of
 // its gates (and `elder: 'phoenix'`, Leg 6's Great Kiln, one elder phoenix, course-elder-phoenix.js, with its heap going with the break); a dragon counts as one flight, its head, and while the elder (or a dragon the player called) flies no flight of the hold comes.
+// A hold with `elder: 'bird'` (Leg 7's finale) has no gates (`targets: []`): the scroll stops at it all the same and the bird comes (course-bird.js);
+// the hold breaks when the bird's body falls, and course.felled is true from then on. Its flights keep coming while the bird flies, and each group of
+// parts (the bird, a flock, a train) counts as one flight.
 // The data rules (a check on the level's data should hold them): `period` > 0; a gate must be where the ship can hurt it
-// when the scroll stops, on the screen, clear of the HUD's panels and in the band (`dy` in [0, GATE_DY_MAX]), and a hold has a gate at all; a hold's entry comes up beyond the screen a
+// when the scroll stops, on the screen, clear of the HUD's panels and in the band (`dy` in [0, GATE_DY_MAX]), and a hold has a gate at all (a bird hold has none); a hold's entry comes up beyond the screen a
 // checkpoint saw (course-check.js), so a respawn spawns it again whole; and a level's length is at least where its last hold
 // stops the scroll (a shorter one clears before the hold is reached), and exactly that plus END_RUN when the level ends on the hold: the
 // scroll goes on END_RUN px after the hold breaks, and the level clears there (a length that is the stop itself clears on the tick the hold
@@ -59,7 +63,16 @@ export function washAway(world) {
 }
 
 // A dragon is one flight, its head (Leg 5), and a phoenix is one, its body (Leg 6).
-const airborne = (world) => world.aliens.filter((a) => a.mode === 'path' && a.hp > 0 && ((a.path !== 'dragon' && a.path !== 'phoenix') || a.i === 0)).length;
+// Under a bird hold every group (a flock's motes, a train's kites, the bird's parts) is one flight, however many of its members live.
+const oneFlight = (a) => (a.path !== 'dragon' && a.path !== 'phoenix') || a.i === 0;
+function airborne(world, bird) {
+  const live = world.aliens.filter((a) => a.mode === 'path' && a.hp > 0);
+  if (!bird) return live.filter(oneFlight).length;
+  const groups = [];
+  for (const a of live) if (a.group !== undefined && !groups.includes(a.group)) groups.push(a.group);
+  return live.filter((a) => a.group === undefined).length + groups.length;
+}
+const birdFlies = (world) => world.aliens.some((a) => a.path === 'bird' && a.i === 0 && a.hp > 0);
 // A hold with an elder lets no other flight come while the elder flies, nor while a dragon the player called flies with them.
 const elderBusy = (world, e) => (e.elder === true || e.elder === 'phoenix') && (world.course.ally !== null || world.aliens.some((a) => a.elder && a.i === 0 && a.hp > 0));
 // The elder circles the centre of the hold's gates, as they stand when the scroll stops (the anchor at HOLD_Y).
@@ -68,12 +81,13 @@ const elderOrbit = (e) => ({ x: e.targets.reduce((s, t) => s + t.x, 0) / e.targe
 // How often the flight `f` has come by `t` s into the hold: at its own t, then every `period`, EPS early at most.
 const comings = (f, t, period) => (t + EPS < f.t ? 0 : Math.floor((t + EPS - f.t) / period) + 1);
 
-// Has the leg's last hold broken? Its entry has come up (a respawn that takes the leg back before it says no) and no gate of it stands. From
+// Has the leg's last hold broken? Its entry has come up (a respawn that takes the leg back before it says no) and no gate of it stands (a bird hold: its bird fell). From
 // then on the leg only runs out its END_RUN px of scroll and clears at its length, so a death can no longer send it back: the clear wins
 // (course-check.js stepRespawn). A pure function of the world, so a snapshot and a replay say the same.
 export function lastHoldBroken(world) {
   const id = world.level.course.spawns.findLastIndex((e) => e.kind === 'hold');
-  return id >= 0 && world.course.next > id && !gateStands(world.course, id);
+  if (id < 0 || world.course.next <= id) return false;
+  return isBirdHold(world.level.course.spawns[id]) ? world.course.felled === true : !gateStands(world.course, id);
 }
 
 // The gates of the hold entry `e`, the `id`-th of the level's spawns (course.js hands it over on the tick its `at` comes up).
@@ -95,23 +109,27 @@ export function stepHold(world, slow) {
   } else {
     const { spawns } = world.level.course;
     const g = course.ground.find((o) => o.kind === 'gate' && o.hp > 0 && course.dist >= stopAt(spawns[o.holdId]));
-    if (!g) return early;
-    course.held = { holdId: g.holdId, t: 0 };
-    if (spawns[g.holdId].elder === true) spawnElder(world, elderOrbit(spawns[g.holdId]));
-    if (spawns[g.holdId].elder === 'phoenix') spawnElderPhoenix(world, elderOrbit(spawns[g.holdId]));
+    const holdId = g ? g.holdId : spawns.findIndex((e, i) => i < course.next && isBirdHold(e) && !course.felled && course.dist >= stopAt(e));
+    if (holdId < 0) return early;
+    course.held = { holdId, t: 0 };
+    if (spawns[holdId].elder === true) spawnElder(world, elderOrbit(spawns[holdId]));
+    if (spawns[holdId].elder === 'phoenix') spawnElderPhoenix(world, elderOrbit(spawns[holdId]));
+    if (isBirdHold(spawns[holdId])) spawnBird(world);
   }
   const { held } = course;
-  if (!gateStands(course, held.holdId)) {
+  const entry = world.level.course.spawns[held.holdId];
+  const bird = isBirdHold(entry);
+  if (bird ? !birdFlies(world) : !gateStands(course, held.holdId)) {
     emit(world, 'holdBreak', { holdId: held.holdId });
     clearElderAsh(world);
     course.held = null;
+    if (bird) course.felled = true;
     return true;
   }
-  const entry = world.level.course.spawns[held.holdId];
   const { flights, period } = entry;
   for (const f of elderBusy(world, entry) ? [] : flights) {
     const n = comings(f, held.t, period) - comings(f, before, period); // a period of 0 or less gives Infinity or NaN: the cap ends it
-    for (let i = 0; i < n && airborne(world) < HOLD_FLIGHTS_MAX; i++) spawnAir(world, f);
+    for (let i = 0; i < n && airborne(world, bird) < HOLD_FLIGHTS_MAX; i++) spawnAir(world, f);
   }
   return early;
 }

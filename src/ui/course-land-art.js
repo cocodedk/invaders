@@ -14,7 +14,7 @@ import { PAL } from './wander-kit.js';
 import { paintRock } from './course-land-rock.js';
 import { landEnd, paintRunout } from './course-land-end.js';
 import { STRIP_SPAN, dice } from './course-land-valley.js';
-import { landOf } from './course-lands.js';
+import { landOf, landAt } from './course-lands.js';
 
 export { STRIP_SPAN, TREE_MARGIN, FIELD_MARGIN, scatter, riverAt } from './course-land-valley.js'; // the valley floor's, kept here for the callers of the land's art
 
@@ -34,7 +34,7 @@ export function paintStrip(g, painted, k, seed, course) {
   const lo = k * STRIP_SPAN;
   const hi = lo + STRIP_SPAN;
   const end = landEnd(course);
-  const land = landOf(course.land);
+  const land = landOf(landAt(course, lo));
   const blank = clamp(hi - end, 0, STRIP_SPAN); // rows of the strip's top that lie past the end
   if (blank < STRIP_SPAN) {
     g.fillStyle = painted ? land.fill : PAL.parchment;

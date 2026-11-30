@@ -27,7 +27,7 @@ export const ENTRY_GAP = 80; // rows of scroll a respawn may wait for its next s
 export const GROUND_GAP_MAX = 3; // s of scroll: the longest the screen may show no ground target
 export const ACTION_GAP_MAX = 3; // s: the longest the flight may show no air craft, enemy bullet or turret
 export const RESPAWN_CALM_MAX = ACTION_GAP_MAX + 1; // s: after a respawn the nothing-spawns window (RESPAWN_SAFE, 2 s, the owner's) is inside the calm, so it may run one second over the flight's limit
-export const LIVELY = ['w22-1', 'w22-2', 'w22-3', 'w22-4', 'w22-5', 'w22-6']; // the legs that keep every rule, by level id
+export const LIVELY = ['w22-1', 'w22-2', 'w22-3', 'w22-4', 'w22-5', 'w22-6', 'w22-7']; // the legs that keep every rule, by level id
 
 export function stoneless(level) {
   const stones = level.course.spawns.filter((e) => e.kind === 'stone');
@@ -95,6 +95,7 @@ export function pacing(level, pilot = steer) {
 // (alive false: the beat, then the rebuild from the record), and the clone is flown on from the 'respawn' event until an air craft, a bullet or a
 // turret is in view. [{ at (the checkpoint's dist), secs }]. The nothing-spawns window (RESPAWN_SAFE) is inside it, so it is the owner's worst case.
 export function respawnCalms(level) {
+  if (!level.course.spawns.some((e) => e.kind === 'checkpoint')) return []; // no lantern (Leg 7): no calm to measure, and no flight to fly
   const world = createWorld(level);
   const out = [];
   let seen = 0;

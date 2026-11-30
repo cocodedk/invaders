@@ -68,6 +68,7 @@ function rams(world) {
   for (const a of world.aliens) {
     if (a.hp <= 0 || !(free || isSwooping(a))) continue;
     if (pathDist2(world.ship, a) <= reach && hitShip(world, 'ram')) {
+      if (a.path === 'bird') continue; // the Thirty-Feather Bird takes a ram as a hit to the ship and keeps its hp (course-bird.js)
       a.hp = 0;
       a.rammed = true; // not downed: a creature it kills drops no trophy (trophy.js dropFor)
       awardKill(world, a, false);
