@@ -1,5 +1,6 @@
 import { emit } from './util.js';
-import { SONIC } from './kinds.js';
+import { SONIC, NOVA } from './kinds.js';
+import { novaRing } from './nova.js';
 import { SONIC_COOLDOWN, sonicArc } from './sonic.js';
 import { kitesOf } from './trophy-kites.js';
 import { superOn } from './super-meter.js';
@@ -29,6 +30,7 @@ export function shoot(world) {
   const at = { x: s.x, y: s.y - MUZZLE };
   const speed = sup ? HOMING_SPEED : shotSpeed(power);
   if (power === SONIC) world.shots.push(sonicArc(at)); // one arc in place of the bolt (sonic.js)
+  else if (power === NOVA) world.shots.push(...novaRing({ x: s.x, y: s.y }, shotSpeed(null))); // a ring from the ship's centre in place of the bolt (nova.js)
   else for (const deg of power === 'spread' || sup ? SPREAD : [0]) {
     const a = (deg * Math.PI) / 180;
     const shot = (power === 'trident' ? trident : bolt)(at.x, at.y, Math.sin(a) * speed, -Math.cos(a) * speed);
