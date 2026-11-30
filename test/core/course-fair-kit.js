@@ -3,6 +3,7 @@ import { ROLE } from '../../src/core/levels-2.js';
 import { PATH_NAMES } from '../../src/core/course-air.js';
 import { startCheck, RESPAWN_Y } from '../../src/core/course-check.js';
 import { GATE_DY_MAX, stopAt } from '../../src/core/course-hold.js';
+import { isBirdHold } from '../../src/core/course-bird.js';
 import { GROUND_R } from '../../src/core/course-ground.js';
 import { bandAt } from '../../src/core/course-terrain.js';
 import { SPAWN_Y, BAND_MIN, RESPAWN_SAFE, WALL_SLOPE_MAX, END_RUN, BOXES, SHARD, CRANE } from '../../src/core/course-kinds.js';
@@ -11,6 +12,7 @@ import { flats } from './course-fair-flats.js';
 import { highlands } from './course-fair-highlands.js';
 import { harbour, DRAGON_PATH, DRAGON_PATTERN } from './course-fair-harbour.js';
 import { kilns, PHOENIX_PATH, PHOENIX_PATTERN } from './course-fair-kilns.js';
+import { page } from './course-fair-page.js';
 import { rowsOf, courseRows, blocksOf, widestGap } from './course-fair-rows.js';
 
 // The data rules of a course (world 22), as one pure check. unfair(level) walks the level's `course` and returns what breaks them,
@@ -36,7 +38,8 @@ import { rowsOf, courseRows, blocksOf, widestGap } from './course-fair-rows.js';
 //   train, alone, gust   the Kite Highlands' rules (course-fair-highlands.js)
 //   dragon, fresh, crane   the Harbour of Bells' rules (course-fair-harbour.js)
 //   phoenix, bird, stack   the Kiln Downs' rules (course-fair-kilns.js)
-//   period, target, gate, reach   a hold's period is above 0, it has a gate, its gates are in [0, GATE_DY_MAX] (on the screen when the scroll stops, and
+//   page     Leg 7's rules (course-fair-page.js)
+//   period, target, gate, reach   a hold's period is above 0, it has a gate (but a hold with elder: 'bird', Leg 7's, has none), its gates are in [0, GATE_DY_MAX] (on the screen when the scroll stops, and
 //            clear of the HUD's panels: a gate's top edge at the stop is at HUD_BOTTOM or below) and in the band
 
 export const HARMLESS = ['stone']; // the kinds that never ram or fire, so they may stand in a quiet stretch
@@ -137,7 +140,7 @@ function ending({ length, spawns }) {
 function holds(course) {
   return course.spawns.flatMap((e, i) => (e.kind !== 'hold' ? [] : [
     ...need(e.period > 0, 'period', `hold #${i} has period ${e.period}`),
-    ...need(e.targets.length > 0, 'target', `hold #${i} has no gate`), // no gate to break: it never stops the scroll, and the land's end (landEnd) has no highest target
+    ...need(e.targets.length > 0 || isBirdHold(e), 'target', `hold #${i} has no gate`), // (the bird hold's elder is its target, and it breaks when the bird falls) no gate to break: it never stops the scroll, and the land's end (landEnd) has no highest target
     ...e.targets.flatMap((t, j) => [
       ...need(t.dy >= 0 && t.dy <= GATE_DY_MAX, 'gate', `hold #${i} gate ${j} has dy ${t.dy}, outside [0, ${GATE_DY_MAX}]`),
       ...need(inside(course, e.at + t.dy, t.x, GROUND_R), 'reach', `hold #${i} gate ${j} at x ${t.x} is not inside the band`),
@@ -147,5 +150,5 @@ function holds(course) {
 
 export function unfair(level) {
   const c = level.course;
-  return [...sorted(c), ...craft(c), ...hp(c), ...pillar(c), ...walls(c), ...band(c), ...buried(c), ...quiet(level), ...ending(c), ...holds(c), ...curtains(level), ...hedges(c), ...flats(c), ...highlands(c), ...harbour(c), ...kilns(c)];
+  return [...sorted(c), ...craft(c), ...hp(c), ...pillar(c), ...walls(c), ...band(c), ...buried(c), ...quiet(level), ...ending(c), ...holds(c), ...curtains(level), ...hedges(c), ...flats(c), ...highlands(c), ...harbour(c), ...kilns(c), ...page(c)];
 }
