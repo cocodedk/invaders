@@ -118,4 +118,11 @@ function cleared(fx, ev) {
   addPopup(fx, { x: MID_X, y: BONUS_Y, text: '+' + ev.bonus + ' BONUS', color: '#ffe14a', scale: 2, life: 2 });
 }
 
-export const FIGHT = { kill, explode, hit, fire: fireFor(fire), shipHit, shieldHit, nearMiss, bomb, waveClear, cleared };
+// Leg 7's prize (a million): big and pale gold over the clear's own bonus.
+export const PRIZE_POP = { y: BONUS_Y - 140, scale: 3.4, life: 3, color: '#fff6c8' };
+
+function prize(fx, ev) {
+  addPopup(fx, { x: MID_X, ...PRIZE_POP, text: '+' + ev.points.toLocaleString('en-US') });
+}
+
+export const FIGHT = { kill, explode, hit, fire: fireFor(fire), shipHit, shieldHit, nearMiss, bomb, waveClear, cleared, prize };

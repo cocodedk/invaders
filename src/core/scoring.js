@@ -86,7 +86,8 @@ export const speedOf = (time, par) => Math.round(100 * (1 + clamp((par - time) /
 
 // The level is cleared, wave level or boss alike: the round is tallied and the score becomes its total
 // (to the nearest 10). world.tally = { time, par, speed, base, bonus, bombBonus, lifeBonus, total,
-// medal }: base is what play earned, bonus the clear (and flawless) bonus. Returns the tally.
+// medal }: base is what play earned, bonus the clear (and flawless) bonus. A course's `prize` (Leg 7) goes on top of the
+// multiplied total, flat, and the tally has a `prize` key only then. Returns the tally.
 export function awardClear(world) {
   const { ship } = world;
   const time = world.t - INTRO;
@@ -96,9 +97,11 @@ export function awardClear(world) {
   const bonus = CLEAR_BONUS + (world.hits === 0 ? FLAWLESS_BONUS : 0);
   const bombBonus = ship.bombsUsed === 0 ? BOMB_POINTS * ship.bombs : 0;
   const lifeBonus = LIFE_POINTS * ship.lives;
-  const total = Math.round(((base + bonus + bombBonus + lifeBonus) * speed) / 10) * 10;
+  const prize = world.level.course?.prize ?? 0;
+  const total = Math.round(((base + bonus + bombBonus + lifeBonus) * speed) / 10) * 10 + prize;
   world.score = total;
   world.tally = { time, par, speed, base, bonus, bombBonus, lifeBonus, total, medal: ship.powersUsed === 0 };
+  if (prize > 0) world.tally.prize = prize;
   return world.tally;
 }
 

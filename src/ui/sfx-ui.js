@@ -71,6 +71,15 @@ export const UI = {
     hiss(a, { t: t + 0.46, type: 'highpass', f0: 7000, attack: 0.05, dur: 0.8, peak: 0.03 });
     return 2.4;
   },
+  prize(a) { // Leg 7's million: the clear's fanfare climbing a second time, to a high held chord
+    const t = a.t;
+    [0, 2, 4, 7, 9, 11].forEach((d, i) => note(a, d, 4, t + i * 0.09, 0.2));
+    [4, 7, 11].forEach((d) => note(a, d, 5, t + 0.6, 2.2, 0.8));
+    tone(a, { t: t + 0.6, f0: noteHz(a.kit, 0, 2), attack: 0.02, dur: 2.2, peak: 0.25 });
+    [0, 2, 4, 7, 9, 11].forEach((d, i) => tone(a, { t: t + 0.8 + i * 0.05, f0: noteHz(a.kit, d, 6), dur: 0.3, peak: 0.05 }));
+    hiss(a, { t: t + 0.6, type: 'highpass', f0: 7000, attack: 0.05, dur: 1.2, peak: 0.04 });
+    return 3;
+  },
   failed(a) { // a slow fall to the root, and a low drone left hanging
     [4, 2, 1, 0].forEach((d, i) => note(a, d, 4, a.t + i * 0.24, 0.4, 0.9));
     tone(a, { type: 'sawtooth', t: a.t + 0.9, f0: noteHz(a.kit, 0, 2), f1: noteHz(a.kit, 0, 2) * 0.97, attack: 0.1, dur: 1.6, peak: 0.08, cut: 500 });

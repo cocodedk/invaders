@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { FINALE_PRIZE } from '../../src/core/levels-8-kit.js';
 import { installElements } from './dom-kit.js';
 
 // The results card built on a few stand-in elements: which lines it shows.
@@ -22,6 +23,11 @@ const card = (o) => resultsScreen({ label: 'w1-1', score: 187450, stars: 2, best
 const text = (el) => el.children.map((k) => (typeof k === 'object' ? text(k) : k)).join('');
 const tallyOf = (o) => all(card(o).el).filter((e) => e.className.startsWith('tally-line')).map((e) => text(e));
 const T = { time: 48.9, par: 80, speed: 1.4, base: 60000, bonus: 5000, bombBonus: 0, lifeBonus: 0, total: 187450, medal: false };
+
+test('a prize shows as the last line, in seven digits', () => {
+  assert.equal(tallyOf({ tally: { ...T, prize: FINALE_PRIZE } }).at(-1), 'Prize +1,000,000');
+  assert.ok(!tallyOf({ tally: T }).some((l) => l.startsWith('Prize')));
+});
 
 test('the tally shows the time against the par and the speed, and a bonus line only when it was earned', () => {
   assert.deepEqual(tallyOf({ tally: T }), ['Time 0:48 · par 1:20 · ×1.40']);

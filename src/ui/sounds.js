@@ -140,6 +140,7 @@ export function eventSounds(events, world, play) {
         if (e.kind === THORN) play('brambleSnap', at(e)); // a twig cracks
         break;
       case 'groundHit': play('hit', { role: groundRole(e.kind), x: e.x }); break;
+      case 'prize': play('prize'); break; // Leg 7's million: the fanfare again, longer
       case 'ability': play('ability', { x: world.ship?.x }); break;
       case 'holdBreak': play('holdBreak'); break;
       case 'lasso': play('lasso', { x: e.x, count: e.shots + e.craft + e.ground + e.pickups }); break; // a bell for each thing the loop caught

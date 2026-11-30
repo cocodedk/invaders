@@ -15,5 +15,6 @@ export function tallyLines(t) {
   const lines = [`Time ${clock(t.time)} · par ${clock(t.par)} · ×${t.speed.toFixed(2)}`];
   if (t.bombBonus > 0) lines.push(bonusLine('Bombs unused', t.bombBonus, BOMB_POINTS));
   if (t.lifeBonus > 0) lines.push(bonusLine('Lives', t.lifeBonus, LIFE_POINTS));
+  if (t.prize > 0) lines.push(`Prize +${fmt(t.prize)}`);
   return lines;
 }
