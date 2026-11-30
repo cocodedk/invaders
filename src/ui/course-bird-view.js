@@ -136,12 +136,15 @@ export function wholeBird(x, y, rot, scale, rest) {
   return { parts: NOMINAL.map((o) => ({ x: x + unit(o).x, y: y + unit(o).y })), rot, scale, unit, feathers: FEATHERS, breath: 1, ...rest };
 }
 
-const shed = new WeakMap(); // body -> { left, falls: [{ j, at }] }: the feathers it had when last seen, and the ones falling from it
+const shed = new WeakMap(); // body -> { left, on, falls: [{ j, at }] }: the feathers it had when last seen, which slots had a feather on a living part then, and the ones falling
 function falling(ctx, body, f, t) {
   const left = feathersLeft(body.hp);
-  const m = shed.get(body) ?? { left, falls: [] };
-  for (let j = 0; j < FEATHERS; j++) if ((j * FALL_STRIDE) % FEATHERS >= left && (j * FALL_STRIDE) % FEATHERS < m.left) m.falls.push({ j, at: t });
+  const full = { ...f, feathers: FEATHERS };
+  const on = Array.from({ length: FEATHERS }, (_, j) => holds(full, j) === 'feather'); // a feather that was on a living part this frame
+  const m = shed.get(body) ?? { left, on, falls: [] };
+  for (let j = 0; j < FEATHERS; j++) if (m.on[j] && (j * FALL_STRIDE) % FEATHERS >= left && (j * FALL_STRIDE) % FEATHERS < m.left) m.falls.push({ j, at: t });
   m.left = left;
+  m.on = on;
   m.falls = m.falls.filter((d) => t >= d.at && t - d.at < FALL_SECS);
   shed.set(body, m);
   for (const { j, at } of m.falls) {

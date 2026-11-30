@@ -63,7 +63,7 @@ test('BIRD_N parts come together in one group, elder, from the body\'s fall down
   assert.deepEqual(birdPos(0), { x: BIRD_ORBIT.x + BIRD_RX, y: SPAWN_Y });
   assert.deepEqual(birdParts(0)[0], birdPos(0));
   const [b] = birdParts(0);
-  assert.deepEqual(birdParts(0).slice(2, 2 + BIRD_WINGS).map((p) => [p.x - b.x, p.y - b.y]), [1, -1, 2, -2, 3, -3].map((k) => [k * BIRD_WING_DX, 0]),
+  assert.deepEqual(birdParts(0).slice(2, 2 + BIRD_WINGS).map((p) => [p.x - b.x, p.y - b.y]), Array.from({ length: BIRD_WINGS }, (_, n) => (Math.floor(n / 2) + 1) * (n % 2 ? -1 : 1)).map((k) => [k * BIRD_WING_DX, 0]),
     'three wing parts a side, BIRD_WING_DX apart, so the discs reach the drawn wingtips');
   assert.equal(BIRD_N, 2 + BIRD_WINGS + 1, 'the body, the head, the wings and the tail');
 });

@@ -11,7 +11,7 @@ import { flyCourse, CLEAR_PARS } from './course-clear-kit.js';
 // or the course core changes on purpose.
 const leg = levelById('w22-7');
 const flight = flyCourse(leg, { bare: true });
-const LEG_7_CLEAR = { state: 'cleared', tick: 49289, score: 1685380, hash: '49289:1685380:d502f349059669af' };
+const LEG_7_CLEAR = { state: 'cleared', tick: 48695, score: 1643680, hash: '48695:1643680:c4bc8e0189b54c31' };
 
 test('the clear kit clears Leg 7 within its pars, the bird felled and the prize paid', () => {
   const { world, types, held } = flight;

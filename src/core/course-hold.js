@@ -63,9 +63,15 @@ export function washAway(world) {
 }
 
 // A dragon is one flight, its head (Leg 5), and a phoenix is one, its body (Leg 6).
-// Under a bird hold every group (a flock's motes, a train's kites, the bird's parts) is one flight.
-const oneFlight = (a, bird) => (bird ? a.group === undefined || a.i === 0 : (a.path !== 'dragon' && a.path !== 'phoenix') || a.i === 0);
-const airborne = (world, bird) => world.aliens.filter((a) => a.mode === 'path' && a.hp > 0 && oneFlight(a, bird)).length;
+// Under a bird hold every group (a flock's motes, a train's kites, the bird's parts) is one flight, however many of its members live.
+const oneFlight = (a) => (a.path !== 'dragon' && a.path !== 'phoenix') || a.i === 0;
+function airborne(world, bird) {
+  const live = world.aliens.filter((a) => a.mode === 'path' && a.hp > 0);
+  if (!bird) return live.filter(oneFlight).length;
+  const groups = [];
+  for (const a of live) if (a.group !== undefined && !groups.includes(a.group)) groups.push(a.group);
+  return live.filter((a) => a.group === undefined).length + groups.length;
+}
 const birdFlies = (world) => world.aliens.some((a) => a.path === 'bird' && a.i === 0 && a.hp > 0);
 // A hold with an elder lets no other flight come while the elder flies, nor while a dragon the player called flies with them.
 const elderBusy = (world, e) => (e.elder === true || e.elder === 'phoenix') && (world.course.ally !== null || world.aliens.some((a) => a.elder && a.i === 0 && a.hp > 0));

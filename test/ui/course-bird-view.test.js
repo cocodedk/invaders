@@ -159,6 +159,18 @@ test('revealOf is null until the bird hold breaks; then k runs 0 to 1 through th
   assert.equal(gold.length, B.BIRD_N + B.FEATHERS, 'every part and every feather, in gold');
 });
 
+test('a broken tail sheds no falling feathers when the body loses hp', () => {
+  const falls = (parts) => {
+    const b = parts[0];
+    draw(at(parts), 1);
+    b.hp = 1;
+    return feathers(draw(at(parts), 1.01)).length;
+  };
+  const whole = falls(bird());
+  const bare = falls(bird().filter((p) => p.i !== B.BIRD_N - 1));
+  assert.ok(bare > 0 && bare < whole, 'only the slots of parts still on the bird shed');
+});
+
 test('the view writes nothing to the world: the fight, the falling feathers and the reveal', () => {
   const w = fight();
   for (let k = 0; k < 3; k++) {

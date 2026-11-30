@@ -72,11 +72,11 @@ test('the body at hp 0 breaks the hold once, sets felled, washes the sky, and th
 
 test('the hold\'s flights keep coming while the body lives', () => {
   const w = fightOf();
-  assert.ok(until(w, () => others(w).length >= 2, 60 * HOLD_PERIOD), 'both flights came');
+  assert.ok(until(w, () => others(w).length >= 2, Math.ceil(HOLD_PERIOD / TICK)), 'both flights came');
   assert.ok(body(w).hp > 0);
   for (const a of others(w)) a.hp = 0;
   step(w);
-  assert.ok(until(w, () => others(w).length > 0, 60 * HOLD_PERIOD * 2), 'and come again');
+  assert.ok(until(w, () => others(w).length > 0, Math.ceil((HOLD_PERIOD * 2) / TICK)), 'and come again');
 });
 
 test('a flock flight counts as one flight, and the bird as one, within HOLD_FLIGHTS_MAX', () => {
@@ -86,6 +86,17 @@ test('a flock flight counts as one flight, and the bird as one, within HOLD_FLIG
   const many = fightOf(birdHold({ flights: Array(HOLD_FLIGHTS_MAX + 1).fill(FLOCK) }));
   step(many);
   assert.equal(groups(many, 'flock'), HOLD_FLIGHTS_MAX - 1, 'the bird takes one place');
+});
+
+test('a flock whose head mote is dead still counts as one flight', () => {
+  const w = fightOf(birdHold({ flights: Array(HOLD_FLIGHTS_MAX + 1).fill(FLOCK) }));
+  step(w);
+  const full = groups(w, 'flock');
+  assert.equal(full, HOLD_FLIGHTS_MAX - 1);
+  for (const a of w.aliens) if (a.path === 'flock' && a.i === 0) a.hp = 0;
+  assert.ok(w.aliens.some((a) => a.path === 'flock' && a.hp > 0), 'the rest of each flock lives');
+  seconds(w, HOLD_PERIOD);
+  assert.equal(groups(w, 'flock'), full, 'no flight came past the cap');
 });
 
 test('a death mid-fight takes the leg back to its start after RESPAWN_DELAY, and the hold stops again whole', () => {
