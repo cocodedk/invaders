@@ -13,7 +13,7 @@ import { FEATHER_SIZE, FEATHER_KINDS, featherSprite } from './course-sprites-bir
 import { drawFigure, wholeBird, liftOf } from './course-bird-view.js';
 
 export const FLYOVER_Y = (HUD_BOTTOM + HOLD_Y) / 2; // screen y of the crossing: below the HUD's panels, above where a hold stands
-export const FLYOVER_SCALE = 0.45; // the bird's size up there, of its size in the fight
+const FLYOVER_SCALE = 0.45; // the bird's size up there, of its size in the fight
 export const FLYOVER_DROPS = 5; // feathers it sheds a crossing, one of each kind
 const DRIFT = { vy: 150, sway: 24, rate: 2.2, spin: 1.6 }; // a peeled feather: px/s it sinks, px and rad/s it swings, rad/s it turns
 const FEATHER_SCALE = 0.6; // a peeled feather's size, of a feather on the fight's bird

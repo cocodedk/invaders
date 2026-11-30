@@ -26,13 +26,13 @@ export const WIND_PX = 3; // px a wing is drawn back at the top of the wind-up
 export const GLIDE_LIFT = 0.35; // the lift of the glide's beat at its top, of a full lift
 export const GLIDE_RATE = 0.45; // beats a second
 const BREATH = { amp: 0.04, rate: 0.5 }; // the breast's swell, of its size, and breaths a second
-export const FALL_STRIDE = 7; // feather j is drawn while (j * FALL_STRIDE) % FEATHERS < feathersLeft: prime to FEATHERS, so the gaps scatter over the bird
+const FALL_STRIDE = 7; // feather j is drawn while (j * FALL_STRIDE) % FEATHERS < feathersLeft: prime to FEATHERS, so the gaps scatter over the bird
 export const FALL_SECS = 1.2; // s a lost feather takes to fade as it falls
 const FALL = { vy: 220, spin: 3 }; // and the px/s it drops, the rad/s it turns
 const FEATHER_FOLD = 0.25; // how much shorter a wing's feathers are seen when it is fully lifted
 const GOLD_ALPHA = 0.7; // how strongly the reveal's gold covers the paper
 export const REVEAL_PX = END_RUN * 0.75; // px of the run-out over which the grey drains to gold, so it is whole before the leg clears
-export const REVEAL_SCALE = 0.45; // the revealed bird's size beside the glider, of its size in the fight
+const REVEAL_SCALE = 0.45; // the revealed bird's size beside the glider, of its size in the fight
 const BESIDE = { dx: 230, dy: -40, margin: 130 }; // px: where it flies beside the glider, and how far it keeps from the screen's sides
 const HEADING = Math.PI / 2; // the way the bird faces: down the screen
 const NOMINAL = birdParts(0).map((p, i, all) => ({ x: p.x - all[0].x, y: p.y - all[0].y })); // each part's place from the body
@@ -48,7 +48,7 @@ export const SLOTS = [...RIGHT.map(mirror).toReversed(), ...fan(6, 8, -21, 6, 14
 const kick = makeKick(FLINCH_PX, FLINCH_SECS);
 export const windOf = (body) => clamp(1 - (body.cool ?? Infinity) / BIRD_FAN_WIND, 0, 1); // 0 at rest to 1 as the fan comes
 export const liftOf = (body, t) => Math.max(windOf(body), GLIDE_LIFT * (0.5 - 0.5 * Math.cos(TAU * GLIDE_RATE * t)));
-export const wingStep = (lift) => Math.round(lift * (WING_STEPS - 1));
+const wingStep = (lift) => Math.round(lift * (WING_STEPS - 1));
 
 // Where part `a` is drawn at time t ({ x, y }), `body` its group's body. Exported for tests.
 export function birdPose(a, body, t) {

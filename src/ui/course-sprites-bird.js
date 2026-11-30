@@ -40,20 +40,20 @@ export function paintBody(g) { // the breast: a broad oval with its shaded lower
   }
 }
 
-export const BEAK = [[-11, 36], [11, 36], [8, 52], [2, 66], [-3, 60], [-7, 50]]; // the hooked beak, below the head, its tip curling
+const BEAK = [[-11, 24], [11, 24], [8, 40], [2, 54], [-3, 48], [-7, 38]]; // the hooked beak, below the head, its tip curling
 export function paintHead(g) { // a neck from the body, the head, the beak and two violet eyes
-  path(g, [[-24, -40], [24, -40], [20, 6], [-20, 6]]);
+  path(g, [[-24, -52], [24, -52], [20, -6], [-20, -6]]);
   outline(g, PAL.kiteShade, 2.2);
-  shadow(g, () => circle(g, 0, 12, 30));
-  circle(g, 0, 12, 30);
+  shadow(g, () => circle(g, 0, 0, 30));
+  circle(g, 0, 0, 30);
   outline(g, PAL.kite, 2.4);
-  ellipse(g, 6, 16, 18, 22);
+  ellipse(g, 6, 4, 18, 22);
   g.fillStyle = PAL.kiteShade;
   g.fill();
   path(g, BEAK);
   outline(g, PAL.stone, 2);
   for (const s of [-1, 1]) {
-    circle(g, s * 15, 18, 5);
+    circle(g, s * 15, 6, 5);
     g.fillStyle = PAL.violet;
     g.fill();
   }
