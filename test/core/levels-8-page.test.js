@@ -21,7 +21,7 @@ const { speed, length, spawns, flyovers, lands, gusts } = leg.course;
 const hold = spawns.at(-1);
 const MINUTES_6 = 360; // s: the leg's length, as the spec asks
 const LENGTH_SLACK = 30; // s either way
-const SPEED_MAX = 260; // px/s
+const [SPEED_MIN, SPEED_MAX] = [250, 260]; // px/s: about 250, as the spec asks
 const STRETCHES = 6;
 // What each stretch brings back first: an air path or a ground kind, by stretch.
 const NEW = [['turret', THORN], ['flock', SHARD], ['train'], ['dragon', CRANE], ['phoenix', STACK]];
@@ -49,7 +49,7 @@ test('Leg 7 starts with all six abilities, has no lantern, drops the nova and pa
 test('Leg 7 is harder than Leg 6, scrolls faster, at about 250 px/s for about six minutes', () => {
   assert.ok(difficulty(22, 7) > difficulty(22, 6));
   assert.equal(leg.d, difficulty(22, 7));
-  assert.ok(speed > six.course.speed && speed >= 250 && speed <= SPEED_MAX, `${speed} px/s`);
+  assert.ok(speed > six.course.speed && speed >= SPEED_MIN && speed <= SPEED_MAX, `${speed} px/s`);
   assert.ok(Math.abs(length / speed - MINUTES_6) <= LENGTH_SLACK, `${(length / speed).toFixed(0)} s of scroll`);
 });
 
@@ -91,5 +91,5 @@ test('Leg 7 breaks no data rule and keeps the stones and the ground of the pacin
 
 // A swallowed entry once slipped through; re-take this number from `levelById('w22-7').course.spawns.length` when the course data is changed on purpose.
 test('Leg 7 keeps every spawn it was authored with', () => {
-  assert.equal(spawns.length, 732);
+  assert.equal(spawns.length, 777);
 });

@@ -14,7 +14,7 @@ import { FLY_5, FLY_6, STRETCH_5, STRETCH_6 } from './levels-8-page-3.js';
 const PAGE_SEED = 301130;
 const BIRD_AT = 86600; // the anchor of the bird's hold: the scroll stops 380 px on (course-hold.js stopAt)
 // [at, land]: stretch 1 over the valley and then the wood, each later one over its own leg's land, the sixth and the hold on the Last Page. Each `at`
-// is a multiple of a ground strip (course-land-valley.js STRIP_SPAN, 360 px), so a strip has one land (course-fair-page.js): a stretch's land is 40.
+// is a multiple of a ground strip (course-land-valley.js STRIP_SPAN), so a strip has one land (course-fair-page.js).
 const LANDS = [
   [0, LAND_VALLEY], [7200, LAND_WOOD], [14400, LAND_FLATS], [28800, LAND_HIGHLANDS], [43200, LAND_HARBOUR], [57600, LAND_KILNS], [72000, LAND_PAGE],
 ];
@@ -29,11 +29,11 @@ const GUSTS = [
 
 const BIRD_HOLD = {
   // The Thirty-Feather Bird: no gate, the bird is the target (course-bird.js); while it flies the Hush of every leg comes round in turn, every `period` s.
-  kind: 'hold', at: BIRD_AT, period: 15, elder: 'bird', targets: [],
+  kind: 'hold', at: BIRD_AT, period: 10, elder: 'bird', targets: [],
   flights: [
-    { t: 1, role: 'u', path: 'hang', x: 700, pattern: 'curtain' }, { t: 4, role: 'g', path: 'flock', x: 1300, pattern: 'aimed' },
-    { t: 7, role: 'u', path: 'train', x: 960, pattern: 'aimed' }, { t: 10, role: 'u', path: 'dragon', x: 1300, pattern: 'heavy' },
-    { t: 13, role: 'a', path: 'phoenix', x: 700, pattern: 'rain' },
+    { t: 1, role: 'u', path: 'hang', x: 700, pattern: 'curtain' }, { t: 3, role: 'g', path: 'flock', x: 1300, pattern: 'aimed' },
+    { t: 5, role: 'u', path: 'train', x: 960, pattern: 'aimed' }, { t: 7, role: 'u', path: 'dragon', x: 1300, pattern: 'heavy' },
+    { t: 9, role: 'a', path: 'phoenix', x: 700, pattern: 'rain' },
   ],
 };
 
