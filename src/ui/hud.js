@@ -80,16 +80,16 @@ function wave(ctx, world, look) {
 }
 
 // A course has neither waves nor a boss: the leg it is (the level's number), and the lanterns lit of the ones it holds
-// (course.lit of the checkpoints in its spawns), a small lantern before the count, dim until the first is lit.
+// (course.lit of the checkpoints in its spawns), a small lantern before the count, dim until the first is lit; none if it holds none (Leg 7).
 function course(ctx, world, look) {
   const { level } = world;
-  let total = 0;
-  for (const e of level.course.spawns) if (e.kind === 'checkpoint') total++;
+  const total = level.course.spawns.filter((e) => e.kind === 'checkpoint').length;
   const lit = world.course.lit;
   const x = W / 2 + 20;
   panel(ctx, W / 2 - 150, TOP, 300, PH);
   label(ctx, worldName(level).toUpperCase(), W / 2, CAP, 'center', look.palette.accent);
   text(ctx, `LEG ${level.index}`, W / 2 - 128, MAIN, 32, '#ffffff', 'left', 900);
+  if (!total) return;
   ctx.fillStyle = lit ? look.palette.accent : 'rgba(255,255,255,0.2)';
   ctx.beginPath();
   ctx.ellipse(x, MAIN, 9, 12, 0, 0, TAU);

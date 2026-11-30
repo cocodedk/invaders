@@ -22,6 +22,24 @@ function hud(lives, bombs) {
   };
 }
 
+test('a course with no checkpoint shows its leg and no lantern counter; the legs with one still show it', () => {
+  const texts = (id) => {
+    const world = createWorld(levelById(id));
+    const { ctx, calls } = recorder();
+    drawHud(ctx, world, LOOKS[0], {}, 0);
+    return { texts: calls.filter(([k]) => k === 'fillText').map((c) => c[1]), ellipses: calls.filter(([k]) => k === 'ellipse').length };
+  };
+  for (const id of ['w22-1', 'w22-6']) {
+    const h = texts(id);
+    assert.ok(h.texts.some((t) => /^\d+ \/ \d+$/.test(t)), `${id}: the lantern count`);
+    assert.ok(h.ellipses > 0, `${id}: the lantern`);
+  }
+  const last = texts('w22-7');
+  assert.ok(last.texts.includes('LEG 7') || last.texts.some((t) => t.startsWith('LEG ')), 'the leg stays');
+  assert.ok(!last.texts.some((t) => /^\d+ \/ \d+$/.test(t)), 'no count');
+  assert.equal(last.ellipses, 0, 'no lantern');
+});
+
 test('up to 3, lives and bombs keep their three slots, the missing ones drawn empty', () => {
   const base = hud(3, 3);
   assert.equal(base.bombs, 3);

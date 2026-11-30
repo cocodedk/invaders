@@ -1,6 +1,6 @@
 # World 22, Leg 7: the Last Page and the Thirty-Feather Bird — design
 
-Status: the owner's asks (2026-11-30), approved in conversation; he then said "yes just do it. no more questions", so every call below that he did
+Status: built, local (branch `world-22-leg-7`, not pushed), waiting for the owner's flight. The owner's asks (2026-11-30), approved in conversation; he then said "yes just do it. no more questions", so every call below that he did
 not make is marked **(my call)** and listed in the report for him to overrule. Branch `world-22-leg-7`, cut from `main` (cfc1e1c).
 Parent designs: `docs/superpowers/specs/2026-11-22-world-22-journey-design.md` (R74) and the Leg 2-6 designs beside it, the pacing, arsenal and
 trophy designs of 2026-11-29. Everything they say holds here unless this file says otherwise.
@@ -66,13 +66,13 @@ This leg ends the journey: the spec's "the world grows a level at a time and nev
 
 - Leg 7's spawns hold no `checkpoint`. The last life lost rebuilds the leg from its start: score 0, lives `LIVES`, the six abilities, every
   entry spawning again. The rules that assume a lantern (the quiet stretch before one, the respawn screen) simply find none; any rule kit that
-  requires one skips Leg 7 by its data, never by its id.
+  requires one skips Leg 7 by its data, never by its id. The HUD likewise hides the lantern icon and its count for a course whose spawns hold no checkpoint.
 - A death after the bird has fallen is no respawn (stepRespawn's existing rule): the leg runs out and clears, prize included. Said in the report.
 
 ### The nova (core, Leg 7 only)
 
 - A power `'nova'` (`NOVA` in kinds.js), timed like the arsenal's powers (their duration constant), shown as a pickup and in the HUD as they are.
-- **Drops:** a level may name its own drop list, `level.course.powers`; Leg 7's is `POWERS_22` plus `NOVA`. Every other level has none
+- **Drops:** a level may name its own drop list, `level.course.powers`; Leg 7's is `POWERS_22` plus `NOVA` listed `NOVA_WEIGHT` (3) times, so about a quarter of its drops are one. Its pickup pop-up says RING SHOT. Every other level has none
   and draws from `DROPS` as before, so no other level's rng draws change. Carriers and crates drop it as they drop the others.
 - **Fire:** while it runs, each time the gun would fire its shot, it fires `NOVA_N` shots instead, evenly round the circle from the glider,
   the first straight up, each at the plain shot's speed and damage. It obeys the gun's cadence (and auto-fire, F).
@@ -89,13 +89,13 @@ This leg ends the journey: the spec's "the world grows a level at a time and nev
   the list; it costs no hash.
 - **The finale, a hold with `elder: 'bird'` and no gates.** When the scroll stops the bird comes down and the hold breaks when it falls (the
   one new hold rule; the data check allows a gateless hold only with this elder). Like the elder phoenix (course-elder-phoenix.js) it is parts in
-  `world.aliens` whose places are a pure function of its clock and the orbit (no rng): body, head, two wings either side, a tail fan. It
+  `world.aliens` whose places are a pure function of its clock and the orbit (no rng): nine parts (`BIRD_N` = 9): body, head, three wings a side, a tail fan. It
   counts as one flight, but, unlike the other elders, the hold's flights keep coming while it flies, an earlier leg's Hush in turn (Smudges,
   Flocks, a Kite Train, a dragon, a phoenix), within `HOLD_FLIGHTS_MAX`.
 - **Its attacks,** a pure function of its clock and hp: it circles over the band, sheds fans of feather shots (the existing `'rain'`
   pattern), and below half its hp it flies faster and fans denser. Body hp `BIRD_HP` (tens of seconds of steady fire); wings and tail soak
   shots aimed at the body.
-- **Thirty feathers:** the view draws thirty feathers on it and one falls away each time the body loses `BIRD_HP / 30` (read from hp: no
+- **Thirty feathers:** its flight feathers (11 a wing, 8 in the tail), which the view draws, and one falls away each time the body loses `BIRD_HP / 30` (read from hp: no
   state). At 0 every part folds (`'birdFall'`), the hold breaks, the flood washes the sky as every hold break does.
 - **The reveal (view):** as it falls the grey drains off and the bird is drawn again in the glider's own gold ribbon line, coloured in, and it
   flies up beside the glider through the run-out.
@@ -106,8 +106,8 @@ This leg ends the journey: the spec's "the world grows a level at a time and nev
 ### The prize (core)
 
 - `level.course.prize`, Leg 7's set to `FINALE_PRIZE` = 1,000,000, is added to the clear bonus when the leg clears (world-step.js, the
-  `'cleared'` event's `bonus`), flat, never multiplied by the combo. A big pop-up and a fanfare say it.
-- The medal and par for Leg 7 come from its measured run (pars.js's script), prize included; the HUD, results and Cinema show seven digits;
+  `'cleared'` event's `bonus`), flat, never multiplied by the combo. It has its own `'prize'` event and big pop-up (react-fight.js) and a fanfare, apart from the `'cleared'` bonus pop-up.
+- The medal and par for Leg 7 come from `parOf` like every leg's, prize included; the HUD, results and Cinema show seven digits;
   stored bests take it.
 
 ### The leg (direction for the data)
