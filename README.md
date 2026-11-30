@@ -31,7 +31,7 @@ a colossal ten-headed king on a flying throne whose heads grow back until the ve
 Wanderlight, the twenty-second, changes the game: a small light in a paper glider flies up a land that is only a pencil sketch, and the
 ground scrolls under it. The ground weapon is a seed, dropped as you fire, that bursts into colour and breaks what stands on the ground;
 your shots break the enemy's bullets in the air; a lantern is a checkpoint, and the last life lost sends you back to the last one lit.
-It has seven legs: Dawn Valley, which ends on the Grey Gate, the Pencil Wood, which ends on the Grey Thicket, the Mirror Flats, the Kite Highlands, the Harbour of Bells, the Kiln Downs, and the Last Page, where the journey ends with the Thirty-Feather Bird. The last leg has a power-up found nowhere else, the nova, which fires a ring of shots all round the glider, and clearing it earns a prize of 1,000,000 points.
+It has seven legs: Dawn Valley, which ends on the Grey Gate, the Pencil Wood, which ends on the Grey Thicket, the Mirror Flats, the Kite Highlands, the Harbour of Bells, the Kiln Downs, and the Last Page. The journey ends there, with a fight against the Thirty-Feather Bird. The last leg has a power-up found nowhere else, the nova, which fires a ring of shots all round the glider. Clearing it earns 1,000,000 points.
 
 Clear a level and the game cuts a movie trailer from your own run, title cards and all. The Cinema
 on the title screen keeps your best run of every level. Lose one and you get the blooper instead.

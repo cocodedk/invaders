@@ -61,8 +61,8 @@ d diver, u gunner, a armored, c carrier). A carrier row holds `cols` carriers, s
 narrow. `test/core/levels.test.js` enforces the data rules (3-5 waves, at most 40 aliens a wave, a
 carrier on every wave level, four formations a world).
 
-World 22 (Wanderlight) has no waves and no boss: `levels-8.js` holds its levels (Leg 2's data in `levels-8-wood.js`, the shorthand both use in `levels-8-kit.js`), which are courses (`course(seed, data)`, a top-down scroll; the data
-rules are `test/core/course-fair-kit.js`'s), 112 levels in all with the 105 above. It grew a leg at a time, and the journey ends with the seventh (Leg 1, Dawn Valley, Leg 2, the Pencil Wood, Leg 3, the Mirror Flats, Leg 4, the Kite Highlands, Leg 5, the Harbour of Bells, Leg 6, the Kiln Downs, and Leg 7, the Last Page, whose star is the Thirty-Feather Bird, with the nova power-up and a 1,000,000-point prize for the clear), each leg
+World 22 (Wanderlight) has no waves and no boss level: `levels-8.js` holds its levels (Leg 2's data in `levels-8-wood.js`, the shorthand both use in `levels-8-kit.js`), which are courses (`course(seed, data)`, a top-down scroll; the data
+rules are `test/core/course-fair-kit.js`'s), 112 levels in all with the 105 above. It grew a leg at a time to seven legs (Leg 1, Dawn Valley, Leg 2, the Pencil Wood, Leg 3, the Mirror Flats, Leg 4, the Kite Highlands, Leg 5, the Harbour of Bells, Leg 6, the Kiln Downs, Leg 7, the Last Page), the last the journey's end: Leg 7 closes on the Thirty-Feather Bird, fought in a hold, with the nova power-up and a 1,000,000-point prize (`FINALE_PRIZE`) for the clear. Each leg
 one place, one new obstacle, one new kind of Hush and one ability the light finds in itself; the design is
 `docs/superpowers/specs/2026-11-22-world-22-journey-design.md` (ruling R74). Its story words (the captions in `src/fx/react-story.js`, the trailer's last
 card) are the owner's, approved word for word: change them only when he does.
