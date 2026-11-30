@@ -12,7 +12,8 @@ import { IDLE } from './world-kit.js';
 // Measuring). The ship cannot be hit, the fire button is held, and the pointer goes to
 //   the nearest ground target it can still hurt that stands ahead of the seeds' landing line inside the band: its x, and the row a
 //   seed dropped from there lands on it (a seed falls SEED_REACH px ahead of the ship), kept on the respawn line or above; or
-//   with none, the middle of the band, on the respawn line.
+//   with none, the bird's body (Leg 7's hold) while it flies, its x on the respawn line; or
+//   with neither, the middle of the band, on the respawn line.
 // So the ship's own fire (its shots and the seeds, both held on the target's column) is all it takes to break the gates of a hold, and
 // the proof is that it does.
 
@@ -27,19 +28,22 @@ export function steer(world) {
   const ahead = course.ground.filter((g) => hurtable(g) && open(g) && g.y <= RESPAWN_Y - SEED_REACH);
   const g = ahead.reduce((best, o) => (best === null || o.y > best.y ? o : best), null); // the nearest: the lowest on the screen
   if (g) return { ...IDLE, fire: true, target: { x: Math.round(g.x), y: Math.round(Math.min(RESPAWN_Y, g.y + SEED_REACH)) } };
+  const body = world.aliens.find((a) => a.path === 'bird' && a.i === 0 && a.hp > 0);
+  if (body) return { ...IDLE, fire: true, target: { x: Math.round(body.x), y: RESPAWN_Y } };
   const { left, right } = bandAt(data, course.dist + SPAWN_Y - ship.y);
   return { ...IDLE, fire: true, target: { x: Math.round((left + right) / 2), y: RESPAWN_Y } };
 }
 
 // The level flown until it is cleared, or for CLEAR_PARS pars: { world, types (the types of the events there were, in a Set),
-// held (did a hold stand at any tick) }.
-export function flyCourse(level) {
+// held (did a hold stand at any tick) }. `bare` takes every pickup off the field each tick, so the flight never catches a power.
+export function flyCourse(level, { bare = false } = {}) {
   const world = createWorld(level);
   const types = new Set();
   let held = false;
   for (let i = 0; i < (CLEAR_PARS * parOf(level)) / TICK && world.state !== 'cleared'; i++) {
     world.ship.invuln = Infinity;
     stepWorld(world, TICK, steer(world));
+    if (bare) world.pickups.length = 0;
     held ||= world.course.held !== null;
     for (const e of world.events) types.add(e.type);
     world.events.length = 0;

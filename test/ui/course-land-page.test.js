@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { paintStrip, STRIP_SPAN, data } from './course-land-kit.js';
+import { levelById } from '../../src/core/levels.js';
 import { recorder, sink } from './dom-kit.js';
 import { landOf, landAt } from '../../src/ui/course-lands.js';
 import { paintPage, RULE_GAP, SLANTS } from '../../src/ui/course-land-page.js';
@@ -58,4 +59,10 @@ test('the page paints only parchment ruling: lines in the guides\' ink, no scene
   const again = recorder();
   paintPage(again.ctx, false, 3, SEED);
   assert.deepEqual(again.calls.map((c) => [...c]), calls.map((c) => [...c]), 'pencil and colour bake the same');
+});
+
+test('every strip of Leg 7 bakes in pencil and in colour, on whichever land it lies', () => {
+  const leg = levelById('w22-7');
+  const strips = Math.ceil(leg.course.length / STRIP_SPAN);
+  for (let k = 0; k <= strips; k++) for (const painted of [false, true]) paintStrip(recorder().ctx, painted, k, leg.seed, leg.course);
 });
