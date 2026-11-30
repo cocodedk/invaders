@@ -11,27 +11,33 @@ export const BAR = [4, 20]; // px, the bar's width and length, as the mockup's
 const HALO = '255,225,150'; // the mockup's halo colour (rgb), and how strong it starts
 const HALO_A = 0.6;
 const CORE = '#fffaf0'; // warm white
+const NOVA_CORE = '#f2b01e'; // the nova's bolt: a gold core (the nova pickup's colour, looks/w22.js)
+const NOVA_HALO = '255,190,70';
 
-export const boltSprite = () => cached('wanderBolt', BOLT_W, BOLT_H, (g) => {
+// A bolt: a bar with a pencil edge and a soft halo at its head, in the colours given.
+const bake = (key, halo, core) => cached(key, BOLT_W, BOLT_H, (g) => {
   const mid = BOLT_W / 2;
-  g.fillStyle = rad(g, mid, HEAD, 0, HEAD, [[0, `rgba(${HALO},${HALO_A})`], [1, `rgba(${HALO},0)`]]);
+  g.fillStyle = rad(g, mid, HEAD, 0, HEAD, [[0, `rgba(${halo},${HALO_A})`], [1, `rgba(${halo},0)`]]);
   g.fillRect(0, 0, BOLT_W, HEAD * 2);
   const [w, len] = BAR;
-  g.fillStyle = pencil(0.7); // the pencil edge
+  g.fillStyle = pencil(0.7);
   g.fillRect(mid - w / 2 - 1.2, HEAD - 1.2, w + 2.4, len + 2.4);
-  g.fillStyle = CORE;
+  g.fillStyle = core;
   g.fillRect(mid - w / 2, HEAD, w, len);
 });
 
+export const boltSprite = () => bake('wanderBolt', HALO, CORE);
+export const novaBoltSprite = () => bake('wanderNovaBolt', NOVA_HALO, NOVA_CORE);
+
 // Every plain shot in shots (a side shot, a trident or a mirror bolt is drawn by its own file), as a bolt turned to its flight.
 export function drawBolts(ctx, shots) {
-  const sprite = boltSprite();
+  const [plain, nova] = [boltSprite(), novaBoltSprite()];
   for (const p of shots) {
     if (p.broadside || p.trident || p.mirror || OWN_SHOTS.includes(p.pattern)) continue; // the arsenal's own (shots-arsenal.js) and the Flock's motes (trophy-view.js)
     ctx.save();
     ctx.translate(p.x, p.y);
     ctx.rotate(Math.atan2(p.vy, p.vx) + Math.PI / 2);
-    ctx.drawImage(sprite, -BOLT_W / 2, -HEAD);
+    ctx.drawImage(p.nova ? nova : plain, -BOLT_W / 2, -HEAD);
     ctx.restore();
   }
 }

@@ -1,13 +1,32 @@
 // World 22's four new pickup icons (pickup-skins.js ICONS[22]), ~30 px across, centred, plain paths (the HUD draws them every frame too):
-// the sound wave's arcs, the flame's tongue, a missile and the stealth charge's decoy (a dashed ring round a small ship).
+// the nova's sun wheel, the sound wave's arcs, the flame's tongue, a missile and the stealth charge's decoy (a dashed ring round a small ship).
 import { TAU } from '../core/math.js';
-import { SONIC, FLAME, MISSILES, STEALTH } from '../core/kinds.js';
+import { SONIC, FLAME, MISSILES, STEALTH, NOVA } from '../core/kinds.js';
 
 const WAVES = [8, 14, 20]; // radii of the sound wave's arcs
 const WAVE_SPAN = 0.75; // rad each side of straight up
 const DASHES = 8;
+const RAYS = 12; // rays of the nova's sun wheel
+const RAY_FROM = 7; // px, where a ray starts and ends
+const RAY_TO = 17;
 
 export const ICONS22 = {
+  [NOVA](g, color) { // a sun wheel: a disc ringed by rays
+    g.strokeStyle = color;
+    g.lineWidth = 3;
+    g.lineCap = 'round';
+    for (let i = 0; i < RAYS; i++) {
+      const a = (i * TAU) / RAYS;
+      g.beginPath();
+      g.moveTo(Math.cos(a) * RAY_FROM, Math.sin(a) * RAY_FROM);
+      g.lineTo(Math.cos(a) * RAY_TO, Math.sin(a) * RAY_TO);
+      g.stroke();
+    }
+    g.fillStyle = color;
+    g.beginPath();
+    g.arc(0, 0, 5, 0, TAU);
+    g.fill();
+  },
   [SONIC](g, color) {
     g.strokeStyle = color;
     g.lineWidth = 3.5;
