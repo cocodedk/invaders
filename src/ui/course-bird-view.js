@@ -1,0 +1,163 @@
+// World 22, Leg 7: the Thirty-Feather Bird alive (aliens/index.js hands every part on the 'bird' path here), and its reveal. UI only, art only: nothing
+// here writes the world, the hit boxes are the core's discs, and a part is never drawn more than LIFE_MAX_PX from where the core puts it (SWAY_PX + FLINCH_PX
+// + WIND_PX stay within it). The bird faces the glider (down the screen) and never turns, as the core lays it out (course-bird.js). A pose is a pure function
+// of the parts and the time t, bar two memories: the hp a part had when last seen (the flinch) and the feathers the body had (the ones falling away).
+//   sway      a part slides a little across its way, each a little later than the one before
+//   breath    the breast swells and settles, scaled about its own middle
+//   flinch    a hit throws the part back (up the screen) by FLINCH_PX and it settles over FLINCH_SECS; a hit on the body shakes every part
+//   wings     a slow glide's beat (GLIDE_LIFT of a full lift) and, through the last BIRD_FAN_WIND before a fan, a full lift, the wings drawn back by WIND_PX
+//   feathers  the body's feathersLeft(hp) of the FEATHERS slots are drawn, a kind of Hush in turn; the rest fall away in the order FALL_STRIDE gives
+// The reveal: once the bird hold has broken (the flood takes the parts), the bird is drawn whole again, the grey draining into the glider's gold as the
+// run-out scrolls REVEAL_PX, its feathers growing back in gold, and it turns and flies up beside the glider. Cached sprites only: no gradient and no shadow blur a frame.
+import { BIRD_N, BIRD_ORBIT, BIRD_FAN_WIND, FEATHERS, feathersLeft, isBirdHold, birdParts } from '../core/course-bird.js';
+import { lastHoldBroken, stopAt } from '../core/course-hold.js';
+import { END_RUN } from '../core/course-kinds.js';
+import { WIDTH } from '../core/kinds.js';
+import { TAU, clamp } from '../core/math.js';
+import { PAL } from './wander-kit.js';
+import { makeKick, place, tinted } from './course-creature-kit.js';
+import { BIRD_SIZE, FEATHER_SIZE, FEATHER_LEN, FEATHER_KINDS, WING_STEPS, bodySprite, headSprite, innerSprite, outerSprite, tailSprite, featherSprite } from './course-sprites-bird.js';
+
+export const SWAY_PX = 3; // px: how far a part slides across its way
+const SWAY = { px: SWAY_PX, rate: 1.3, phase: 0.7 }; // its px, its rad/s and the rad between one part's slide and the next's
+export const FLINCH_PX = 6; // px: a hit's kick, at its first moment
+export const FLINCH_SECS = 0.25; // s: its time constant
+export const WIND_PX = 3; // px a wing is drawn back at the top of the wind-up
+export const GLIDE_LIFT = 0.35; // the lift of the glide's beat at its top, of a full lift
+export const GLIDE_RATE = 0.45; // beats a second
+const BREATH = { amp: 0.04, rate: 0.5 }; // the breast's swell, of its size, and breaths a second
+export const FALL_STRIDE = 7; // feather j is drawn while (j * FALL_STRIDE) % FEATHERS < feathersLeft: prime to FEATHERS, so the gaps scatter over the bird
+export const FALL_SECS = 1.2; // s a lost feather takes to fade as it falls
+const FALL = { vy: 220, spin: 3 }; // and the px/s it drops, the rad/s it turns
+const FEATHER_FOLD = 0.25; // how much shorter a wing's feathers are seen when it is fully lifted
+const GOLD_ALPHA = 0.7; // how strongly the reveal's gold covers the paper
+export const REVEAL_PX = END_RUN * 0.75; // px of the run-out over which the grey drains to gold, so it is whole before the leg clears
+export const REVEAL_SCALE = 0.45; // the revealed bird's size beside the glider, of its size in the fight
+const BESIDE = { dx: 230, dy: -40, margin: 130 }; // px: where it flies beside the glider, and how far it keeps from the screen's sides
+const HEADING = Math.PI / 2; // the way the bird faces: down the screen
+const NOMINAL = birdParts(0).map((p, i, all) => ({ x: p.x - all[0].x, y: p.y - all[0].y })); // each part's place from the body
+
+const WINGS = { 2: 1, 3: -1, 4: 1, 5: -1 }; // the wings, and the side each is on (+1 right)
+// The FEATHERS slots, from the left wing's tip over the tail to the right wing's tip: [part, x, y, angle, length] about that part's place, the angle the
+// way it points from quill to tip (the bird faces +y, so a flight feather points back, toward -y).
+const fan = (part, n, x0, dx, y, a0, da, len) => Array.from({ length: n }, (_, k) => [part, x0 + dx * k, y, a0 + da * k, len]);
+const RIGHT = [...fan(2, 5, -56, 27, -46, -1.62, 0.05, 0.5), ...fan(4, 6, -36, 22, -30, -1.3, 0.25, 1.15)];
+const mirror = ([part, x, y, a, len]) => [part + 1, -x, y, Math.PI - a, len];
+export const SLOTS = [...RIGHT.map(mirror).toReversed(), ...fan(6, 8, -21, 6, 14, -2.2, 0.17, 0.85), ...RIGHT];
+
+const kick = makeKick(FLINCH_PX, FLINCH_SECS);
+export const windOf = (body) => clamp(1 - (body.cool ?? Infinity) / BIRD_FAN_WIND, 0, 1); // 0 at rest to 1 as the fan comes
+export const liftOf = (body, t) => Math.max(windOf(body), GLIDE_LIFT * (0.5 - 0.5 * Math.cos(TAU * GLIDE_RATE * t)));
+export const wingStep = (lift) => Math.round(lift * (WING_STEPS - 1));
+
+// Where part `a` is drawn at time t ({ x, y }), `body` its group's body. Exported for tests.
+export function birdPose(a, body, t) {
+  const back = Math.min(FLINCH_PX, kick(a, t) + (a === body ? 0 : kick(body, t)));
+  const p = place(a, t, HEADING, SWAY, () => back);
+  if (WINGS[a.i]) p.y -= WIND_PX * windOf(body);
+  return p;
+}
+
+const gold = tinted('birdGold', BIRD_SIZE, GOLD_ALPHA);
+const goldFeather = tinted('birdGoldFeather', FEATHER_SIZE, GOLD_ALPHA);
+const featherOf = (j) => { const kind = FEATHER_KINDS[j % FEATHER_KINDS.length]; return [featherSprite(kind), goldFeather, kind]; }; // slot j's feather: a kind of Hush in turn
+function blit(ctx, [img, tint, key], x, y, f, sx = 1, sy = 1) { // a sprite about (x, y) in the figure's frame f, gold (its tint) at f.gold
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(f.rot);
+  ctx.scale(f.scale * sx, f.scale * sy);
+  const at = -(tint === gold ? BIRD_SIZE : FEATHER_SIZE) / 2;
+  if (f.gold < 1) ctx.drawImage(img, at, at);
+  if (f.gold > 0) {
+    ctx.globalAlpha = f.gold;
+    ctx.drawImage(tint(key, img, PAL.gold), at, at);
+  }
+  ctx.restore();
+}
+
+// Where slot j is in the figure f: its part's place (the body's, offset, when that part is gone) plus the slot's offset, turned and scaled with the figure.
+function slotAt(f, j) {
+  const [part, x, y, a, len] = SLOTS[j];
+  const anchor = f.parts[part] ?? { x: f.parts[0].x + f.unit(NOMINAL[part]).x, y: f.parts[0].y + f.unit(NOMINAL[part]).y };
+  const fold = WINGS[part] ? 1 - FEATHER_FOLD * f.lift : 1; // a lifted wing's feathers are seen shorter
+  const o = f.unit({ x: x * fold + (Math.cos(a) * FEATHER_LEN * len * fold) / 2, y: y + (Math.sin(a) * FEATHER_LEN * len * fold) / 2 });
+  return { x: anchor.x + o.x, y: anchor.y + o.y, a, len: len * fold };
+}
+
+const LAYERS = [6, 2, 3, 4, 5, 0, 1]; // the order the parts are drawn: the tail, the arms, the hands, the body, the head
+// The bird as a figure f: { parts (each part's place or null), lift, breath, feathers (how many), rot, scale, gold, unit (offset -> screen offset) }.
+export function drawFigure(ctx, f) {
+  const fig = { rot: 0, scale: 1, gold: 0, ...f };
+  for (let j = 0; j < FEATHERS; j++) {
+    if ((j * FALL_STRIDE) % FEATHERS >= fig.feathers) continue;
+    const s = slotAt(fig, j);
+    blit(ctx, featherOf(j), s.x, s.y, { ...fig, rot: fig.rot + s.a }, s.len, 1);
+  }
+  const step = wingStep(fig.lift);
+  for (const i of LAYERS) {
+    const p = fig.parts[i];
+    if (!p) continue;
+    const side = WINGS[i] ?? 1;
+    const [img, key] = i === 0 ? [bodySprite(), 'body'] : i === 1 ? [headSprite(), 'head'] : i === 6 ? [tailSprite(), 'tail']
+      : i < 4 ? [innerSprite(step), `inner${step}`] : [outerSprite(step), `outer${step}`];
+    const b = i === 0 ? fig.breath : 1;
+    blit(ctx, [img, gold, key], p.x, p.y, fig, side * b, b);
+  }
+}
+
+const turned = (rot, scale) => ({ x, y }) => ({ x: scale * (x * Math.cos(rot) - y * Math.sin(rot)), y: scale * (x * Math.sin(rot) + y * Math.cos(rot)) });
+// The whole bird at (x, y), turned by rot and scaled: its parts at the core's offsets from the body.
+export function wholeBird(x, y, rot, scale, rest) {
+  const unit = turned(rot, scale);
+  return { parts: NOMINAL.map((o) => ({ x: x + unit(o).x, y: y + unit(o).y })), rot, scale, unit, feathers: FEATHERS, breath: 1, ...rest };
+}
+
+const shed = new WeakMap(); // body -> { left, falls: [{ j, at }] }: the feathers it had when last seen, and the ones falling from it
+function falling(ctx, body, f, t) {
+  const left = feathersLeft(body.hp);
+  const m = shed.get(body) ?? { left, falls: [] };
+  for (let j = 0; j < FEATHERS; j++) if ((j * FALL_STRIDE) % FEATHERS >= left && (j * FALL_STRIDE) % FEATHERS < m.left) m.falls.push({ j, at: t });
+  m.left = left;
+  m.falls = m.falls.filter((d) => t >= d.at && t - d.at < FALL_SECS);
+  shed.set(body, m);
+  for (const { j, at } of m.falls) {
+    const s = slotAt(f, j);
+    const age = t - at;
+    ctx.globalAlpha = 1 - age / FALL_SECS;
+    blit(ctx, featherOf(j), s.x, s.y + FALL.vy * age, { ...f, rot: s.a + FALL.spin * age, gold: 0 }, s.len, 1);
+  }
+  ctx.globalAlpha = 1;
+}
+
+// Every bird of `aliens` (the live parts on the 'bird' path), at time t.
+export function drawBird(ctx, aliens, t) {
+  const live = aliens.filter((a) => a.path === 'bird' && a.hp > 0);
+  for (const body of live.filter((a) => a.i === 0)) {
+    const parts = Array(BIRD_N).fill(null);
+    for (const a of live) if (a.group === body.group) parts[a.i] = birdPose(a, body, t);
+    const f = { parts, unit: (o) => o, lift: liftOf(body, t), breath: 1 + BREATH.amp * Math.sin(TAU * BREATH.rate * t), feathers: feathersLeft(body.hp), rot: 0, scale: 1, gold: 0 };
+    drawFigure(ctx, f);
+    falling(ctx, body, f, t);
+  }
+}
+
+const ease = (k) => k * k * (3 - 2 * k);
+// The reveal, { k, x, y } or null: null until the leg's last hold, a bird hold, has broken; then k runs 0 to 1 (grey to gold) over REVEAL_PX of the
+// run-out and the bird eases from BIRD_ORBIT to beside the glider.
+export function revealOf(world) {
+  const spawns = world.level?.course?.spawns;
+  const e = spawns?.findLast((s) => s.kind === 'hold');
+  if (!e || !isBirdHold(e) || !lastHoldBroken(world)) return null;
+  const k = clamp((world.course.dist - stopAt(e)) / REVEAL_PX, 0, 1);
+  const ship = world.ship ?? BIRD_ORBIT;
+  const to = { x: clamp(ship.x + BESIDE.dx, BESIDE.margin, WIDTH - BESIDE.margin), y: ship.y + BESIDE.dy };
+  const s = ease(k);
+  return { k, x: BIRD_ORBIT.x + (to.x - BIRD_ORBIT.x) * s, y: BIRD_ORBIT.y + (to.y - BIRD_ORBIT.y) * s };
+}
+
+export function drawBirdReveal(ctx, world, t) {
+  const r = revealOf(world);
+  if (!r) return;
+  const s = ease(r.k);
+  drawFigure(ctx, wholeBird(r.x, r.y, Math.PI * s, 1 + (REVEAL_SCALE - 1) * s, { lift: liftOf({}, t), gold: r.k, feathers: Math.round(FEATHERS * r.k) })); // its feathers come back in gold
+}
