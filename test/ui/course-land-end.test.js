@@ -58,6 +58,7 @@ test('the land ends past the last hold of the course, or, with no hold, at its l
   assert.equal(landEnd({ length: 9000, spawns: [hold(100, 10), hold(300, 5, 50, 20)] }), 300 + HOLD_Y, 'the last hold, the top of the screen at its stop');
   assert.equal(landEnd({ length: 9000, spawns: [hold(100, 10), hold(300, 5, HOLD_Y, 20)] }), 300 + HOLD_Y + END_MARGIN, 'or the margin past its highest target, if that is further');
   assert.equal(landEnd({ length: 9000, spawns: [{ kind: 'stone', at: 5000 }] }), 9000);
+  assert.equal(landEnd({ length: 9000, spawns: [hold(100, 10), { kind: 'hold', at: 300, elder: 'bird', targets: [] }] }), 300 + HOLD_Y, 'a bird hold, with no gates: the top of the screen at its stop');
 });
 
 test('no tree or field stands past the end, and the land before it keeps its own', () => {

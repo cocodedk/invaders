@@ -73,7 +73,8 @@ const courseParts = ({ course }) => {
     ...(course.abilities.includes('lasso') ? ['lasso', round(course.lassoCool)] : []), // Leg 3's lasso rest, once held, else nothing is added
     ...(course.fire ? ['fire', round(course.fire.t), round(course.fire.x), round(course.fire.y), round(course.fire.a), course.fire.trail.length] : []),
     ...(course.kindled > 0 ? ['kindled', course.kindled] : []), // Leg 6's kindles, once any
-    ...hedgeParts(course)];
+    ...hedgeParts(course),
+    ...(course.felled ? ['felled'] : [])]; // Leg 7's bird, once it has fallen
 };
 
 // World 22's arsenal, on the ship, when any of it is in play (a world without it adds nothing): the stealth charges and clock and where the decoy
