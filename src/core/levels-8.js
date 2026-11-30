@@ -1,5 +1,5 @@
 // Level data for world 22 (Wanderlight): its levels are courses (course.js) in place of waves or a boss, one a leg of the journey: Leg 1 here, Dawn
-// Valley, and Leg 2 in levels-8-wood.js. The shorthand both use is in levels-8-kit.js, where `course(seed, data)` and the shape of a leg's `data` are
+// Valley, Leg 2 in levels-8-wood.js, and so on to Leg 7, the last, in levels-8-page.js. The shorthand both use is in levels-8-kit.js, where `course(seed, data)` and the shape of a leg's `data` are
 // described. A leg's data must break none of the rules of test/core/course-fair-kit.js, which levels-8.test.js and levels-8-wood.test.js run on it.
 import { WIDTH as W } from './kinds.js';
 import { hpFor, END_RUN } from './course-kinds.js';

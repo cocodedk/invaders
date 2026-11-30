@@ -20,7 +20,7 @@ Decided by the owner in this conversation:
 - **Hardcore (their addition):** an option to "start over" and play the journey for real. Levels unlock only
   as they are cleared, and the whole journey is **one run**: lives carry over from level to level instead of
   resetting to 3, and at 0 lives the run goes back to level 1 with no abilities (their pick "1").
-- **Length:** open-ended. The world grows a level at a time and never needs an ending.
+- **Length:** open-ended when decided; the world grew a leg at a time. The seventh leg, the Last Page, is the last (2026-11-30): the journey ends there.
 - **Hits (their pick "B", 2026-11-22):** a hit works as in every other world: it costs a life, the ship blinks,
   and play goes on from where it is. Only when the last life is gone does the leg go back to the last
   checkpoint, with the lives refilled. In Normal a leg can never be lost; only Hardcore makes failing cost.
