@@ -4,7 +4,7 @@ import { LIVES } from '../../src/core/ship.js';
 import { RESPAWN_DELAY } from '../../src/core/course-check.js';
 import { lastHoldBroken, HOLD_FLIGHTS_MAX } from '../../src/core/course-hold.js';
 import { FLOCK_N } from '../../src/core/course-flock.js';
-import { BIRD_HP, BIRD_ORBIT, isBirdHold } from '../../src/core/course-bird.js';
+import { BIRD_HP, birdPos, isBirdHold } from '../../src/core/course-bird.js';
 import { stateHash } from '../../src/core/state-hash.js';
 import { TICK, step, seconds, ofType, bulletOnShip } from './world-kit.js';
 import { flight, until, FAST, HOLD_PERIOD, WAIT, kite, hold, stopOf, legLength, legStanding } from './course-kit.js';
@@ -25,14 +25,14 @@ const fightOf = (e = birdHold(), opts = {}) => {
 };
 const lastLife = (w) => Object.assign(w.ship, { lives: 1, invuln: 0 });
 
-test('the scroll stops within a tick of the line, and one bird body comes, whole, on its orbit', () => {
+test('the scroll stops within a tick of the line, and one bird body comes, whole, at the top of its fall', () => {
   const e = birdHold();
   assert.ok(isBirdHold(e) && !isBirdHold(hold()) && !isBirdHold(hold({ elder: true })));
   const w = flight([e], { speed: FAST, length: legLength(e) });
   assert.ok(until(w, () => w.course.held), 'the scroll stops with no gate');
   assert.ok(w.course.dist >= stopOf(e) && w.course.dist - FAST * TICK < stopOf(e));
   assert.equal(bodies(w).length, 1);
-  assert.deepEqual([body(w).hp, body(w).x, body(w).y, body(w).elder], [BIRD_HP, BIRD_ORBIT.x, BIRD_ORBIT.y, true]);
+  assert.deepEqual([body(w).hp, body(w).x, body(w).y, body(w).elder], [BIRD_HP, birdPos(0).x, birdPos(0).y, true]);
   const { dist } = w.course;
   step(w, WAIT);
   assert.equal(w.course.dist, dist, 'and stands still while the bird lives');

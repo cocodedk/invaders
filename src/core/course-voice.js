@@ -63,7 +63,7 @@ export function callDragon(world, head, poly) {
 function act(world, p, i) {
   stopBullets(world, p);
   for (const a of world.aliens) {
-    if (a.hp <= 0 || !touches(p, a, ALIEN_R)) continue;
+    if (a.hp <= 0 || a.path === 'bird' || !touches(p, a, ALIEN_R)) continue; // the Thirty-Feather Bird is never cut (course-bird.js)
     if (a.path === 'dragon' && a.i === 0 && i !== 0) continue; // a hostile head folds only before the ally's head
     if (a.path === 'dragon' && a.i === 0) hurtAlien(world, a, a.hp);
     else cutAlien(world, a);

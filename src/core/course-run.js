@@ -19,7 +19,7 @@ import { canKindle, kindle } from './course-kindle.js';
 //              `washed` = WET_SECS (s), which counts down by dt and is deleted at 0, and no wet ink hurts it while it has it. Each wash leaves a
 //              colour mark on the land under the object, { x, at, r: RUN_MARK_R }, and says 'runBurst' { x, y } at it. The land is dragged under the
 //              wet brush: at the scroll's speed a rope is over a stone for under a second, so the ink, not the moment of the loop, does the work.
-//   wet ink    while a segment's w is under WET_SECS, a live air craft whose disc touches it is cut: killed outright (score, combo, drops as
+//   wet ink    while a segment's w is under WET_SECS, a live air craft (not a dragon's head, nor a part of the Thirty-Feather Bird) whose disc touches it is cut: killed outright (score, combo, drops as
 //              any kill), saying 'brushCut' { x, y } beside its 'kill'. Ink still stops enemy shots wet or dry; dry it is ordinary ink.
 
 export const RUN_HOPS = 2; // segments the colour moves a tick: about 1,900 px/s
@@ -110,7 +110,7 @@ export function stepRun(world, dt) {
   const wet = line.filter((s) => s.w < WET_SECS);
   for (const s of wet) washAt(world, mid(s));
   for (const a of world.aliens) {
-    if (a.hp <= 0 || (a.path === 'dragon' && a.i === 0)) continue; // a dragon's head is never cut
+    if (a.hp <= 0 || (a.path === 'dragon' && a.i === 0) || a.path === 'bird') continue; // a dragon's head and the Thirty-Feather Bird are never cut
     if (wet.some((l) => segDist2(l.x1, l.y1, l.x2, l.y2, a.x, a.y) <= ALIEN_R ** 2)) cutAlien(world, a);
   }
 }

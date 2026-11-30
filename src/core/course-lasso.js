@@ -73,7 +73,7 @@ export function closeLoop(world) {
     b.life = 0;
     b.near = true;
   }
-  const craft = aliens.filter((a) => a.hp > 0 && a.path !== 'dragon' && inside(poly, a.x, a.y)); // a loop slips off a dragon
+  const craft = aliens.filter((a) => a.hp > 0 && a.path !== 'dragon' && a.path !== 'bird' && inside(poly, a.x, a.y)); // a loop slips off a dragon and the Thirty-Feather Bird
   for (const a of craft) hurtAlien(world, a, a.hp);
   const before = pickups.length; // what a crate lets go in this catch lies past it, and is caught too
   const ground = course.ground.filter((g) => canHurt(g) && holds(poly, g));
