@@ -19,7 +19,7 @@ test('a level lists its own drops: a course power list wins, w22-1 to w22-6 and 
   assert.ok(powersFor({ world: 22, course: { powers: [...POWERS_22, NOVA] } }).includes(NOVA));
   assert.ok(!POWERS_22.includes(NOVA));
   for (const l of LEVELS) {
-    if (l.id === 'w22-7') continue;
+    if (l.course?.powers) continue; // a course that lists its own drops (Leg 7) may list the nova
     assert.ok(!powersFor(l).includes(NOVA), l.id);
   }
   for (let i = 1; i <= 6; i++) assert.deepEqual(powersFor(levelById('w22-' + i)), POWERS_22);

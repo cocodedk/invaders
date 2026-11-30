@@ -2,8 +2,9 @@
 // the core never reads the id): course-land-art.js bakes a strip with its fill, painter and the line the blank past the land's end leads on from, course-view.js
 // fills the rock, and draws what lies over the land (the night), course-objects.js draws a hold's gates.
 //   landAt(courseData, row) -> id   the id of the land under a row of the course
+//   landShares(courseData, lo, hi) -> Map   the share of the rows [lo, hi] each land covers, so a land's `back` can fade with it
 //   landOf(id) -> { fill, paint, lineX, rock, gate: { sprite(awake), eye }, back }   fill: the strip's colour; rock: the rock's fill; eye: a gate's pupil opens
-//                                             with it; back: draws over the land, under every threat (undefined for most)
+//                                             with it; back(ctx, course, t, ship, share): draws over the land, under every threat, faded by the share of the screen the land covers (undefined for most)
 import { PAL } from './wander-kit.js';
 import { LAND_WOOD, LAND_HIGHLANDS, LAND_HARBOUR, LAND_KILNS, LAND_FLATS, LAND_PAGE } from '../core/levels-8-kit.js';
 import { riverAt, paintValley } from './course-land-valley.js';
@@ -36,4 +37,14 @@ const LANDS = {
 export const landOf = (id) => LANDS[id] ?? VALLEY;
 // The land under a row of the course: a course's `lands` ([[at, id], ...], by `at`, on multiples of STRIP_SPAN so a strip has one land) says where each
 // land begins, the last entry at or below the row wins; before the first, or with no `lands`, it is the course's `land`.
+// The share of the rows [lo, hi] each land covers (a Map of id to 0..1), by the same rule as landAt: a land holds the rows from its `at` to the next entry's.
+export function landShares(courseData, lo, hi) {
+  const starts = [[-Infinity, courseData.land], ...(courseData.lands ?? [])];
+  const shares = new Map();
+  starts.forEach(([at, id], i) => {
+    const covered = Math.min(hi, starts[i + 1]?.[0] ?? Infinity) - Math.max(lo, at);
+    if (covered > 0) shares.set(id, (shares.get(id) ?? 0) + covered / (hi - lo));
+  });
+  return shares;
+}
 export const landAt = (courseData, row) => courseData.lands?.findLast(([at]) => at <= row)?.[1] ?? courseData.land;

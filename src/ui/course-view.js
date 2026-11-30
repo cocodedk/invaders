@@ -13,7 +13,7 @@
 import { W, H } from './sprites.js';
 import { TAU } from '../core/math.js';
 import { bandAt } from '../core/course-terrain.js';
-import { MID_Y } from '../core/kinds.js';
+import { MID_Y, HEIGHT } from '../core/kinds.js';
 import { SPAWN_Y } from '../core/course-kinds.js';
 import { SEED_REACH, SEED_FALL } from '../core/course-seed.js';
 import { drawObjects } from './course-objects.js';
@@ -24,7 +24,7 @@ import { drawGusts } from './course-gust-view.js';
 import { PAL, SHADOW_DEEP, pencil } from './wander-kit.js';
 import { edgeOf, SIDES } from './course-land-rock.js';
 import { LINE_INK, LINE_WIDTH } from './course-land-end.js';
-import { landOf, landAt } from './course-lands.js';
+import { landOf, landAt, landShares } from './course-lands.js';
 
 export const WALL_STEP = 32; // px of the course (of `at`) between the rows the rock's edge is drawn through, besides one row on every keyframe
 const SEED_DROP = 80; // px above the ground a seed starts its fall
@@ -123,7 +123,7 @@ export function drawCourse(ctx, cv, world, t) {
   for (const side of sides) rockFill(ctx, rows, side, land.rock);
   drawLand(ctx, cv.land, world);
   for (const side of sides) rockEdge(ctx, rows, side);
-  land.back?.(ctx, course, t, world.ship); // Leg 6: the warm night, under every threat, and a few fireflies
+  for (const [id, share] of landShares(world.level.course, SPAWN_Y + course.dist - HEIGHT, SPAWN_Y + course.dist)) landOf(id).back?.(ctx, course, t, world.ship, share); // Leg 6: the warm night, under every threat, and a few fireflies, faded by the share of the screen that is kilns
   drawGusts(ctx, world, t);
   drawObjects(ctx, world, t);
   drawCourseLine(ctx, course);

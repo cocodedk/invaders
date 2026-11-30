@@ -112,6 +112,21 @@ test('the night is a warm indigo (blue over red over green) with a gold cast and
   assert.equal(glowAt(leg6), 1, 'one soft glow under the glider');
 });
 
+test('the night fades with the share of the screen that is kilns: a whole share draws at the alpha it found, less is scaled and restored', () => {
+  const w = createWorld(leg6, leg6.seed);
+  const alphas = (share) => {
+    const r = recorder();
+    const seen = [];
+    r.ctx.globalAlpha = 1;
+    const plain = r.ctx.drawImage;
+    r.ctx.drawImage = function (...a) { if (a[1] === 0 && a[2] === 0) seen.push(this.globalAlpha); return plain.apply(this, a); };
+    K.drawNight(r.ctx, w.course, 0, w.ship, share);
+    return { seen, after: r.ctx.globalAlpha };
+  };
+  assert.deepEqual(alphas(1), { seen: [1], after: 1 });
+  assert.deepEqual(alphas(0.25), { seen: [0.25], after: 1 });
+});
+
 test('the fireflies are a pure function of the scroll and the time, K.FIREFLIES of them, on the screen, and they blink and drift', () => {
   const a = K.fireflies(100, 1);
   assert.equal(a.length, K.FIREFLIES);

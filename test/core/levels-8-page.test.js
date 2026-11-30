@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { JOURNEY } from '../../src/core/levels-8.js';
 import { LEVELS, levelById, reelName } from '../../src/core/levels.js';
 import { difficulty } from '../../src/core/difficulty.js';
-import { NOVA, POWERS_22 } from '../../src/core/kinds.js';
+import { NOVA, NOVA_WEIGHT, POWERS_22 } from '../../src/core/kinds.js';
 import { END_RUN, SHARD, CRANE, STACK, THORN } from '../../src/core/course-kinds.js';
 import { stopAt } from '../../src/core/course-hold.js';
 import { isBirdHold } from '../../src/core/course-bird.js';
@@ -42,7 +42,7 @@ test('levels-8.js has seven legs and the seventh is w22-7: a course named Leg 7,
 test('Leg 7 starts with all six abilities, has no lantern, drops the nova and pays the finale prize', () => {
   assert.deepEqual(leg.course.starts, ['seed', 'line', 'lasso', 'brush', 'voice', 'light']);
   assert.ok(spawns.every((e) => e.kind !== 'checkpoint'));
-  assert.deepEqual(leg.course.powers, [...POWERS_22, NOVA]);
+  assert.deepEqual(leg.course.powers, [...POWERS_22, ...Array(NOVA_WEIGHT).fill(NOVA)]);
   assert.equal(leg.course.prize, FINALE_PRIZE);
 });
 

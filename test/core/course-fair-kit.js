@@ -140,7 +140,10 @@ function ending({ length, spawns }) {
 function holds(course) {
   return course.spawns.flatMap((e, i) => (e.kind !== 'hold' ? [] : [
     ...need(e.period > 0, 'period', `hold #${i} has period ${e.period}`),
-    ...need(e.targets.length > 0 || isBirdHold(e), 'target', `hold #${i} has no gate`), // (the bird hold's elder is its target, and it breaks when the bird falls) no gate to break: it never stops the scroll, and the land's end (landEnd) has no highest target
+    // A hold needs a gate to break: without one it never stops the scroll and the land's end (landEnd) has no highest target. The bird hold is the one
+    // exception: its elder is its target, and the hold breaks when the bird falls.
+    ...need(e.targets.length > 0 || isBirdHold(e), 'target', `hold #${i} has no gate`),
+    ...need(!isBirdHold(e) || (i === course.spawns.length - 1 && course.spawns.filter(isBirdHold).length === 1), 'bird', `the bird hold #${i} is not the course's only bird hold and its last entry (course.felled is one flag for the whole course)`),
     ...e.targets.flatMap((t, j) => [
       ...need(t.dy >= 0 && t.dy <= GATE_DY_MAX, 'gate', `hold #${i} gate ${j} has dy ${t.dy}, outside [0, ${GATE_DY_MAX}]`),
       ...need(inside(course, e.at + t.dy, t.x, GROUND_R), 'reach', `hold #${i} gate ${j} at x ${t.x} is not inside the band`),

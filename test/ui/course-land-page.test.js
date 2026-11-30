@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { paintStrip, STRIP_SPAN, data } from './course-land-kit.js';
 import { levelById } from '../../src/core/levels.js';
 import { recorder, sink } from './dom-kit.js';
-import { landOf, landAt } from '../../src/ui/course-lands.js';
+import { landOf, landAt, landShares } from '../../src/ui/course-lands.js';
 import { paintPage, RULE_GAP, SLANTS } from '../../src/ui/course-land-page.js';
 import { GUIDE_INK } from '../../src/ui/course-land-end.js';
 import { LAND_VALLEY, LAND_WOOD, LAND_PAGE } from '../../src/core/levels-8-kit.js';
@@ -24,6 +24,14 @@ function firstFill(c, painted, k) {
   paintStrip(ctx, painted, k, SEED, c);
   return calls.find((x) => x.op === 'fillRect').fill;
 }
+
+test('landShares: each land has its share of the rows by the rule of landAt, and a one-land course is all its land', () => {
+  const c = { land: 'a', lands: [[0, 'b'], [100, 'c']] };
+  assert.deepEqual([...landShares(c, 50, 150)], [['b', 0.5], ['c', 0.5]]);
+  assert.deepEqual([...landShares(c, -40, 60)], [['a', 0.4], ['b', 0.6]]);
+  assert.deepEqual([...landShares(c, 100, 200)], [['c', 1]]);
+  assert.deepEqual([...landShares({ land: 'a' }, 0, 1080)], [['a', 1]]);
+});
 
 test('landAt picks the last entry at or below the row, else the course land', () => {
   assert.equal(landAt(course, 0), LAND_VALLEY);

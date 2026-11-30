@@ -57,10 +57,14 @@ export function fireflies(dist, t) {
   return out;
 }
 
-export function drawNight(ctx, course, t, ship) {
+// share: how much of the screen is the kilns' land (1 on a leg that is all kilns), the night fading in and out as the land scrolls on and off.
+export function drawNight(ctx, course, t, ship, share = 1) {
+  const alpha = ctx.globalAlpha;
+  if (share < 1) ctx.globalAlpha = alpha * share;
   ctx.drawImage(nightSprite(), 0, 0);
-  if (ship?.alive) addGlow(ctx, glow(PAL.lamp), ship.x, ship.y, GLIDER_GLOW_R, GLIDER_GLOW_ALPHA);
-  for (const [x, y, a] of fireflies(course.dist, t)) addGlow(ctx, glow(PAL.fireflyGold), x, y, FIREFLY_R, a);
+  if (share < 1) ctx.globalAlpha = alpha;
+  if (ship?.alive) addGlow(ctx, glow(PAL.lamp), ship.x, ship.y, GLIDER_GLOW_R, GLIDER_GLOW_ALPHA * share);
+  for (const [x, y, a] of fireflies(course.dist, t)) addGlow(ctx, glow(PAL.fireflyGold), x, y, FIREFLY_R, a * share);
 }
 
 // A stack w x h: the box exactly that, in a sprite that holds its outline and shadow, laid like a pillar; brick courses and a dark mouth on top.

@@ -3,7 +3,7 @@
 // and no lantern (the last life lost starts the leg over). Each stretch flies over the land of the leg it brings back, and the sixth, everything at once,
 // and the hold are on the Last Page. The stretches are in levels-8-page-1.js, -2.js and -3.js; this has the walls, the lands, the gust lanes, the hold and
 // the leg. The set-pieces span rows, so the stretches are sorted into one list once, the hold last.
-import { WIDTH as W, NOVA, POWERS_22 } from './kinds.js';
+import { WIDTH as W, NOVA, NOVA_WEIGHT, POWERS_22 } from './kinds.js';
 import { END_RUN } from './course-kinds.js';
 import { stopAt } from './course-hold.js';
 import { course, FINALE_PRIZE, LAND_VALLEY, LAND_WOOD, LAND_FLATS, LAND_HIGHLANDS, LAND_HARBOUR, LAND_KILNS, LAND_PAGE } from './levels-8-kit.js';
@@ -44,7 +44,7 @@ const LEG_7 = {
   land: LAND_PAGE,
   lands: LANDS,
   flyovers: [FLY_1, FLY_2, FLY_3, FLY_4, FLY_5, FLY_6],
-  powers: [...POWERS_22, NOVA],
+  powers: [...POWERS_22, ...Array(NOVA_WEIGHT).fill(NOVA)], // the nova is the leg's own gun: it stays a random drop, listed NOVA_WEIGHT times
   prize: FINALE_PRIZE,
   walls: WALLS,
   gusts: GUSTS,

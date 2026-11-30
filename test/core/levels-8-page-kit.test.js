@@ -60,6 +60,19 @@ test('the same flights on a gated hold still fail, and a gated hold with no targ
   assert.deepEqual(rulesOf(holdWith({ targets: [] })), ['target']);
 });
 
+test('a course has at most one bird hold, and it is its last entry (course.felled is one flag)', () => {
+  const bird = { elder: 'bird', targets: [], flights: flightsOf() };
+  const data = structuredClone(FAIR_COURSE);
+  const last = Object.assign(data.spawns.at(-1), bird);
+  assert.ok(!rulesOf(courseLevel(data)).includes('bird'));
+  data.spawns.splice(-1, 0, { ...structuredClone(last), at: last.at - 3000 });
+  assert.ok(rulesOf(courseLevel(data)).includes('bird'), 'two bird holds');
+  const lone = structuredClone(FAIR_COURSE);
+  lone.spawns.push({ ...structuredClone(lone.spawns.at(-1)), at: lone.spawns.at(-1).at + 3000 });
+  Object.assign(lone.spawns.at(-2), bird);
+  assert.ok(rulesOf(courseLevel(lone)).includes('bird'), 'a bird hold with an entry after it');
+});
+
 test('lands: a boundary off a multiple of STRIP_SPAN fails, one on it passes', () => {
   assert.deepEqual(landRows({ lands: [[0, 'a'], [2 * STRIP_SPAN, 'b']] }), []);
   assert.equal(landRows({ lands: [[0, 'a'], [STRIP_SPAN + 1, 'b']] }).length, 1);

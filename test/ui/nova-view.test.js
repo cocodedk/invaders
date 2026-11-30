@@ -36,15 +36,17 @@ test('a nova bolt is drawn with the gold sprite, a plain one with the plain spri
   assert.notEqual(novaBoltSprite(), boltSprite());
 });
 
+// How many oscillators the pickup chime starts for a power kind.
+const oscillatorsFor = (kind) => {
+  const nodes = [];
+  const mk = (k) => () => { const n = node({ kind: k, start() {}, stop() {} }); nodes.push(n); return n; };
+  const ctx = {};
+  for (const k of ['Gain', 'BiquadFilter', 'Oscillator', 'BufferSource', 'WaveShaper']) ctx[`create${k}`] = mk(k);
+  const a = { ctx, t: 1, out: mk('Out')(), noise: {}, kit: kitFor(look.music) };
+  POWER.pickup(a, { kind });
+  return nodes.filter((x) => x.kind === 'Oscillator').length;
+};
+
 test('the nova pickup sounds a chord of its own, not the plain chime', () => {
-  const make = (kind) => {
-    const nodes = [];
-    const mk = (k) => () => { const n = node({ kind: k, start() {}, stop() {} }); nodes.push(n); return n; };
-    const ctx = {};
-    for (const k of ['Gain', 'BiquadFilter', 'Oscillator', 'BufferSource', 'WaveShaper']) ctx[`create${k}`] = mk(k);
-    const a = { ctx, t: 1, out: mk('Out')(), noise: {}, kit: kitFor(look.music) };
-    POWER.pickup(a, { kind });
-    return nodes.filter((x) => x.kind === 'Oscillator').length;
-  };
-  assert.notEqual(make(NOVA), make('spread'));
+  assert.notEqual(oscillatorsFor(NOVA), oscillatorsFor('spread'));
 });
