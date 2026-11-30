@@ -20,6 +20,7 @@ import { drawFlourishes } from './flourish.js';
 import { drawBunkers } from './bunkers-view.js';
 import { drawPickups } from './pickups-view.js';
 import { drawAliens } from './aliens/index.js';
+import { drawBirdReveal } from './course-bird-view.js';
 import { warmAliens } from './aliens/bake.js';
 import { drawBoss } from './bosses/index.js';
 import { warmBoss } from './bosses/bake.js';
@@ -118,6 +119,7 @@ function field(ctx, v, world, fx, t, env, amb) {
   drawBoss(ctx, world, look, t, q); // under the aliens: minions launch from it and fly over it (R27)
   drawBodies(ctx, world, look, t, false); // world 19: the dizzy toys, under every live alien (bodies-view.js)
   drawAliens(ctx, world, look, t);
+  if (world.course) drawBirdReveal(ctx, world, fx, t); // world 22, Leg 7: the bird drawn again in gold from where it fell (fx.birdFall)
   drawDarkness(ctx, env);
   drawPickups(ctx, world, look, t);
   drawLasers(ctx, world, look, t);

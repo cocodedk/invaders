@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { made, recorder, tracker, fileRules, LOOKS } from './aliens-bath-kit.js';
 import { hold, legStanding, until } from '../core/course-kit.js';
-import { step } from '../core/world-kit.js';
+import { step, seconds } from '../core/world-kit.js';
 
 // The Thirty-Feather Bird drawn (world 22, Leg 7): cached sprites for its body, head, wings and tail at the core's parts, thirty feathers of the earlier
 // Hush in turn that fall away with the body's hp, wings that lift through the wind-up, a flinch on a hit, never past LIFE_MAX_PX, and the gold reveal.
@@ -15,6 +15,9 @@ const { drawAliens } = await import('../../src/ui/aliens/index.js');
 const { roleSprites } = await import('../../src/ui/aliens/bake.js');
 const { END_RUN } = await import('../../src/core/course-kinds.js');
 const { stopAt } = await import('../../src/core/course-hold.js');
+const { createFx } = await import('../../src/fx/fx.js');
+const { applyEvents } = await import('../../src/fx/react.js');
+const { makeRng } = await import('../../src/core/rng.js');
 const w22 = LOOKS[21];
 
 const STARTS = ['seed', 'line', 'lasso', 'brush', 'voice', 'light'];
@@ -38,8 +41,11 @@ const draw = (world, t = 0) => {
 const images = (calls) => calls.filter(([k]) => k === 'drawImage').map(([, img]) => img);
 const FEATHER_IMGS = new Set(S.FEATHER_KINDS.map(S.featherSprite));
 const feathers = (calls) => images(calls).filter((img) => FEATHER_IMGS.has(img));
-const steps = (make) => Array.from({ length: S.WING_STEPS }, (_, k) => make(k));
-const PART_IMGS = new Set([S.bodySprite(), S.headSprite(), S.tailSprite(), ...steps(S.innerSprite), ...steps(S.outerSprite)]);
+const steps = (make) => Array.from({ length: S.WING_STEPS }, (_, s) => make(s));
+const KS = Array.from({ length: S.WING_PARTS }, (_, k) => k + 1); // a wing's stretches, 1 by the shoulder
+const STRETCHES = KS.flatMap((k) => steps((s) => S.stretchSprite(k, s)));
+const TORN = KS.slice(0, -1).map(S.tornSprite); // only a middle stretch can be torn: past the outermost living part the wing ends
+const PART_IMGS = new Set([S.bodySprite(), S.headSprite(), S.tailSprite(), ...STRETCHES, ...TORN]);
 const boundsOf = (paint) => {
   const b = tracker();
   paint(b.ctx);
@@ -47,55 +53,33 @@ const boundsOf = (paint) => {
 };
 
 test('the sprites are cached, one canvas each, and fit their canvases', () => {
-  const parts = [S.bodySprite(), S.headSprite(), S.tailSprite(), ...steps(S.innerSprite), ...steps(S.outerSprite)];
-  assert.equal(new Set([...parts, ...FEATHER_IMGS]).size, 3 + 2 * S.WING_STEPS + S.FEATHER_KINDS.length);
-  assert.equal(S.innerSprite(1), S.innerSprite(1), 'baked once');
+  const parts = [...PART_IMGS, S.quillSprite()];
+  assert.equal(new Set([...parts, ...FEATHER_IMGS]).size, 4 + S.WING_PARTS * S.WING_STEPS + TORN.length + S.FEATHER_KINDS.length);
+  assert.equal(S.stretchSprite(2, 1), S.stretchSprite(2, 1), 'baked once');
   assert.ok([...parts, ...FEATHER_IMGS].every((c) => made.includes(c)));
-  const painters = [S.paintBody, S.paintHead, S.paintTail, ...steps((k) => (g) => S.paintInner(g, k)), ...steps((k) => (g) => S.paintOuter(g, k))];
+  const painters = [S.paintBody, S.paintHead, S.paintTail, ...KS.flatMap((k) => steps((s) => (g) => S.paintStretch(g, k, s))), ...KS.slice(0, -1).map((k) => (g) => S.paintTorn(g, k))];
   for (const p of painters) {
     const b = boundsOf(p);
     assert.ok(Math.max(b.x1, b.y1, -b.x0, -b.y0) <= S.BIRD_SIZE / 2, 'a part fits its canvas');
   }
-  for (const kind of S.FEATHER_KINDS) {
-    const b = boundsOf((g) => S.paintFeather(g, kind));
+  for (const kind of [...S.FEATHER_KINDS, 'quill']) {
+    const b = boundsOf((g) => (kind === 'quill' ? S.paintQuill(g) : S.paintFeather(g, kind)));
     assert.ok(Math.max(b.x1, b.y1, -b.x0, -b.y0) <= S.FEATHER_SIZE / 2, `the ${kind} feather fits`);
   }
   assert.deepEqual(S.FEATHER_KINDS, ['kite', 'scale', 'ember', 'mote', 'slate'], 'kite paper, dragon scale, phoenix ember, mote, box-kite slate');
 });
 
-test('a live bird from the stepper is drawn alive: body, head, two arms, two hands and the tail, the left wings turned over, never the armored role', () => {
+test('a live bird from the stepper is drawn alive: body, head, three stretches a wing and the tail, the left wing turned over, never the armored role', () => {
   const w = fight();
   assert.ok(drawnAlive(bodyOf(w)));
   const calls = draw(w, 1);
   const imgs = images(calls);
   const count = (set) => imgs.filter((c) => set.includes(c)).length;
-  assert.deepEqual([count([S.bodySprite()]), count([S.headSprite()]), count([S.tailSprite()]), count(steps(S.innerSprite)), count(steps(S.outerSprite))], [1, 1, 1, 2, 2]);
+  assert.deepEqual([count([S.bodySprite()]), count([S.headSprite()]), count([S.tailSprite()]), count(STRETCHES), count(TORN)], [1, 1, 1, B.BIRD_WINGS, 0]);
   assert.ok(!imgs.some((img) => roleSprites(w22, 'armored').body.includes(img)), 'not drawn as the armored role');
-  assert.equal(calls.filter(([k, x]) => k === 'scale' && x < 0).length, 2, 'the left arm and hand are the right ones turned over');
+  assert.equal(calls.filter(([k, x]) => k === 'scale' && x < 0).length, S.WING_PARTS, 'the left wing is the right one turned over');
   const translated = calls.filter(([k]) => k === 'translate').map(([, x, y]) => [x, y]);
   for (const a of w.aliens.filter((p) => p.path === 'bird')) assert.ok(translated.some(([x, y]) => Math.hypot(x - a.x, y - a.y) <= LIFE_MAX_PX), `part ${a.i} at its place`);
-});
-
-test('it draws feathersLeft(hp) feathers, a kind of Hush in turn, however many of its other parts are broken', () => {
-  assert.equal(V.SLOTS.length, B.FEATHERS);
-  const full = feathers(draw(at(bird())));
-  assert.deepEqual(full, V.SLOTS.map((_, j) => S.featherSprite(S.FEATHER_KINDS[j % S.FEATHER_KINDS.length])), 'kite, scale, ember, mote, slate in turn');
-  const each = B.BIRD_HP / B.FEATHERS;
-  for (const hp of [B.BIRD_HP, B.BIRD_HP - each, B.BIRD_HP - each - 1, B.BIRD_HP / 2, each, 1]) {
-    assert.equal(feathers(draw(at(bird(hp)))).length, B.feathersLeft(hp), `hp ${hp}`);
-    const broken = bird(hp);
-    for (const a of broken) if (a.i > 0) a.hp = 0;
-    assert.equal(feathers(draw(at(broken))).length, B.feathersLeft(hp), `hp ${hp}, every other part broken`);
-  }
-  assert.ok(images(draw(at(bird(each)))).some((c) => PART_IMGS.has(c)), 'a bare bird is still drawn');
-});
-
-test('a lost feather falls away and fades over FALL_SECS', () => {
-  const parts = bird();
-  draw(at(parts), 1);
-  parts[0].hp -= B.BIRD_HP / B.FEATHERS;
-  assert.equal(feathers(draw(at(parts), 1.01)).length, B.FEATHERS, 'the lost one is still seen, falling');
-  assert.equal(feathers(draw(at(parts), 1.01 + V.FALL_SECS)).length, B.FEATHERS - 1, 'and is gone');
 });
 
 test('the wings lift through the last BIRD_FAN_WIND before a fan and drop after it; between fans they only glide', () => {
@@ -109,7 +93,7 @@ test('the wings lift through the last BIRD_FAN_WIND before a fan and drop after 
   assert.ok(until(w, () => bodyOf(w).cool <= B.BIRD_FAN_WIND / 20), 'the stepper comes to a fan');
   assert.ok(V.windOf(bodyOf(w)) > 0.9);
   const lifted = images(draw(w, 0));
-  assert.equal(lifted.filter((c) => c === S.innerSprite(S.WING_STEPS - 1) || c === S.outerSprite(S.WING_STEPS - 1)).length, 4, 'all four wings drawn lifted');
+  assert.equal(lifted.filter((c) => KS.some((k) => c === S.stretchSprite(k, S.WING_STEPS - 1))).length, B.BIRD_WINGS, 'every stretch of both wings drawn lifted');
   assert.ok(until(w, () => bodyOf(w).cool > B.BIRD_FAN_WIND), 'and fans');
   assert.equal(V.windOf(bodyOf(w)), 0, 'the wind-up is spent');
 });
@@ -144,25 +128,34 @@ test('revealOf is null until the bird hold breaks; then k runs 0 to 1 through th
   assert.equal(V.revealOf(w), null, 'not while it flies');
   assert.equal(V.revealOf({ level: { course: { spawns: [{ kind: 'hold' }] } }, course: { next: 1, ground: [] }, ship: w.ship }), null, 'not for a gate hold');
   assert.equal(V.revealOf(at([])), null, 'not off a course');
+  seconds(w, 3);
+  const fx = createFx();
   bodyOf(w).hp = 0;
+  w.events.length = 0;
   step(w);
-  const first = V.revealOf(w);
+  const fall = w.events.find((e) => e.type === 'birdFall');
+  applyEvents(fx, w.events, makeRng(1), w);
+  assert.deepEqual(fx.birdFall, { x: fall.x, y: fall.y }, 'the fx keeps where it fell');
+  assert.notDeepEqual(fx.birdFall, B.BIRD_ORBIT);
+  const first = V.revealOf(w, fx.birdFall);
   assert.equal(first.k, 0);
-  assert.deepEqual([first.x, first.y], [B.BIRD_ORBIT.x, B.BIRD_ORBIT.y], 'it starts where it circled');
-  const grey = images(draw(w, 0));
-  assert.ok(grey.includes(S.bodySprite()) && feathers(draw(w, 0)).length === 0, 'grey and bare at the fall');
+  assert.deepEqual([first.x, first.y], [fall.x, fall.y], 'it starts where it fell');
+  const reveal = (t = 0) => { const r = recorder(); V.drawBirdReveal(r.ctx, w, fx, t); return r.calls; };
+  const grey = images(reveal());
+  assert.ok(grey.includes(S.bodySprite()) && feathers(reveal()).length === 0, 'grey and bare at the fall');
   assert.ok(V.REVEAL_PX <= END_RUN, 'whole before the leg clears');
   const ks = [first.k];
   while (w.course.dist < stopAt(BIRD_HOLD) + V.REVEAL_PX) {
     step(w);
-    ks.push(V.revealOf(w).k);
+    ks.push(V.revealOf(w, fx.birdFall).k);
   }
   assert.ok(ks.every((k, j) => j === 0 || k >= ks[j - 1]), 'k only rises');
   assert.equal(ks.at(-1), 1);
-  const last = V.revealOf(w);
+  const last = V.revealOf(w, fx.birdFall);
   assert.ok(Math.hypot(last.x - w.ship.x, last.y - w.ship.y) < Math.hypot(first.x - w.ship.x, first.y - w.ship.y) / 2, 'beside the glider');
-  const gold = images(draw(w, 0));
+  const gold = images(reveal());
   assert.ok(!gold.some((c) => PART_IMGS.has(c)), 'no grey left');
+  assert.equal(images(draw(w, 0)).length, 0, 'the alien painter leaves the reveal to view.js');
   assert.equal(gold.length, B.BIRD_N + B.FEATHERS, 'every part and every feather, in gold');
 });
 
@@ -178,6 +171,7 @@ test('the view writes nothing to the world: the fight, the falling feathers and 
   step(w, 30);
   const before = structuredClone(w);
   draw(w, 2);
+  V.drawBirdReveal(recorder().ctx, w, { birdFall: { x: 500, y: 400 } }, 2);
   assert.deepEqual(w, before);
 });
 

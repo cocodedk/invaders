@@ -9,7 +9,7 @@ import { stepAlly } from '../../src/core/course-voice.js';
 import { stepFire } from '../../src/core/course-firebird.js';
 import { DRAGON_GAP } from '../../src/core/course-dragon.js';
 import {
-  BIRD_N, BIRD_ORBIT, BIRD_ORBIT_Y, BIRD_RX, BIRD_RY, BIRD_VY, BIRD_W, BIRD_RAGE, FEATHERS, BIRD_HP, BIRD_PART_HP,
+  BIRD_N, BIRD_WINGS, BIRD_WING_DX, BIRD_ORBIT, BIRD_ORBIT_Y, BIRD_RX, BIRD_RY, BIRD_VY, BIRD_W, BIRD_RAGE, FEATHERS, BIRD_HP, BIRD_PART_HP,
   BIRD_FAN_N, BIRD_FAN_N_RAGE, BIRD_FAN_WIND, birdPos, birdParts, feathersLeft, raging,
 } from '../../src/core/course-bird.js';
 import { step, seconds, drain, ofType, at } from './world-kit.js';
@@ -62,6 +62,10 @@ test('BIRD_N parts come together in one group, elder, from the body\'s fall down
   assert.deepEqual([body(w).hp, parts(w).filter((a) => a.i > 0).every((a) => a.hp === BIRD_PART_HP)], [BIRD_HP, true]);
   assert.deepEqual(birdPos(0), { x: BIRD_ORBIT.x + BIRD_RX, y: SPAWN_Y });
   assert.deepEqual(birdParts(0)[0], birdPos(0));
+  const [b] = birdParts(0);
+  assert.deepEqual(birdParts(0).slice(2, 2 + BIRD_WINGS).map((p) => [p.x - b.x, p.y - b.y]), [1, -1, 2, -2, 3, -3].map((k) => [k * BIRD_WING_DX, 0]),
+    'three wing parts a side, BIRD_WING_DX apart, so the discs reach the drawn wingtips');
+  assert.equal(BIRD_N, 2 + BIRD_WINGS + 1, 'the body, the head, the wings and the tail');
 });
 
 test('every part stays below the HUD and on the screen through a full orbit, at both rates', () => {
