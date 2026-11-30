@@ -1,16 +1,18 @@
 // What differs from land to land in the look of a course (world 22), looked up once a frame by the land's id (the valley, Leg 1, has none, and is the default;
 // the core never reads the id): course-land-art.js bakes a strip with its fill, painter and the line the blank past the land's end leads on from, course-view.js
 // fills the rock, and draws what lies over the land (the night), course-objects.js draws a hold's gates.
+//   landAt(courseData, row) -> id   the id of the land under a row of the course
 //   landOf(id) -> { fill, paint, lineX, rock, gate: { sprite(awake), eye }, back }   fill: the strip's colour; rock: the rock's fill; eye: a gate's pupil opens
 //                                             with it; back: draws over the land, under every threat (undefined for most)
 import { PAL } from './wander-kit.js';
-import { LAND_WOOD, LAND_HIGHLANDS, LAND_HARBOUR, LAND_KILNS, LAND_FLATS } from '../core/levels-8-kit.js';
+import { LAND_WOOD, LAND_HIGHLANDS, LAND_HARBOUR, LAND_KILNS, LAND_FLATS, LAND_PAGE } from '../core/levels-8-kit.js';
 import { riverAt, paintValley } from './course-land-valley.js';
 import { pathAt, paintWood } from './course-land-wood.js';
 import { MOOR_LINE_X, paintMoor } from './course-land-moor.js';
 import { paintHarbour } from './course-land-harbour.js';
 import { paintKilns } from './course-land-kilns.js';
 import { paintFlats } from './course-land-flats.js';
+import { paintPage } from './course-land-page.js';
 import { gateSprite } from './course-sprites.js';
 import { thicketGateSprite } from './course-sprites-wood.js';
 import { belfrySprite } from './course-sprites-harbour.js';
@@ -28,6 +30,10 @@ const LANDS = {
   [LAND_HARBOUR]: land({ fill: PAL.water, paint: paintHarbour, lineX: MOOR_LINE_X, gate: { sprite: belfrySprite, eye: false } }),
   [LAND_KILNS]: land({ fill: PAL.downs, paint: paintKilns, lineX: MOOR_LINE_X, gate: { sprite: kilnMouthSprite, eye: false }, back: drawNight }),
   [LAND_FLATS]: land({ fill: PAL.salt, paint: paintFlats, lineX: MOOR_LINE_X }),
+  [LAND_PAGE]: land({ fill: PAL.parchment, paint: paintPage, lineX: MOOR_LINE_X }), // Leg 7: blank parchment ruled with construction lines
 };
 
 export const landOf = (id) => LANDS[id] ?? VALLEY;
+// The land under a row of the course: a course's `lands` ([[at, id], ...], by `at`, on multiples of STRIP_SPAN so a strip has one land) says where each
+// land begins, the last entry at or below the row wins; before the first, or with no `lands`, it is the course's `land`.
+export const landAt = (courseData, row) => courseData.lands?.findLast(([at]) => at <= row)?.[1] ?? courseData.land;
