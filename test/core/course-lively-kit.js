@@ -95,6 +95,7 @@ export function pacing(level, pilot = steer) {
 // (alive false: the beat, then the rebuild from the record), and the clone is flown on from the 'respawn' event until an air craft, a bullet or a
 // turret is in view. [{ at (the checkpoint's dist), secs }]. The nothing-spawns window (RESPAWN_SAFE) is inside it, so it is the owner's worst case.
 export function respawnCalms(level) {
+  if (!level.course.spawns.some((e) => e.kind === 'checkpoint')) return []; // no lantern (Leg 7): no calm to measure, and no flight to fly
   const world = createWorld(level);
   const out = [];
   let seen = 0;
