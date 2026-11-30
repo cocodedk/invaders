@@ -7,6 +7,7 @@ import { closeLoop } from '../../src/core/course-lasso.js';
 import { stepRun } from '../../src/core/course-run.js';
 import { stepAlly } from '../../src/core/course-voice.js';
 import { stepFire } from '../../src/core/course-firebird.js';
+import { DRAGON_GAP } from '../../src/core/course-dragon.js';
 import {
   BIRD_N, BIRD_ORBIT, BIRD_ORBIT_Y, BIRD_RX, BIRD_RY, BIRD_VY, BIRD_W, BIRD_RAGE, FEATHERS, BIRD_HP, BIRD_PART_HP,
   BIRD_FAN_N, BIRD_FAN_N_RAGE, BIRD_FAN_WIND, birdPos, birdParts, feathersLeft, raging,
@@ -157,20 +158,24 @@ test('a wet stroke across the body leaves it whole', () => {
   assert.equal(b.hp, BIRD_HP);
 });
 
-test('a called dragon\'s head and its body leave the bird whole', () => {
+test('a called dragon\'s head and its body on the bird leave it whole', () => {
   const w = circling();
-  const [b, wing] = [body(w), parts(w).find((a) => a.i === 2)];
-  const [p, q] = [{ x: b.x, y: b.y }, { x: wing.x, y: wing.y }];
-  w.course.ally = { t: 0, parts: [p, q], path: [{ ...p }], wake: [{ ...q }, { ...p }] };
+  const b = body(w);
+  const p = { x: b.x, y: b.y };
+  const wake = Array.from({ length: Math.round(DRAGON_GAP / TICK) + 1 }, () => ({ ...p })); // the head and one body part, both on the bird's body
+  w.course.ally = { t: 0, parts: [{ ...p }, { ...p }], path: [{ ...p }], wake };
   stepAlly(w, TICK);
-  assert.deepEqual([b.hp, wing.hp], [BIRD_HP, BIRD_PART_HP]);
+  assert.equal(w.course.ally.parts.length, 2);
+  assert.equal(b.hp, BIRD_HP);
 });
 
 test('the firebird\'s ring spares it: it is elder', () => {
   const w = circling();
   const b = body(w);
   Object.assign(w.ship, { x: b.x, y: b.y });
+  const plain = { id: w.nextId++, role: 'grunt', hp: 3, maxHp: 3, x: b.x, y: b.y, mode: 'path', path: 'swoop' }; // the control: the ring reaches the spot
+  w.aliens.push(plain);
   w.course.fire = { t: 0, x: b.x, y: b.y, a: 0, trail: [{ x: b.x, y: b.y }] };
   stepFire(w, TICK);
-  assert.equal(b.hp, BIRD_HP);
+  assert.deepEqual([b.hp, plain.hp], [BIRD_HP, 0]);
 });

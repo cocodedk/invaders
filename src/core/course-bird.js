@@ -10,7 +10,7 @@ import { pathCraft, foldGroup } from './course-flock.js';
 // The Thirty-Feather Bird (world 22, Leg 7), the finale of the Last Page: a hold with `elder: 'bird'` and no gates (`targets: []`) brings it on the
 // tick the scroll stops, and the hold breaks when its body falls (course-hold.js). Its BIRD_N parts sit in world.aliens with the path 'bird', each
 // carrying `elder: true` and its place `i` in the group: the body i = 0, the head i = 1 (below it, toward the glider), the wings i = 2 to 5 (BIRD_WING_DX
-// and twice that either side, odd to the right) and the tail fan i = 6 (above it). Only the body's clock t runs: every part stands at birdParts(t)[i],
+// and twice that either side, i = 2 and 4 to the right, 3 and 5 to the left) and the tail fan i = 6 (above it). Only the body's clock t runs: every part stands at birdParts(t)[i],
 // a pure function of t, so no rng is drawn. The body falls down the ellipse's right edge to BIRD_ORBIT's row, then circles it for good; at or
 // below half its hp (raging) its clock runs BIRD_RAGE times as fast and its fans are denser. It fans BIRD_FAN_N 'rain' shots straight down every
 // BIRD_FAN_COOL s while it is in view, the first BIRD_FAN_WIND s after it comes in. The feathers the view draws are read off the body's hp
