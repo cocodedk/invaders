@@ -9,7 +9,7 @@
 // replays exactly. Ruling R6: every tick keeps the quantized input it ran on and its events (each
 // carries `tick`). The core stops once the level is cleared or failed, so inputs.length === world.tick.
 import { createWorld, stepWorld, stars } from '../core/world.js';
-import { quantizeInput, makeRun, TICK } from '../core/replay.js';
+import { quantizeInput, makeRun, TICK, MAX_TICKS } from '../core/replay.js';
 import { levelById } from '../core/levels.js';
 import { advance } from '../core/loop.js';
 import { finished } from '../core/util.js';
@@ -44,6 +44,7 @@ export function stepSession(s, frameDt, source, onEvents) {
   for (let i = 0; i < ticks && !finished(world); i++) {
     const input = quantizeInput(source ? source(world) : undefined);
     stepWorld(world, TICK, input);
+    if (s.record && s.inputs.length === MAX_TICKS) unrecord(s);
     const events = world.events.splice(0);
     if (s.record) {
       s.inputs.push(input);
@@ -70,6 +71,15 @@ export function runOf(s) {
   if (!s.record || s.tainted || !levelById(s.level.id)) return null;
   const r = recording(s);
   return makeRun(s.level, s.seed, s.inputs, { score: r.score, stars: r.stars });
+}
+
+// A run past MAX_TICKS could not be stored or read back (decodeRun refuses it): the game plays on
+// to its clear, unrecorded and tainted, so no run is saved and no trailer is cut.
+function unrecord(s) {
+  s.record = false;
+  s.inputs = [];
+  s.events = [];
+  taint(s);
 }
 
 // Debug hooks change the world behind the recording's back.
