@@ -12,9 +12,9 @@ import { stateHash } from '../../src/core/state-hash.js';
 //   - the clear kit's flight: when it clears, its tick, its score and the state hash.
 // They are data measured from play and have no script: to re-take them, run fingerprint('w22-6') and flyCourse(levelById('w22-6')) and write
 // down what comes out. Re-take them only on purpose: if a change to the course core moves them, it leaked into Leg 6.
-// Re-taken again on purpose (2026-12-01, the four guns): world 22's drop list gained chain lightning, ricochet, the boomerang and the drones, each GUN_WEIGHT times, so every rng pick of a drop moved, and the flights catch and fire different guns (Legs 4 and 5 also each gained a crossing kite near their first lantern, for the pacing gate).
-const LEG_6_FINGERPRINT = {fold: -1467975063, end: '3600:3060:bfd7acffc3eeb7e3', pickup: 2, power: 4, kill: 14, shipHit: 3, fire: 419};
-const LEG_6_CLEAR = {state: 'cleared', tick: 7492, score: 62600, hash: '7492:62600:77cb4ab1238bf9b4'};
+// Re-taken again on purpose (2026-12-01, the four guns): world 22's drop list gained chain lightning, ricochet, the boomerang and the drones, each GUN_WEIGHT times, so every rng pick of a drop moved, and the flights catch and fire different guns (Legs 4 and 5 also each gained a crossing kite near their first lantern, for the pacing gate). Re-taken once more the same day: world 22's kills drop COURSE_DROP times as often (more guns), and Legs 1, 4 and 6 gained crossing kites for the pacing gate.
+const LEG_6_FINGERPRINT = {fold: 826014610, end: '3600:3570:1bc40998744ebd15', pickup: 3, power: 4, kill: 14, shipHit: 3, fire: 418};
+const LEG_6_CLEAR = {state: 'cleared', tick: 7501, score: 74750, hash: '7501:74750:7e74a094916f429c'};
 
 test('w22-6 plays out exactly as it did before Leg 7, flown by the autopilot', () => {
   assert.deepEqual(fingerprint('w22-6'), LEG_6_FINGERPRINT);

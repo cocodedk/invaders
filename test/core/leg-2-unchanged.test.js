@@ -23,9 +23,9 @@ import { stateHash } from '../../src/core/state-hash.js';
 // Re-taken again on purpose (2026-11-29, trophies task 1): a defeated Smudge, Flock, Kite Train, dragon, phoenix and the first piece of a hedge now drop a trophy instead of a random pickup (no rng draw), so the drops, and with them every flight, moved; Leg 2 also gained four flights beside its lanterns so the pacing gate still passes.
 // Re-taken again on purpose (2026-11-29, trophies task 2): the curtain and the thorns now act when the flight catches them (bullets they break pay the cut score, thorns hurt what they touch), so the values they changed moved (the counts of kills, hits and fire hardly did).
 // Re-taken again on purpose (2026-11-29, trophies task 9): the state hash now covers course.hedgesPaid, and Leg 2's hedges pay, so the fold, the end state and the hash moved (no count, tick or score did).
-// Re-taken again on purpose (2026-12-01, the four guns): world 22's drop list gained chain lightning, ricochet, the boomerang and the drones, each GUN_WEIGHT times, so every rng pick of a drop moved, and the flights catch and fire different guns (Legs 4 and 5 also each gained a crossing kite near their first lantern, for the pacing gate).
+// Re-taken again on purpose (2026-12-01, the four guns): world 22's drop list gained chain lightning, ricochet, the boomerang and the drones, each GUN_WEIGHT times, so every rng pick of a drop moved, and the flights catch and fire different guns (Legs 4 and 5 also each gained a crossing kite near their first lantern, for the pacing gate). Re-taken once more the same day: world 22's kills drop COURSE_DROP times as often (more guns), and Legs 1, 4 and 6 gained crossing kites for the pacing gate.
 const LEG_2_FINGERPRINT = {fold: 1171049783, end: '3600:21790:a1ff54699baca6a5', pickup: 10, power: 9, kill: 23, shipHit: 4, fire: 363};
-const LEG_2_CLEAR = {state: 'cleared', tick: 8006, score: 112360, hash: '8006:112360:43f9e72b88dd67d6'};
+const LEG_2_CLEAR = {state: 'cleared', tick: 7863, score: 116230, hash: '7863:116230:13d57d6d30ababc6'};
 
 test('w22-2 plays out exactly as it did before Leg 3, flown by the autopilot', () => {
   assert.deepEqual(fingerprint('w22-2'), LEG_2_FINGERPRINT);

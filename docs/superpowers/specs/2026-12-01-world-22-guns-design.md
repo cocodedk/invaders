@@ -13,6 +13,11 @@ like Leg 7's 360° gun: "yes and make it fast". Shown the four below: "yes and d
 - Four new guns in world 22, each a timed power like the arsenal's (sonic, flame, missiles), caught from carriers and crates in every leg.
 - **Drop more often (my reading of "drop them more often"):** world 22's drop list carries each new gun `GUN_WEIGHT` (2) times, so
   about 4 drops in 10 are a new gun. Leg 7 raises `NOVA_WEIGHT` to 6 so its share of novas stays about a quarter.
+- **Twice the drops (the owner, later the same day: "too few weapons are dropped. double it"):** a kill on a world 22 course drops a pickup
+  `COURSE_DROP` (2) times as often (powerups.js), bombs and lives with the rest. Crates and creature trophies are scripted and stay, so over 12
+  seeds of the clear kit (Legs 1-6) the pickups a run went from 97 to 112 and the guns from 12.4 to 17.0 (1.4x). Legs 1, 4 and 6 gained
+  crossing kites for the pacing gate (my call). Raising `GUN_WEIGHT` to 4 as well gave 22.0 guns but no more pickups (it takes from the
+  older powers and Leg 7's nova share), so it was left at 2.
 
 ## The guns (mechanics are my calls)
 

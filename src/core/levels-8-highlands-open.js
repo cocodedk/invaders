@@ -24,7 +24,7 @@ export const STRETCH_1 = [
 export const STRETCH_2 = [
   turret(8700, 960), // in view just after the lantern's window, so the screen is not bare until the Flock
   ...stoneRow(8750, 160, 1360, 150), flock(9100, 1640), // the stone row, and the Flock just past its far end
-  air(9300, 'g', 'swoop', 700, 'aimed'), turret(9400, 500), turret(9400, 1420), crate(9550, 960, 2, 'bomb'),
+  air(9300, 'g', 'swoop', 700, 'aimed'), turret(9400, 500), turret(9400, 1420), crate(9550, 960, 2, 'bomb'), air(10100, 'g', 'cross', LEFT, 'aimed'), // the crossing kite at 10100: the guns, dropped twice as often, down the flights before fast (2026-12-01)
   train(10800, 960), stone(11300, 700), turret(11400, 1000), // the first Train after the brush, alone, in quiet air; its first flight comes half a screen after it
   ...stoneRow(12000, 300, 1620, 220), air(12300, 'u', 'cross', LEFT, 'fan'), smudge(12600, 800),
   crate(12900, 1130, 2, 'life'), train(13400, 1100), turret(14500, 560), turret(14500, 1360), ...stoneRow(14700, 200, 1700, 250),

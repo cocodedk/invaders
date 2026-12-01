@@ -18,7 +18,7 @@ const WALLS = [
 ];
 
 const STRETCH_3 = [
-  air(16000, 'g', 'swoop', 800, 'aimed'), stone(16300, 700), stone(16650, 1240), stone(17000, 700), // the second lantern's quiet stretch, as the first
+  air(16000, 'g', 'swoop', 800, 'aimed'), stone(16300, 700), air(16550, 'g', 'cross', LEFT, 'aimed'), stone(16650, 1240), stone(17000, 700), // the second lantern's quiet stretch, as the first; the crossing kite at 16550, before it: the guns, dropped twice as often, down the swoop fast (2026-12-01)
   phoenix(17300, 700), phoenix(17660, 1300), // two phoenixes at once: call the firebird round the first and let its ring cut the second
   stack(18400, 600), smudge(18700, 1300), stack(19000, 1400), turret(19300, 560), turret(19300, 1360), crate(19500, 960, 2, 'bomb'),
   dragon(20900, 960), stone(21000, 1400), // a dragon coiling alone: call it and lead its wash over fresh ash

@@ -23,9 +23,9 @@ import { stateHash } from '../../src/core/state-hash.js';
 // Re-taken again on purpose (2026-11-29, trophies task 2): the curtain and the thorns now act when the flight catches them (bullets they break pay the cut score, thorns hurt what they touch), so the values they changed moved (the counts of kills, hits and fire hardly did).
 // Re-taken again on purpose (2026-11-29, trophies task 3): the Flock's motes and the Kite Train's kites now act when the flight catches them (motes dart and kill, kites fire a bolt each), so the fold, the end state, the kills, the shots and the hash moved.
 // Re-taken again on purpose (2026-11-29, trophies task 10): flights moved to half a screen after each new creature, the owner's halved alone time (Leg 3's data).
-// Re-taken again on purpose (2026-12-01, the four guns): world 22's drop list gained chain lightning, ricochet, the boomerang and the drones, each GUN_WEIGHT times, so every rng pick of a drop moved, and the flights catch and fire different guns (Legs 4 and 5 also each gained a crossing kite near their first lantern, for the pacing gate).
+// Re-taken again on purpose (2026-12-01, the four guns): world 22's drop list gained chain lightning, ricochet, the boomerang and the drones, each GUN_WEIGHT times, so every rng pick of a drop moved, and the flights catch and fire different guns (Legs 4 and 5 also each gained a crossing kite near their first lantern, for the pacing gate). Re-taken once more the same day: world 22's kills drop COURSE_DROP times as often (more guns), and Legs 1, 4 and 6 gained crossing kites for the pacing gate.
 const LEG_3_FINGERPRINT = {fold: -1049052881, end: '3600:46170:34726edcebbd80be', pickup: 11, power: 7, kill: 49, shipHit: 1, fire: 418};
-const LEG_3_CLEAR = {state: 'cleared', tick: 7706, score: 197190, hash: '7706:197190:d41a5fb390fc8953'};
+const LEG_3_CLEAR = {state: 'cleared', tick: 7931, score: 189960, hash: '7931:189960:6c13080b609c5da9'};
 
 test('w22-3 plays out exactly as it did before Leg 4, flown by the autopilot', () => {
   assert.deepEqual(fingerprint('w22-3'), LEG_3_FINGERPRINT);

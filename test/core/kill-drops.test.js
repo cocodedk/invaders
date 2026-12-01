@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { POWERS } from '../../src/core/kinds.js';
 import { hurtAlien } from '../../src/core/aliens.js';
 import { createWorld } from '../../src/core/world.js';
-import { KILL_DROP, killDrop } from '../../src/core/powerups.js';
+import { KILL_DROP, COURSE_DROP, killDrop } from '../../src/core/powerups.js';
+import { levelById } from '../../src/core/levels.js';
 import { rand } from '../../src/core/rng.js';
 import { level, wave, step, playing, shotAt } from './world-kit.js';
 
@@ -63,6 +64,20 @@ test('kills in the hardest level drop about 12 % of the time', () => {
   for (let i = 0; i < N; i++) hurtAlien(w, dead(i, ROLE_LIST[i % 4]), 1);
   const n = w.pickups.length;
   assert.ok(n >= 1050 && n <= 1350, `${n} drops in ${N} kills`);
+});
+
+test('a kill on a world 22 course drops COURSE_DROP times as often: a pickup exactly when its draw is under that', () => {
+  const w = createWorld(levelById('w22-1'), 5);
+  const chance = killDrop(w.level.d) * COURSE_DROP;
+  let drops = 0;
+  for (let i = 0; i < 600; i++) {
+    const roll = rand({ s: w.rng.s });
+    const before = w.pickups.length;
+    hurtAlien(w, dead(i, ROLE_LIST[i % 4]), 1);
+    assert.equal(w.pickups.length, before + (roll < chance ? 1 : 0), `kill ${i} rolled ${roll}`);
+    drops += w.pickups.length - before;
+  }
+  assert.ok(drops > 600 * killDrop(w.level.d), `${drops} drops: more than the plain chance gives`);
 });
 
 test('a chance drop uses the carrier split: about 20 % bombs, about 5 % lives at full lives too (R66), all six powers', () => {

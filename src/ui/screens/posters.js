@@ -60,8 +60,8 @@ const FRAME_H = 432;
 // craft, a turret and a pillar inside the poster's crop (x 660-1260, y 0-900; test/ui/posters.test.js checks it). The autopilot fires,
 // and its shots break whatever stands in its column (course-shots.js), a crate among it, so the pillar stands in for the crate. Find
 // it again after any change to Leg 1's data or to what the ship's shots can hurt, or to the drop list (it moved from 89.9 to 140.2 when
-// world 22 gained its four drops, 2026-11-29, and from 140.2 to 168.2 when it gained the four guns, 2026-12-01).
-export const AT = [3.6, 3.4, 3.6, 3.4, 3.4, 3.4, 3.4, 3.8, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 168.2];
+// world 22 gained its four drops, 2026-11-29, from 140.2 to 168.2 when it gained the four guns, 2026-12-01, and to 218.9 when its kills dropped twice as often, the same day).
+export const AT = [3.6, 3.4, 3.6, 3.4, 3.4, 3.4, 3.4, 3.8, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 218.9];
 const LIT = 0.4; // s of effects before the frame (muzzle flashes, sparks); the run-up before has none
 export const RUNUP_SLICE = 600; // ticks of the run-up an idle period steps at most: 10 s of play, a few ms on a desktop and still a slice on a Pi
 export const CROP_W = 600; // the crop, in world px: a 2:3 window over the top of the field, centred on the boss
