@@ -134,5 +134,5 @@ test('Leg 3 can be cleared: a steered, unhittable flight reaches the end of its 
 
 // A swallowed entry once slipped through; re-take this number from `levelById('w22-3').course.spawns.length` when the course data is changed on purpose.
 test('Leg 3 keeps every spawn it was authored with', () => {
-  assert.equal(leg.course.spawns.length, 127);
+  assert.equal(leg.course.spawns.length, 129); // 127, and the two flights before the second lantern's quiet stretch (the doubled drops, 2026-12-01)
 });

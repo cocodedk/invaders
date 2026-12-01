@@ -11,7 +11,7 @@ import { flyCourse, CLEAR_PARS } from './course-clear-kit.js';
 // or the course core changes on purpose.
 const leg = levelById('w22-7');
 const flight = flyCourse(leg, { bare: true });
-const LEG_7_CLEAR = { state: 'cleared', tick: 48695, score: 1539910, hash: '48695:1539910:06473520fbe01f9e' }; // re-taken 2026-12-01: world 22's kills drop COURSE_DROP times as often, so the rng the flights draw moved
+const LEG_7_CLEAR = { state: 'cleared', tick: 48695, score: 1539910, hash: '48695:1539910:94c0500a9897e215' }; // re-taken 2026-12-01: world 22's kills drop COURSE_DROP times as often, so the rng the flights draw moved; the hash lost the hedges' trophy rows
 
 test('the clear kit clears Leg 7 within its pars, the bird felled and the prize paid', () => {
   const { world, types, held } = flight;

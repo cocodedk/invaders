@@ -9,7 +9,6 @@ import { stepPickups, sweepPickups, tickPower } from './powerups.js';
 import { stepBeam, stepBomb } from './weapons.js';
 import { stepFlame } from './flame.js';
 import { stepMissiles } from './missiles.js';
-import { stepBoomerangs } from './boomerang.js';
 import { stepMotes } from './trophy-motes.js';
 import { stepKites } from './trophy-kites.js';
 import { stepCourseAhead, stepCourseAfter } from './course-step.js';
@@ -105,7 +104,6 @@ export function stepPlay(world, dt, input) {
   stepBeam(world, dt, input);
   stepFlame(world, dt, input); // World 22's arsenal, after the beam and before the course's first phase
   stepMissiles(world, dt, input);
-  stepBoomerangs(world, dt);
   stepMotes(world, dt); // the Flock's trophy (trophy-motes.js)
   stepKites(world); // the Kite Train's: where the glider is, for its kites to trail (trophy-kites.js)
   if (world.course) stepCourseAhead(world, dt, slow);

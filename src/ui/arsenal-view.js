@@ -1,5 +1,5 @@
 // World 22's arsenal, drawn in a course under the ship (view.js calls drawArsenal after the ship's shots): the lock sweep, the flame's cone, the
-// arcs and missiles, the boomerang and the drones (guns-view.js), the decoy, the super's glow and the trophies' effects (trophy-view.js). Nothing is drawn outside world 22.
+// arcs and missiles, the drones (guns-view.js), the decoy, the super's glow and the trophies' effects (trophy-view.js). Nothing is drawn outside world 22.
 import { WANDER_WORLD } from './wander-kit.js';
 import { drawArsenalShots } from './shots-arsenal.js';
 import { drawFlame } from './flame-view.js';
@@ -17,5 +17,5 @@ export function drawArsenal(ctx, world, look, t) {
   drawGuns(ctx, world);
   drawDecoy(ctx, s, t);
   drawSuper(ctx, s, t);
-  drawTrophies(ctx, world, t);
+  drawTrophies(ctx, world);
 }

@@ -1,9 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { installCanvas, recorder } from './dom-kit.js';
-import { CHAIN, RICOCHET, BOOMERANG, DRONES, POWERS_22 } from '../../src/core/kinds.js';
+import { CHAIN, RICOCHET, DRONES, POWERS_22 } from '../../src/core/kinds.js';
 import { DRONE_N } from '../../src/core/drones.js';
-import { boomerangShot } from '../../src/core/boomerang.js';
 import { CHAIN_FX_SECS } from '../../src/fx/react-guns.js';
 import { createFx, stepFx } from '../../src/fx/fx.js';
 import { applyEvents } from '../../src/fx/react.js';
@@ -11,15 +10,14 @@ import { POWER } from '../../src/ui/sfx-power.js';
 import { kitFor } from '../../src/ui/sound-data.js';
 import { node } from './audio-kit.js';
 
-// The four guns on screen and in the ear: an icon and a tint each, a pop-up name, a switch-on gesture, the blade and the drones, the lightning.
+// The three guns on screen and in the ear: an icon and a tint each, a pop-up name, a switch-on gesture, the drones, the lightning.
 installCanvas();
 const { drawIcon } = await import('../../src/ui/pickups-view.js');
 const { lookFor } = await import('../../src/ui/looks/index.js');
 const { drawGuns, drawChainArcs } = await import('../../src/ui/guns-view.js');
-const { drawTridents } = await import('../../src/ui/shots-deep.js');
 const { PAL } = await import('../../src/ui/wander-kit.js');
 
-const GUNS = [CHAIN, RICOCHET, BOOMERANG, DRONES];
+const GUNS = [CHAIN, RICOCHET, DRONES];
 const look = lookFor({ world: 22 });
 const MIN_HUE_GAP = 40; // degrees between a gun's colour and the enemy's violet (as arsenal-view.test.js keeps the arsenal's)
 const hue = (hex) => {
@@ -55,7 +53,7 @@ test('the chain lightning pops up as LIGHTNING, the other guns by their own name
     return fx.popups.map((p) => p.text).join(' ');
   };
   assert.match(name(CHAIN), /LIGHTNING/);
-  for (const k of [RICOCHET, BOOMERANG, DRONES]) assert.match(name(k), new RegExp(k.toUpperCase()));
+  for (const k of [RICOCHET, DRONES]) assert.match(name(k), new RegExp(k.toUpperCase()));
 });
 
 // The kinds of the audio nodes a power's switch-on starts, as a signature.
@@ -73,11 +71,9 @@ test('each gun switches on with a gesture of its own, not the fallback fan', () 
   assert.equal(new Set([...sounds, onSound('spread')]).size, GUNS.length + 1);
 });
 
-test('a boomerang is drawn as a blade, not a trident; the drones show only under their power', () => {
-  const blade = { ...boomerangShot({ x: 500, y: 500 }), boom: 0.2 };
+test('the drones show only under their power', () => {
   const ship = { x: 900, y: 900, alive: true, power: null };
-  assert.equal(images(draws((ctx) => drawGuns(ctx, { shots: [blade], ship, tick: 0 }))), 1);
-  assert.equal(images(draws((ctx) => drawTridents(ctx, [blade], 0))), 0);
+  assert.equal(images(draws((ctx) => drawGuns(ctx, { shots: [], ship, tick: 0 }))), 0);
   const armed = { ...ship, power: { kind: DRONES, left: 9 } };
   assert.equal(images(draws((ctx) => drawGuns(ctx, { shots: [], ship: armed, tick: 0 }))), DRONE_N);
 });

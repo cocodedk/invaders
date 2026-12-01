@@ -27,9 +27,9 @@ import { stateHash } from '../../src/core/state-hash.js';
 // Re-taken again on purpose (2026-11-29, trophies task 3): the Flock's motes and the Kite Train's kites now act when the flight catches them, so the fold, the end state, the kills and the shots moved (the clear kit catches none, so its clear did not).
 // Re-taken again on purpose (2026-11-29, trophies task 8): flights for a fast shooter, one more swoop before the second lantern, so the clear kit's flight moved (tick 7627 to 7429, score 164800 to 208450); the autopilot's fold did not.
 // Re-taken again on purpose (2026-11-29, trophies task 10): flights moved to half a screen after each new creature, the owner's halved alone time (Leg 4's data).
-// Re-taken again on purpose (2026-12-01, the four guns): world 22's drop list gained chain lightning, ricochet, the boomerang and the drones, each GUN_WEIGHT times, so every rng pick of a drop moved, and the flights catch and fire different guns (Legs 4 and 5 also each gained a crossing kite near their first lantern, for the pacing gate). Re-taken once more the same day: world 22's kills drop COURSE_DROP times as often (more guns), and Legs 1, 4 and 6 gained crossing kites for the pacing gate.
-const LEG_4_FINGERPRINT = {fold: -620403677, end: '3600:71850:eaa7aff9b7fddb28', pickup: 10, power: 10, kill: 61, shipHit: 0, fire: 415};
-const LEG_4_CLEAR = {state: 'cleared', tick: 7896, score: 235490, hash: '7896:235490:57e1b1ccbdff3c83'};
+// Re-taken again on purpose (2026-12-01, the four guns): world 22's drop list gained chain lightning, ricochet, the boomerang and the drones, each GUN_WEIGHT times, so every rng pick of a drop moved, and the flights catch and fire different guns (Legs 4 and 5 also each gained a crossing kite near their first lantern, for the pacing gate). Re-taken once more the same day: world 22's kills drop COURSE_DROP times as often (more guns), and the boomerang and the thorns trophy were cut, so the drops and the runs moved; for the pacing gate Legs 3 and 4 gained crossing kites and Leg 6 a turret.
+const LEG_4_FINGERPRINT = {fold: 702484443, end: '3600:71160:898b513eb3a5f2d6', pickup: 12, power: 9, kill: 60, shipHit: 0, fire: 415};
+const LEG_4_CLEAR = {state: 'cleared', tick: 7627, score: 198130, hash: '7627:198130:626ba5c7763b3217'};
 
 test('w22-4 plays out exactly as it did before Leg 5, flown by the autopilot', () => {
   assert.deepEqual(fingerprint('w22-4'), LEG_4_FINGERPRINT);

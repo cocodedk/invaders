@@ -1,6 +1,5 @@
 import { emit } from './util.js';
-import { SONIC, NOVA, CHAIN, RICOCHET, BOOMERANG } from './kinds.js';
-import { BOOMERANG_COOLDOWN, boomerangShot } from './boomerang.js';
+import { SONIC, NOVA, CHAIN, RICOCHET } from './kinds.js';
 import { droneShots } from './drones.js';
 import { RICOCHET_DEGS, ricochetShot } from './ricochet.js';
 import { novaRing } from './nova.js';
@@ -28,12 +27,11 @@ export function shoot(world) {
   const s = world.ship;
   const sup = superOn(s); // the super's gun: the spread at the rapid rate, every bolt homing (super.js)
   const power = s.power?.kind ?? null;
-  s.cooldown = power === 'rapid' || sup ? RAPID_COOLDOWN : power === SONIC ? SONIC_COOLDOWN : power === BOOMERANG ? BOOMERANG_COOLDOWN : COOLDOWN;
+  s.cooldown = power === 'rapid' || sup ? RAPID_COOLDOWN : power === SONIC ? SONIC_COOLDOWN : COOLDOWN;
   s.shotAt = world.tick; // the tick of the last trigger pull, for the echo (echo.js)
   const at = { x: s.x, y: s.y - MUZZLE };
   const speed = sup ? HOMING_SPEED : shotSpeed(power);
   if (power === SONIC) world.shots.push(sonicArc(at)); // one arc in place of the bolt (sonic.js)
-  else if (power === BOOMERANG) world.shots.push(boomerangShot(at)); // one blade in place of the bolt (boomerang.js)
   else if (power === NOVA) world.shots.push(...novaRing({ x: s.x, y: s.y }, shotSpeed(null))); // a ring from the ship's centre in place of the bolt (nova.js)
   else for (const deg of power === 'spread' || sup ? SPREAD : power === RICOCHET ? RICOCHET_DEGS : [0]) {
     const a = (deg * Math.PI) / 180;

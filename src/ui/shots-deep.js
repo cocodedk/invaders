@@ -5,7 +5,6 @@
 // passes through each one is fx (fx/react-deep.js). The ship's other shots are the ship's own streaks.
 import { INK, rgba, cached, lin, glow, star } from './sprites.js';
 import { TAU } from '../core/math.js';
-import { isBoomerang } from '../core/boomerang.js';
 
 const AQUA = '#5af0ff';
 const VIOLET = '#9a7cff';
@@ -94,7 +93,7 @@ export function warmTrident() { // paint the head, the ring and the glows now, s
 // Every trident shot in `shots`, drawn about its own place, rotated to fly head first.
 export function drawTridents(ctx, shots, t) {
   for (const p of shots) {
-    if (!p.trident || isBoomerang(p)) continue; // world 22's boomerang pierces as a trident, and is drawn as a blade (guns-view.js)
+    if (!p.trident) continue;
     const v = Math.hypot(p.vx, p.vy) || 1;
     const lit = Math.min(1, (p.pierced?.length ?? 0) / 2); // 0 .. 1: brighter for each alien run through
     ctx.save();

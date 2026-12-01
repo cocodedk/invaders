@@ -35,24 +35,23 @@ export const MISSILES = 'missiles';
 export const isArc = (s) => s.pattern === SONIC; // the sound wave's arc among world.shots (sonic.js): the shared shot rules skip it
 export const OWN_SHOTS = [SONIC, 'missile', 'mote']; // the patterns of the arsenal's own world.shots entries: the sound wave's arc, a missile, a mote. They hurt by their own rules (sonic-hit.js, missiles.js, trophy-motes.js) and fly on past bullets, so the shared bullet-cut and drawing loops skip them
 export const CURTAIN_T = 'curtain'; // the Smudge (Leg 2): an ink curtain above the glider
-export const THORNS_T = 'thorns'; // a thorn hedge (Leg 2): a ring of brambles round the glider
 export const MOTES_T = 'motes'; // the Flock (Leg 3): colour motes that dart at enemies
 export const KITES_T = 'kites'; // the Kite Train (Leg 4): kites that fire with the glider
 export const COIL_T = 'coil'; // the Margin Dragon (Leg 5): a paper dragon coiled round the glider
 export const REBIRTH_T = 'rebirth'; // the Cinder Phoenix (Leg 6): the next hit that would cost a life does not
-export const TROPHIES = [CURTAIN_T, THORNS_T, MOTES_T, KITES_T, COIL_T, REBIRTH_T];
+export const TROPHIES = [CURTAIN_T, MOTES_T, KITES_T, COIL_T, REBIRTH_T]; // a thorn hedge's ring of brambles was cut on the owner's word (2026-12-01)
 export const trophyInit = () => ({ motes: [], moteCool: 0, kitePath: [], coilA: 0, biteCool: 0, reborn: false }); // what a ship carries for the trophies' sake (trophy-motes.js, trophy-kites.js, trophy-coil.js, ship.js hitShip)
 export const NOVA = 'nova'; // Leg 7's gun: a ring of shots all round (nova.js), dropped only by a level whose course lists it in `powers`
 export const NOVA_WEIGHT = 6; // how many times a course lists the nova among its random drops, so about a quarter of them are one (levels-8-page.js)
-// World 22's new guns (2026-12-01): each a timed power that changes how the gun fires (chain.js, ricochet.js, boomerang.js, drones.js).
+// World 22's new guns (2026-12-01): each a timed power that changes how the gun fires (chain.js, ricochet.js, drones.js). The boomerang was
+// cut on the owner's word the same day.
 export const CHAIN = 'chain';
 export const RICOCHET = 'ricochet';
-export const BOOMERANG = 'boomerang';
 export const DRONES = 'drones';
 export const STEALTH = 'stealth';
 export const STEALTH_MAX = 3; // charges the ship holds at most
 export const GUN_WEIGHT = 2; // how many times world 22's drop list carries each new gun, so they drop more often (the owner's "drop them more often")
-export const POWERS_22 = [...POWERS, SONIC, FLAME, MISSILES, STEALTH, ...[CHAIN, RICOCHET, BOOMERANG, DRONES].flatMap((g) => Array(GUN_WEIGHT).fill(g))];
+export const POWERS_22 = [...POWERS, SONIC, FLAME, MISSILES, STEALTH, ...[CHAIN, RICOCHET, DRONES].flatMap((g) => Array(GUN_WEIGHT).fill(g))];
 const DROPS = { 13: POWERS_13, 15: POWERS_15, 16: POWERS_16, 18: POWERS_18, 22: POWERS_22 };
 export const powersFor = (level) => level.course?.powers ?? DROPS[level.world] ?? POWERS;
 

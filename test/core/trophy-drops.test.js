@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CURTAIN_T, THORNS_T, MOTES_T, KITES_T, COIL_T, REBIRTH_T, TROPHIES, dropTrophy } from '../../src/core/trophy.js';
+import { CURTAIN_T, MOTES_T, KITES_T, COIL_T, REBIRTH_T, TROPHIES, dropTrophy } from '../../src/core/trophy.js';
 import { hurtAlien } from '../../src/core/aliens.js';
 import { hurtGround } from '../../src/core/course-ground.js';
 import { stepPickups, POWER_TIME } from '../../src/core/powerups.js';
@@ -20,9 +20,9 @@ const flown = (spawns, secs = 1) => {
 const kinds = (w) => w.pickups.map((p) => p.kind);
 const killAll = (w, path) => { for (const a of w.aliens.filter((b) => b.path === path)) hurtAlien(w, a, 99); step(w); };
 
-test('the six trophies are six different kinds, defined once', () => {
-  const all = [CURTAIN_T, THORNS_T, MOTES_T, KITES_T, COIL_T, REBIRTH_T];
-  assert.equal(new Set(all).size, 6);
+test('the five trophies are five different kinds, defined once', () => {
+  const all = [CURTAIN_T, MOTES_T, KITES_T, COIL_T, REBIRTH_T];
+  assert.equal(new Set(all).size, 5);
 });
 
 test('dropTrophy lets a pickup of that kind fall where it was told, clamped into the zone', () => {
@@ -55,24 +55,13 @@ test('a Kite Train drops the kites when its last kite falls', () => {
   assert.deepEqual(kinds(w), [KITES_T]);
 });
 
-test('a hedge drops the thorns for its first broken piece only', () => {
+test('a hedge piece drops nothing, hurt or broken (its thorns trophy was cut, 2026-12-01)', () => {
   const w = flown([]);
-  const piece = (x) => ({ id: w.nextId++, kind: 'thorn', at: 500, x, y: 400, hp: 1, w: 80, h: 60 });
-  const row = [piece(300), piece(600), piece(900)];
+  const piece = (x, hp) => ({ id: w.nextId++, kind: 'thorn', at: 500, x, y: 400, hp, w: 80, h: 60 });
+  const row = [piece(300, 5), piece(600, 1), piece(900, 1)];
   w.course.ground.push(...row);
   for (const g of row) hurtGround(w, g, 1);
-  assert.deepEqual(kinds(w), [THORNS_T]);
-  const other = { id: w.nextId++, kind: 'thorn', at: 900, x: 300, y: 400, hp: 1, w: 80, h: 60 };
-  w.course.ground.push(other);
-  hurtGround(w, other, 1);
-  assert.deepEqual(kinds(w), [THORNS_T, THORNS_T], 'the next hedge pays its own');
-});
-
-test('a hurt but standing hedge piece drops nothing', () => {
-  const w = flown([]);
-  const g = { id: w.nextId++, kind: 'thorn', at: 500, x: 300, y: 400, hp: 5, w: 80, h: 60 };
-  w.course.ground.push(g);
-  hurtGround(w, g, 1);
+  assert.deepEqual(row.map((g) => g.hp), [4, 0, 0]);
   assert.deepEqual(kinds(w), []);
 });
 

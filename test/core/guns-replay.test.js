@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CHAIN, RICOCHET, BOOMERANG, DRONES, TICK } from '../../src/core/kinds.js';
+import { CHAIN, RICOCHET, DRONES, TICK } from '../../src/core/kinds.js';
 import { createWorld, stepWorld } from '../../src/core/world.js';
 import { levelById } from '../../src/core/levels.js';
 import { stateHash } from '../../src/core/state-hash.js';
@@ -19,7 +19,7 @@ function fly(world, ticks) {
   }
 }
 
-for (const kind of [CHAIN, RICOCHET, BOOMERANG, DRONES]) {
+for (const kind of [CHAIN, RICOCHET, DRONES]) {
   test(`a flight with the ${kind} gun ends on the same hash from a snapshot taken halfway`, () => {
     const world = createWorld(levelById('w22-3'));
     world.ship.power = { kind, left: LONG };

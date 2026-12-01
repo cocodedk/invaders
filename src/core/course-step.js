@@ -1,7 +1,6 @@
 import { stepCourse } from './course.js';
 import { cutBullets } from './course-cut.js';
 import { stepCurtain } from './trophy-curtain.js';
-import { stepThorns } from './trophy-thorns.js';
 import { stepCoil } from './trophy-coil.js';
 import { drawLine, lineStops } from './course-line.js';
 import { stepRun } from './course-run.js';
@@ -21,7 +20,6 @@ export function stepCourseAhead(world, dt, slow) {
   stepFire(world, dt); // Leg 6's firebird beside it (course-firebird.js)
   stepAlly(world, dt); // after the ship has moved and the loop has called it, before collide (course-voice.js)
   stepCurtain(world); // the Smudge's trophy breaks what touches it before the gun's shots and the collisions weigh it (trophy-curtain.js)
-  stepThorns(world, dt); // a hedge's trophy (trophy-thorns.js)
   stepCoil(world, dt); // the dragon's coil breaks what touches it and bites (trophy-coil.js)
   cutBullets(world, dt, slow);
 }

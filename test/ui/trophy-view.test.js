@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { installCanvas, recorder } from './dom-kit.js';
 import { createWorld } from '../../src/core/world.js';
 import { levelById } from '../../src/core/levels.js';
-import { TROPHIES, CURTAIN_T, THORNS_T, MOTES_T, KITES_T, COIL_T, REBIRTH_T } from '../../src/core/kinds.js';
+import { TROPHIES, CURTAIN_T, MOTES_T, KITES_T, COIL_T, REBIRTH_T } from '../../src/core/kinds.js';
 import { MOTE_N, moteAt } from '../../src/core/trophy-motes.js';
 import { KITE_N, KITE_LAG } from '../../src/core/trophy-kites.js';
 import { COIL_SEGS } from '../../src/core/trophy-coil.js';
 import { TICK } from '../../src/core/kinds.js';
 
-// How the six trophies look: a pickup sprite and a HUD icon each, every effect drawn from cached sprites (no gradient, no shadow blur in a
+// How the five trophies look: a pickup sprite and a HUD icon each, every effect drawn from cached sprites (no gradient, no shadow blur in a
 // frame), nothing drawn without its power, and no colour of them the enemy fire's violet.
 installCanvas();
 const { drawIcon, drawPickups } = await import('../../src/ui/pickups-view.js');
@@ -46,7 +46,6 @@ function frame(world, draw = drawArsenal) {
 }
 const setUp = {
   [CURTAIN_T]: (w) => w,
-  [THORNS_T]: (w) => w,
   [MOTES_T]: (w) => { w.ship.motes = Array.from({ length: MOTE_N }, (_, i) => i); return w; },
   [KITES_T]: (w) => { w.ship.kitePath = Array.from({ length: KITE_N * Math.round(KITE_LAG / TICK) + 1 }, (_, i) => ({ x: 900 + i, y: 900 })); return w; },
   [COIL_T]: (w) => w,
@@ -54,7 +53,7 @@ const setUp = {
 };
 
 test('each trophy draws an icon of its own, apart from every other kind', () => {
-  assert.equal(TROPHIES.length, 6);
+  assert.equal(TROPHIES.length, 5);
   const drawn = TROPHIES.map((kind) => {
     const { ctx, calls } = recorder();
     drawIcon(ctx, kind, '#ffffff', 22);
@@ -114,7 +113,6 @@ test('each effect draws from cached sprites, with no gradient and no shadow blur
 test('the effects draw as many sprites as their parts', () => {
   const sprites = (kind) => frame(setUp[kind](withPower(kind))).images.length;
   assert.equal(sprites(CURTAIN_T), 1);
-  assert.equal(sprites(THORNS_T), 1);
   assert.equal(sprites(MOTES_T), MOTE_N);
   assert.equal(sprites(KITES_T), KITE_N, 'a kite each');
   assert.equal(sprites(COIL_T), COIL_SEGS + 1, 'a segment each and a glow on the head');
@@ -136,6 +134,6 @@ test('the effects move with the glider and draw nothing in another world', () =>
   const x = (ship) => { w.ship.x = ship; return frame(w).calls.find(([k]) => k === 'drawImage')[2]; };
   assert.notEqual(x(500), x(900));
   const { ctx, calls } = recorder();
-  drawArsenal(ctx, withPower(THORNS_T), LOOKS[0], 1);
+  drawArsenal(ctx, withPower(COIL_T), LOOKS[0], 1);
   assert.equal(calls.length, 0);
 });

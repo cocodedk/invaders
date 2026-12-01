@@ -19,7 +19,7 @@ const WALLS = [
 ];
 
 const STRETCH_3 = [
-  stone(13700, 1240), stone(14200, 700), stone(14620, 1240), stone(14900, 700), // the second lantern's quiet stretch, as the first
+  stone(13700, 1240), air(14050, 'g', 'cross', LEFT, 'aimed'), stone(14200, 700), air(14550, 'g', 'swoop', 1250, 'aimed'), stone(14620, 1240), stone(14900, 700), // the second lantern's quiet stretch, as the first; two flights before it (2026-12-01): the guns down the armoured swoop fast and the screen would sit bare
   turret(15200, 560), turret(15200, 1360), shard(15500, 960), air(15700, 'g', 'dive', 640, 'aimed'), air(15800, 'g', 'dive', 1280, 'aimed'),
   flock(16000, 960), smudge(16400, 560), air(16600, 'u', 'cross', LEFT, 'fan'), shard(16800, 700), shard(16800, 1220),
   air(17000, 'd', 'dive', 900, 'aimed'), flock(17200, 1300), air(17400, 'g', 'swoop', 600, 'aimed'), crate(17600, 960, 2, 'bomb'),

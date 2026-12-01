@@ -1,16 +1,14 @@
-// The trophies' cached sprites, baked once each (trophy-view.js draws them, a frame making no gradient): the ink curtain, the bramble ring, a kite
-// and a dragon's segment.
+// The trophies' cached sprites, baked once each (trophy-view.js draws them, a frame making no gradient): the ink curtain, a kite and a dragon's
+// segment.
 import { cached, rgba } from './sprites.js';
 import { TAU } from '../core/math.js';
 import { CURTAIN_W } from '../core/patterns.js';
-import { THORNS_R } from '../core/trophy-thorns.js';
 import { CURTAIN_H } from '../core/trophy-curtain.js';
 import {
-  TROPHY_COLOURS as C, TROPHY_EDGE, CURTAIN_PAD, CURTAIN_DRIPS, THORN_N, THORN_LEN, KITE_SIZE, COIL_SPRITE,
+  TROPHY_COLOURS as C, TROPHY_EDGE, CURTAIN_PAD, CURTAIN_DRIPS, KITE_SIZE, COIL_SPRITE,
 } from './trophy-kit.js';
 
 export const CURTAIN_SPRITE = [CURTAIN_W + 2 * CURTAIN_PAD, CURTAIN_H + 2 * CURTAIN_PAD];
-export const THORNS_SPRITE = 2 * (THORNS_R + THORN_LEN + 4);
 const DRIP_W = 10;
 const DRIP_LEN = CURTAIN_PAD - 4;
 
@@ -26,29 +24,6 @@ export const curtainSprite = () => cached('trophyCurtain', ...CURTAIN_SPRITE, (g
   g.strokeStyle = rgba(TROPHY_EDGE, 0.7);
   g.lineWidth = 2;
   g.strokeRect(CURTAIN_PAD, y0, CURTAIN_W, CURTAIN_H);
-});
-
-export const thornsSprite = () => cached('trophyThorns', THORNS_SPRITE, THORNS_SPRITE, (g, w) => {
-  const c = w / 2;
-  g.strokeStyle = rgba(C.thorns, 0.9);
-  g.lineWidth = 5;
-  g.beginPath();
-  g.arc(c, c, THORNS_R, 0, TAU);
-  g.stroke();
-  g.fillStyle = C.thorns;
-  g.strokeStyle = rgba(TROPHY_EDGE, 0.8);
-  g.lineWidth = 1.5;
-  for (let i = 0; i < THORN_N; i++) {
-    const a = (i * TAU) / THORN_N;
-    const [ca, sa] = [Math.cos(a), Math.sin(a)];
-    g.beginPath();
-    g.moveTo(c + ca * (THORNS_R - 2) - sa * 5, c + sa * (THORNS_R - 2) + ca * 5);
-    g.lineTo(c + ca * (THORNS_R + THORN_LEN), c + sa * (THORNS_R + THORN_LEN));
-    g.lineTo(c + ca * (THORNS_R - 2) + sa * 5, c + sa * (THORNS_R - 2) - ca * 5);
-    g.closePath();
-    g.fill();
-    g.stroke();
-  }
 });
 
 export const kiteSprite = () => cached('trophyKite', ...KITE_SIZE, (g, w, h) => {

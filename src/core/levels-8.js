@@ -61,8 +61,8 @@ const STRETCH_2 = [
   air(9900, 'g', 'swoop', 1200, 'aimed'), pillar(10100, 960, 140, 150), air(10300, 'u', 'swoop', 700, 'aimed'),
   turret(10600, 860), turret(10600, 1060), air(10800, 'g', 'cross', RIGHT, 'fan'), // the bridge: twin turrets, a seed between them hurts both
   crate(11000, 960, 2, 'life'), air(11300, 'd', 'dive', 800, 'aimed'), air(11600, 'u', 'swoop', 1200, 'ring'),
-  air(11950, 'g', 'cross', RIGHT, 'aimed'), stone(12120, 1360), // the second lantern's arrival; the crossing kite: the four guns, dropped twice as often, down the flights fast (2026-12-01)
-  lantern(LANTERN_2), air(12450, 'g', 'swoop', 1100, 'aimed'), // and a swoop past the lantern, for the same reason
+  stone(12120, 1360), // the second lantern's arrival
+  lantern(LANTERN_2),
   air(12700, 'g', 'swoop', 900, 'aimed'), air(13000, 'g', 'cross', RIGHT, 'aimed'), // the freed rows (record 13180)
 ];
 

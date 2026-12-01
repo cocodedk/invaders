@@ -97,14 +97,6 @@ test('the hash tells apart every field of the course', () => {
   for (const [what, edit] of EDITS) assert.notEqual(edited(world, edit), base, what);
 });
 
-test('the hash tells apart the hedges that have paid, and adds nothing where there are none', () => {
-  const world = scrolling();
-  const base = stateHash(world);
-  assert.notEqual(edited(world, (c) => { c.hedgesPaid.push(900); }), base, 'a hedge paid');
-  assert.notEqual(edited(world, (c) => { c.hedgesPaid.push(900); c.hedgesPaid.push(1200); }), edited(world, (c) => { c.hedgesPaid.push(900); }), 'a second hedge');
-  assert.equal(edited(world, (c) => { delete c.hedgesPaid; }), base, 'none paid: nothing is added');
-});
-
 test('the hash tells apart the clock of a hold and the time left of a beat', () => {
   const hold = holding();
   assert.notEqual(edited(hold, (c) => { c.held.t += 0.1; }), stateHash(hold), 'the hold\'s clock');
