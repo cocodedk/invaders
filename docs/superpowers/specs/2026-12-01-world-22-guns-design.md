@@ -31,6 +31,7 @@ like Leg 7's 360° gun: "yes and make it fast". Shown the four below: "yes and d
 - **Chain lightning** (`'chain'`, pop-up LIGHTNING): the gun's single bolt, marked `chain`. When it hits an air craft, the lightning
   jumps on to the nearest other live air craft on screen within `CHAIN_RANGE` of the last one, up to `CHAIN_JUMPS` jumps, each hurting
   as the bolt did. A `'chain'` event carries the points, and the view draws a short-lived bolt of lightning through them. Air craft only.
+  (Superseded: the lightning now forks, see the amendment at the end.)
 - **Ricochet** (`'ricochet'`, pop-up RICOCHET): each trigger pull fires two bolts angled `RICOCHET_DEG` either side of straight up. A
   ricochet bolt bounces off any screen edge up to `RICOCHET_BOUNCES` times and lives `RICOCHET_LIFE`.
 - **Boomerang** (`'boomerang'`, pop-up BOOMERANG): one spinning blade per pull at its own slower cadence (`BOOMERANG_COOLDOWN`). It
@@ -77,3 +78,17 @@ stop replaying; best scores are kept (told to the owner before he approved). Wor
 ## Left to the builder
 
 The exact numbers, the art, the sounds.
+
+## Amendment: the lightning forks (2026-12-01, later)
+
+The owner played it and said "the lightning is not really different". Asked whether it should "fire crackling lightning bolts that jump from
+anything they hit, in the air or on the ground, to up to four enemies farther away", he answered "yes and in multiple directions". Built:
+
+- The bolt is drawn as crackling lightning in its tint, flickering between three shapes, instead of the plain white bolt.
+- A chain bolt spent on anything, an air craft or a ground object, forks at once to the `CHAIN_FORKS` (4) nearest live enemies on screen
+  within `CHAIN_RANGE` (420 px, from 260), each fork its own way, each hurting as the bolt did. "In multiple directions" was read as all
+  forks at once from the hit, not one after another (my reading). The `'chain'` event is `{ from, to }`; each fork is drawn as its own
+  crackling stroke.
+- My call: the enemies are air craft and turrets. Stones, crates and gates are never struck by a fork: forks that broke the stones left
+  Leg 6 with no stone on screen in a quiet stretch. Leg 2's crossing kite came 50 px earlier (14800) for the pacing gate.
+- `RUN_V` stays 12, and the world 22 leg pins and the poster moment (`AT` 70.8 s) are re-taken.

@@ -24,8 +24,9 @@ import { stateHash } from '../../src/core/state-hash.js';
 // Re-taken again on purpose (2026-11-29, arsenal task 4): the flame thrower now burns when the flight catches it and fires no bolt meanwhile, so the clear kit's flight differs (clear tick 7179 to 7250, score 72370 to 64570; the autopilot's first 60 s did not move).
 // Re-taken again on purpose (2026-11-29, the arsenal's final review): the state hash now covers the arsenal on the ship (lock, meter, stealth, super, decoy), so every hash moved, and the pacing gate now counts the calm through each lantern's window, so Leg 1 gained a turret in view at its first lantern.
 // Re-taken again on purpose (2026-12-01, the four guns): world 22's drop list gained chain lightning, ricochet, the boomerang and the drones, each GUN_WEIGHT times, so every rng pick of a drop moved, and the flights catch and fire different guns (Legs 4 and 5 also each gained a crossing kite near their first lantern, for the pacing gate). Re-taken once more the same day: the boomerang and the thorns and motes trophies were cut, world 22's kills drop COURSE_DROP times as often and its hedges and Flocks drop a random pickup, so the drops and the runs moved; for the pacing gate Legs 3 and 4 gained crossing kites and Legs 1, 2, 5 and 6 turrets.
+// Re-taken once more (2026-12-01, the owner: "the lightning is not really different"): the chain lightning forks from anything it hits to up to four enemies, air craft and turrets, so the flights that catch it kill more and sooner (Leg 2's crossing kite came 50 px earlier for the pacing gate).
 const LEG_1_FINGERPRINT = {fold: 1831280718, end: '3600:4350:7d3ccc35b7aa013a', pickup: 3, power: 4, kill: 18, shipHit: 4, fire: 438};
-const LEG_1_CLEAR = {state: 'cleared', tick: 7340, score: 82920, hash: '7340:82920:6874fd6b07a94068'};
+const LEG_1_CLEAR = {state: 'cleared', tick: 7028, score: 99170, hash: '7028:99170:e0a2c04308275b73'};
 
 test('w22-1 plays out exactly as it did before Leg 2, flown by the autopilot', () => {
   assert.deepEqual(fingerprint('w22-1'), LEG_1_FINGERPRINT);

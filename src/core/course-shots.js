@@ -6,6 +6,7 @@ import { BOXES, CRANE } from './course-kinds.js';
 import { ARM_W, armOf } from './course-crane.js';
 import { bounceShard } from './course-shard.js';
 import { GROUND_R, canHurt, hurtGround, burnGround } from './course-ground.js';
+import { chainFrom } from './chain.js';
 
 // The ship's gun against the ground (world 22 only: stepPlay calls gunVsGround when the world has a course). The owner's rule
 // (2026-11-22): every ground object that stands is an enemy's and can be shot, the stones asleep, the pillars and the thorns too, so the gun
@@ -65,6 +66,7 @@ function shotsVsGround(world, dt, standing) {
       s.life = 0;
       hurtGround(world, first, s.dmg ?? 1);
       bounceShard(world, first, s);
+      if (s.chain) chainFrom(world, first, s.dmg ?? 1); // the lightning forks from the ground too (chain.js)
       continue;
     }
     for (const g of standing.filter((o) => reaches(o, s, px, py, world.course)).sort((a, b) => far(a, px, py) - far(b, px, py))) {

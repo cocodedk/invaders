@@ -62,7 +62,7 @@ const STRETCH_2 = [
   air(13500, 'u', 'swoop', 1200, 'homing'),
   turret(13700, 520), turret(13700, 1400), air(13900, 'g', 'dive', 700, 'aimed'), air(14000, 'g', 'dive', 1220, 'aimed'), air(14200, 'c', 'swoop', 960, 'aimed'), stone(14300, 700),
   lantern(LANTERN_2),
-  air(14850, 'g', 'cross', RIGHT, 'aimed'), // after the second lantern's quiet stretch, before the turret at 15250
+  air(14800, 'g', 'cross', RIGHT, 'aimed'), // after the second lantern's quiet stretch, before the turret at 15250
 ];
 
 const STRETCH_3 = [

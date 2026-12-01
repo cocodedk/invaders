@@ -3,7 +3,7 @@
 // cropped to a 2:3 poster round the boss (the field's middle when there is none). Kept for the session (no image files).
 // A bake comes in eight slices (the run-up, the world's alien sprites, its boss, worlds 15, 16 and 17's own sprites,
 // the view, the frame), one per idle period while the title or the lobby is up, so no single frame carries a whole poster
-// and nothing is baked while a level plays. A run-up of more than RUNUP_SLICE ticks (a course's: world 22's is 90 s of flight) is
+// and nothing is baked while a level plays. A run-up of more than RUNUP_SLICE ticks (a course's: world 22's is over a minute of flight) is
 // itself cut into slices of that many ticks.
 //   warmPosters(allowed)   start baking in idle slices; allowed() says whether now is a menu
 //   prefer(worlds)         bake these worlds' posters next (the ones in view); the rest follow in order
@@ -60,7 +60,7 @@ const FRAME_H = 432;
 // craft, a turret and a pillar inside the poster's crop (x 660-1260, y 0-900; test/ui/posters.test.js checks it). The autopilot fires,
 // and its shots break whatever stands in its column (course-shots.js), a crate among it, so the pillar stands in for the crate. Find
 // it again after any change to Leg 1's data, to what the ship's shots can hurt or to world 22's drops.
-export const AT = [3.6, 3.4, 3.6, 3.4, 3.4, 3.4, 3.4, 3.8, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 71.0];
+export const AT = [3.6, 3.4, 3.6, 3.4, 3.4, 3.4, 3.4, 3.8, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 70.8];
 const LIT = 0.4; // s of effects before the frame (muzzle flashes, sparks); the run-up before has none
 export const RUNUP_SLICE = 600; // ticks of the run-up an idle period steps at most: 10 s of play, a few ms on a desktop and still a slice on a Pi
 export const CROP_W = 600; // the crop, in world px: a 2:3 window over the top of the field, centred on the boss

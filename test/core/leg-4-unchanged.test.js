@@ -28,7 +28,8 @@ import { stateHash } from '../../src/core/state-hash.js';
 // Re-taken again on purpose (2026-11-29, trophies task 8): flights for a fast shooter, one more swoop before the second lantern, so the clear kit's flight moved (tick 7627 to 7429, score 164800 to 208450); the autopilot's fold did not.
 // Re-taken again on purpose (2026-11-29, trophies task 10): flights moved to half a screen after each new creature, the owner's halved alone time (Leg 4's data).
 // Re-taken again on purpose (2026-12-01, the four guns): world 22's drop list gained chain lightning, ricochet, the boomerang and the drones, each GUN_WEIGHT times, so every rng pick of a drop moved, and the flights catch and fire different guns (Legs 4 and 5 also each gained a crossing kite near their first lantern, for the pacing gate). Re-taken once more the same day: the boomerang and the thorns and motes trophies were cut, world 22's kills drop COURSE_DROP times as often and its hedges and Flocks drop a random pickup, so the drops and the runs moved; for the pacing gate Legs 3 and 4 gained crossing kites and Legs 1, 2, 5 and 6 turrets.
-const LEG_4_FINGERPRINT = {fold: 1622832174, end: '3600:57720:df75eccf61035ff5', pickup: 11, power: 11, kill: 59, shipHit: 0, fire: 444};
+// Re-taken once more (2026-12-01, the owner: "the lightning is not really different"): the chain lightning forks from anything it hits to up to four enemies, air craft and turrets, so the flights that catch it kill more and sooner (Leg 2's crossing kite came 50 px earlier for the pacing gate).
+const LEG_4_FINGERPRINT = {fold: 267774137, end: '3600:76290:c20b045c85468389', pickup: 15, power: 10, kill: 62, shipHit: 0, fire: 443};
 const LEG_4_CLEAR = {state: 'cleared', tick: 7627, score: 200130, hash: '7627:200130:f1a479eb0c877548'};
 
 test('w22-4 plays out exactly as it did before Leg 5, flown by the autopilot', () => {
