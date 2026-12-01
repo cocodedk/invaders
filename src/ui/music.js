@@ -57,7 +57,7 @@ export function startLoop(nodes, look) {
   }
   // out: through the echo when there is one; dry: past it, for a beat that must stay tight (music-breath.js)
   const a = { ctx, t: ctx.currentTime, out: input, dry: bus, noise: nodes.noise, kit };
-  const sources = droneVoice(a, m.drone, make);
+  const sources = m.drone ? droneVoice(a, m.drone, make) : []; // a score has none: its organ's pedal holds the bass, and a drone could not follow a lift
   return { look, kit, m, a, bus, made, sources, next: ctx.currentTime + 0.1, step: 0 };
 }
 

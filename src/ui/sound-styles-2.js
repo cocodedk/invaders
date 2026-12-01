@@ -46,9 +46,9 @@ export const STYLES_2 = {
   },
   // Not a loop but a long piece at 76 bpm (music-epic.js): a pipe organ's hymn to the road home, a rocking ostinato, a broad theme and a
   // long build to two summits, about five minutes before it starts again from its quiet dawn (the owner, 2026-12-01: "an epic sound track
-  // ... long"). The drone stays a faint sub on the root and fifth under it.
+  // ... long"). No drone: the organ's pedal holds the bass, and the root would clash with the second summit, lifted a whole step.
   road: {
     mood: 'road', wave: 'triangle', cut: 4800, wet: 0.34, pitch: 1.04,
-    music: { vol: 0.729, drone: { wave: 'sine', oct: 2, cut: 420, fifth: true, gain: 0.006 }, score: 'epic' },
+    music: { vol: 0.729, score: 'epic' },
   },
 };

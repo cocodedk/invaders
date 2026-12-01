@@ -32,6 +32,7 @@ const barsOf = (name) => BARS.map((b, i) => [b, i]).filter(([b]) => b.sec.name =
 
 test("world 22 plays the score, not a loop, and it lasts minutes before it starts again from its dawn", () => {
   assert.equal(STYLES.road.music.score, 'epic');
+  assert.equal(STYLES.road.music.drone, undefined, 'no drone: a fixed root could not follow the lift');
   assert.equal(PIECE_BARS, SECTIONS.reduce((n, s) => n + s.phrases.length * PHRASE_BARS, 0));
   assert.ok(PIECE_BARS * BEATS * BEAT >= MIN_MINUTES * 60, `${(PIECE_BARS * BEATS * BEAT / 60).toFixed(1)} minutes`);
   const { c } = play(PIECE_BARS - 1, 2);
