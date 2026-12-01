@@ -6,16 +6,15 @@ import { dronesOf } from '../core/drones.js';
 import { PAL } from './wander-kit.js';
 import W22 from './looks/w22.js';
 
-const GUNS_ART = { drone: W22.power.drones, light: '#ffd98a', bolt: W22.power.chain, boltCore: '#ffffff', edge: PAL.pencil }; // each gun's own tint (looks/w22.js): none the enemy's violet
 const DRONE_PX = 26; // px: a drone's sprite
 const ARC_JAG = 12; // px a lightning segment's middle swings off the straight line at most
 const ARC_FLICKER = 40; // how fast it swings, by the arc's life
-const ARC_STROKES = [[GUNS_ART.bolt, 7], [GUNS_ART.boltCore, 2.5]]; // the lightning's outer stroke and its core: colour, px wide
+const ARC_STROKES = [[W22.power.chain, 7], ['#ffffff', 2.5]]; // the lightning's outer stroke (its gun's tint, looks/w22.js: never the enemy's violet) and its core: colour, px wide
 const ARC_PHASE = 7.3; // rad between two segments' swings, so neighbours bend apart
 
 const droneSprite = () => cached('gunDrone', DRONE_PX, DRONE_PX, (g, w) => {
   const h = w / 2;
-  for (const [colour, r] of [[GUNS_ART.edge, h - 1], [GUNS_ART.drone, h - 3], [GUNS_ART.light, h / 3]]) { // its rim, its body, its light
+  for (const [colour, r] of [[PAL.pencil, h - 1], [W22.power.drones, h - 3], ['#ffd98a', h / 3]]) { // its rim, its body (its gun's tint), its light
     g.fillStyle = colour;
     g.beginPath();
     g.arc(h, h, r, 0, TAU);

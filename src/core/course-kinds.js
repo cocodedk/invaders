@@ -68,5 +68,3 @@ export function hostileInView(world) {
   return course.held !== null || world.bullets.length > 0 || world.aliens.some((a) => a.hp > 0 && inView(a))
     || course.ground.some((g) => g.kind === TURRET && g.hp > 0 && inView(g));
 }
-
-export { inView }; // kinds.js has it (ship-gun.js reads it there, before this file can load); the course modules read it here

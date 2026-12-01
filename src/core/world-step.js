@@ -15,6 +15,7 @@ import { collide } from './collide.js';
 import { sonicHits } from './sonic-hit.js';
 import { stepRebirth } from './trophy-rebirth.js';
 import { stepBullet } from './patterns.js';
+import { bounce } from './ricochet.js';
 import { tickCombo, awardClear, stars } from './scoring.js';
 import { emit, prune } from './util.js';
 import { WIDTH, HEIGHT } from './kinds.js';
@@ -90,7 +91,10 @@ function settle(world) {
 export function stepPlay(world, dt, input) {
   const slow = enemyDt(world, dt); // enemy bullets, aliens and the boss move in this time
   tickCombo(world, dt);
-  for (const s of world.shots) stepBullet(s, dt, world);
+  for (const s of world.shots) {
+    stepBullet(s, dt, world);
+    if (s.bounces > 0) bounce(s); // a ricochet bolt (ricochet.js)
+  }
   for (const b of world.bullets) stepBullet(b, slow, world);
   stepShip(world, dt, input);
   stepStealth(world, dt, input);

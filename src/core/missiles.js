@@ -1,9 +1,8 @@
 import { wrapAngle, clamp, nearestTo, angleTo } from './math.js';
-import { ALIEN_R, EPS, MISSILES } from './kinds.js';
+import { ALIEN_R, EPS, MISSILES, inView } from './kinds.js';
 import { MUZZLE } from './ship.js';
 import { liveParts } from './boss-hit.js';
 import { standingGround, reachOf } from './course-shots.js';
-import { inView } from './course-kinds.js';
 import { emit, tap } from './util.js';
 import { powerOn } from './power-end.js';
 
@@ -86,7 +85,7 @@ function sweep(world, dt, tapped) {
 }
 
 // Turn the guided shot `m` toward its target (the nearest ahead of it when its own is gone) by at most turnRate * dt, at `speed`.
-export function steerShot(m, dt, list, turnRate, speed) {
+function steerShot(m, dt, list, turnRate, speed) {
   let to = list.find((t) => t.key === m.targetId);
   if (!to) {
     to = nearestTo(list, m, (t) => t.y < m.y);

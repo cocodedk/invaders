@@ -42,8 +42,9 @@ function shotsVsAliens(world, dt) {
     const best = firstAlien(world, s, dt);
     if (!best) continue;
     s.life = 0;
-    hurtAlien(world, best, s.dmg ?? 1);
-    if (s.chain) chainFrom(world, best, s.dmg ?? 1);
+    const dmg = s.dmg ?? 1;
+    hurtAlien(world, best, dmg);
+    if (s.chain) chainFrom(world, best, dmg);
   }
 }
 

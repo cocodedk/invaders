@@ -1,9 +1,8 @@
-import { ALIEN_R } from './kinds.js';
+import { ALIEN_R, inView } from './kinds.js';
 import { polar } from './math.js';
 import { targets, drip } from './damage.js';
 import { standingGround, groundGap, bodyGap } from './course-shots.js';
 import { hurtGround } from './course-ground.js';
-import { inView } from './course-kinds.js';
 import { hurtBullet } from './course-cut.js';
 import { COIL_T } from './trophy.js';
 import { powerOn } from './power-end.js';

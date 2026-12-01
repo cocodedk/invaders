@@ -1,5 +1,5 @@
-import { HEIGHT } from '../../src/core/kinds.js';
-import { SPAWN_Y, inView } from '../../src/core/course-kinds.js';
+import { HEIGHT, inView } from '../../src/core/kinds.js';
+import { SPAWN_Y } from '../../src/core/course-kinds.js';
 import { RESPAWN_Y } from '../../src/core/course-check.js';
 import { IDLE } from './world-kit.js';
 import { steer } from './course-clear-kit.js';

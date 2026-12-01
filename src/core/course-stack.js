@@ -1,6 +1,7 @@
 import { segDist2 } from './math.js';
 import { emit } from './util.js';
-import { STACK, inView } from './course-kinds.js';
+import { inView } from './kinds.js';
+import { STACK } from './course-kinds.js';
 import { catchInk, catchable } from './course-ember.js';
 
 // Kiln stacks (world 22, Leg 6): a brick chimney in the band, a ground object { kind: 'stack', at, x, y, hp, w, h, puffs } that is a box (it rams

@@ -1,5 +1,5 @@
 import { hurtAlien } from './aliens.js';
-import { ALIEN_R, WIDTH, HEIGHT } from './kinds.js';
+import { ALIEN_R, inView } from './kinds.js';
 import { drain } from './util.js';
 import { liveParts, hurtPart, bombBoss } from './boss-hit.js';
 import { hurtWreck } from './twists-2.js';
@@ -31,10 +31,9 @@ function hurt(world, t, dmg) {
 }
 export const inColumn = (t, x, half) =>
   t.y >= 0 && Math.abs(t.x - x) <= half + (t.part ? t.w / 2 : ALIEN_R);
-const onScreen = (t) => t.x >= 0 && t.x <= WIDTH && t.y >= 0 && t.y <= HEIGHT;
 
 export function bombAll(world) {
-  for (const t of loose(world)) if (onScreen(t)) hurt(world, t, BOMB_DAMAGE);
+  for (const t of loose(world)) if (inView(t)) hurt(world, t, BOMB_DAMAGE);
   bombBoss(world);
 }
 

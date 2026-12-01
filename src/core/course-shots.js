@@ -1,8 +1,8 @@
 import { segDist2, segBoxDist2, segSegDist2, boxGap } from './math.js';
-import { isArc } from './kinds.js';
+import { isArc, inView } from './kinds.js';
 import { MUZZLE } from './ship.js';
 import { BEAM_W, BEAM_DPS } from './weapons.js';
-import { inView, BOXES, CRANE } from './course-kinds.js';
+import { BOXES, CRANE } from './course-kinds.js';
 import { ARM_W, armOf } from './course-crane.js';
 import { bounceShard } from './course-shard.js';
 import { GROUND_R, canHurt, hurtGround, burnGround } from './course-ground.js';

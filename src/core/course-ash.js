@@ -1,5 +1,5 @@
-import { EPS } from './kinds.js';
-import { rowAt, ASH, inView } from './course-kinds.js';
+import { EPS, inView } from './kinds.js';
+import { rowAt, ASH } from './course-kinds.js';
 import { GROUND_HP } from './course-ground.js';
 import { spawnPhoenix } from './course-phoenix.js';
 import { emit } from './util.js';

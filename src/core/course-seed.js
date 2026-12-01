@@ -1,7 +1,7 @@
-import { EPS, MID_X, WIDTH, HEIGHT } from './kinds.js';
+import { EPS, MID_X, WIDTH, HEIGHT, inView } from './kinds.js';
 import { emit, prune } from './util.js';
 import { BOMB_DAMAGE } from './damage.js';
-import { SPAWN_Y, rowAt, inView } from './course-kinds.js';
+import { SPAWN_Y, rowAt } from './course-kinds.js';
 import { GROUND_R, hurtGround } from './course-ground.js';
 
 // The ground weapon (world 22) and the bomb on the ground: two of the four things that hurt a ground object (the ship's shots
