@@ -23,7 +23,8 @@ like Leg 7's 360° gun: "yes and make it fast". Shown the four below: "yes and d
   ricochet bolt bounces off any screen edge up to `RICOCHET_BOUNCES` times and lives `RICOCHET_LIFE`.
 - **Boomerang** (`'boomerang'`, pop-up BOOMERANG): one spinning blade per pull at its own slower cadence (`BOOMERANG_COOLDOWN`). It
   pierces like the trident (hurts each thing once per pass), flies out for `BOOMERANG_OUT` s, then turns and homes back on the glider,
-  hurting everything again on the way back, and is spent when it reaches the glider (or at `BOOMERANG_LIFE`).
+  hurting everything again on the way back, and is spent when it reaches the glider (or at `BOOMERANG_LIFE`), or, as every shot in
+  world 22 is (the trident's too, `course-cut.js`), on the first enemy bullet it cuts (my call: the existing rule, unchanged).
 - **Drones** (`'drones'`, pop-up DRONES): two drones circle the glider at `DRONE_R`; their places are a pure function of the tick (no
   state). Each trigger pull, besides the gun's own bolt, sends one bolt from each drone aimed at the nearest live air craft on screen,
   straight up when there is none. Unlike the Kite Train's kites (which trail and fire straight up), drones aim.
