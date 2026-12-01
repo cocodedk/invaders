@@ -23,8 +23,9 @@ import { stateHash } from '../../src/core/state-hash.js';
 // Re-taken again on purpose (2026-11-29, arsenal task 3): the sound wave now fires its arc when the flight catches it, so the clear kit's flight clears sooner and scores more (clear tick 7244 to 7179; the autopilot's first 60 s did not move).
 // Re-taken again on purpose (2026-11-29, arsenal task 4): the flame thrower now burns when the flight catches it and fires no bolt meanwhile, so the clear kit's flight differs (clear tick 7179 to 7250, score 72370 to 64570; the autopilot's first 60 s did not move).
 // Re-taken again on purpose (2026-11-29, the arsenal's final review): the state hash now covers the arsenal on the ship (lock, meter, stealth, super, decoy), so every hash moved, and the pacing gate now counts the calm through each lantern's window, so Leg 1 gained a turret in view at its first lantern.
-const LEG_1_FINGERPRINT = {fold: -922226572, end: '3600:770:e58fa27870ec80b6', pickup: 1, power: 0, kill: 13, shipHit: 6, fire: 394};
-const LEG_1_CLEAR = {state: 'cleared', tick: 7275, score: 65030, hash: '7275:65030:0dca260ea66c0980'};
+// Re-taken again on purpose (2026-12-01, the four guns): world 22's drop list gained chain lightning, ricochet, the boomerang and the drones, each GUN_WEIGHT times, so every rng pick of a drop moved, and the flights catch and fire different guns (Leg 4 also gained a crossing kite before its first lantern, for the pacing gate).
+const LEG_1_FINGERPRINT = {fold: 1676108471, end: '3600:770:6903a1b13d531ae7', pickup: 1, power: 0, kill: 13, shipHit: 6, fire: 394};
+const LEG_1_CLEAR = {state: 'cleared', tick: 7270, score: 88710, hash: '7270:88710:637db1cdd62eca77'};
 
 test('w22-1 plays out exactly as it did before Leg 2, flown by the autopilot', () => {
   assert.deepEqual(fingerprint('w22-1'), LEG_1_FINGERPRINT);

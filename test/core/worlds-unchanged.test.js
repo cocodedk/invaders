@@ -159,7 +159,7 @@ for (const [id, expected] of Object.entries(BEFORE_WORLD_22)) {
   });
 }
 
-test('the replay version is 11 (R70), and the six powers stay the six', () => {
-  assert.equal(makeRun('w1-1', 1, [], { score: 0, stars: 0 }).v, 11);
+test('the replay version is 12 (world 22 gained the four guns, 2026-12-01: its drops moved), and the six powers stay the six', () => {
+  assert.equal(makeRun('w1-1', 1, [], { score: 0, stars: 0 }).v, 12);
   assert.deepEqual(POWERS, ['spread', 'laser', 'rapid', 'shield', 'homing', 'slow']);
 });

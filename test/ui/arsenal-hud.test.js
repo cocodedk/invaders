@@ -28,7 +28,7 @@ function hud(world, state = {}, t = 0) {
 const w22 = () => createWorld(levelById('w22-1'));
 
 test('each new kind draws an icon of its own in world 22, none of the six standard icons', () => {
-  const kinds = [...POWERS_22, 'bomb', 'life'];
+  const kinds = [...new Set(POWERS_22), 'bomb', 'life'];
   const drawn = kinds.map((kind) => {
     const { ctx, calls } = recorder();
     drawIcon(ctx, kind, '#ffffff', 22);

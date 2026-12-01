@@ -23,8 +23,9 @@ import { stateHash } from '../../src/core/state-hash.js';
 // Re-taken again on purpose (2026-11-29, trophies task 1): a defeated Smudge, Flock, Kite Train, dragon, phoenix and the first piece of a hedge now drop a trophy instead of a random pickup (no rng draw), so the drops, and with them every flight, moved; Leg 2 also gained four flights beside its lanterns so the pacing gate still passes.
 // Re-taken again on purpose (2026-11-29, trophies task 2): the curtain and the thorns now act when the flight catches them (bullets they break pay the cut score, thorns hurt what they touch), so the values they changed moved (the counts of kills, hits and fire hardly did).
 // Re-taken again on purpose (2026-11-29, trophies task 9): the state hash now covers course.hedgesPaid, and Leg 2's hedges pay, so the fold, the end state and the hash moved (no count, tick or score did).
-const LEG_2_FINGERPRINT = {fold: -1925486163, end: '3600:0:eeaac49d47db85cb', pickup: 11, power: 12, kill: 26, shipHit: 6, fire: 357};
-const LEG_2_CLEAR = {state: 'cleared', tick: 7993, score: 123230, hash: '7993:123230:ccc0eb6720e34f51'};
+// Re-taken again on purpose (2026-12-01, the four guns): world 22's drop list gained chain lightning, ricochet, the boomerang and the drones, each GUN_WEIGHT times, so every rng pick of a drop moved, and the flights catch and fire different guns (Leg 4 also gained a crossing kite before its first lantern, for the pacing gate).
+const LEG_2_FINGERPRINT = {fold: 1171049783, end: '3600:21790:a1ff54699baca6a5', pickup: 10, power: 9, kill: 23, shipHit: 4, fire: 363};
+const LEG_2_CLEAR = {state: 'cleared', tick: 8006, score: 112360, hash: '8006:112360:43f9e72b88dd67d6'};
 
 test('w22-2 plays out exactly as it did before Leg 3, flown by the autopilot', () => {
   assert.deepEqual(fingerprint('w22-2'), LEG_2_FINGERPRINT);

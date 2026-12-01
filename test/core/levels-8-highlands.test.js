@@ -142,5 +142,5 @@ test('Leg 4 can be cleared: a steered, unhittable flight reaches the end of its 
 
 // A swallowed entry once slipped through; re-take this number from `levelById('w22-4').course.spawns.length` when the course data is changed on purpose.
 test('Leg 4 keeps every spawn it was authored with', () => {
-  assert.equal(leg.course.spawns.length, 139);
+  assert.equal(leg.course.spawns.length, 140); // 139, and the crossing kite before the first lantern (the four guns, 2026-12-01)
 });

@@ -26,8 +26,9 @@ import { stateHash } from '../../src/core/state-hash.js';
 // Re-taken again on purpose (2026-11-29, trophies task 3): the motes and the kites now act when the flight catches them, and Leg 5 gained one flight (an air craft at row 5950 after the first dragon, for the hunter's pacing), so the fold, the end state, the kills, the clear tick, the score and the hash moved.
 // Re-taken again on purpose (2026-11-29, trophies task 4): the dragon's coil now breaks bullets and bites when the flight catches it, so the fold, the end state and the counts of pickups, kills, hits and shots moved; in the clear kit's flight its bites and breaks moved the score and the hash, not the clear tick.
 // (Task 9's hedges in the hash moved nothing here: Leg 5 has no hedge.)
-const LEG_5_FINGERPRINT = {fold: -1240636494, end: '3600:54160:ed29bdd342c67677', pickup: 6, power: 9, kill: 49, shipHit: 2, fire: 415};
-const LEG_5_CLEAR = {state: 'cleared', tick: 7576, score: 101610, hash: '7576:101610:f2eb580154b565b0'};
+// Re-taken again on purpose (2026-12-01, the four guns): world 22's drop list gained chain lightning, ricochet, the boomerang and the drones, each GUN_WEIGHT times, so every rng pick of a drop moved, and the flights catch and fire different guns (Leg 4 also gained a crossing kite before its first lantern, for the pacing gate).
+const LEG_5_FINGERPRINT = {fold: 811607294, end: '3600:39230:b2e92664e302cc17', pickup: 4, power: 7, kill: 44, shipHit: 2, fire: 364};
+const LEG_5_CLEAR = {state: 'cleared', tick: 7616, score: 84260, hash: '7616:84260:f6476dbbc2438016'};
 
 test('w22-5 plays out exactly as it did before Leg 6, flown by the autopilot', () => {
   assert.deepEqual(fingerprint('w22-5'), LEG_5_FINGERPRINT);
