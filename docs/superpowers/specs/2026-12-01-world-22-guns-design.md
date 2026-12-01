@@ -7,7 +7,7 @@ are marked **(my call)**.
 - "too few weapons are dropped. double it", then "remove boomerang and thorne weapons" and "also remove moth and increase the drop of
   other weapons". The boomerang is cut, so three guns remain (chain lightning, ricochet, drones); its section below is history. The
   thorns and the motes trophies are cut too (see the trophies design's amendment). "Moth" was read as the motes, the Flock's trophy
-  **(my call)**: no world 22 thing is called a moth.
+  (no world 22 thing is called a moth), and the owner confirmed it ("correct").
 - A kill on a world 22 course drops a pickup `COURSE_DROP` (3) times as often (powerups.js), bombs and lives with the rest **(my call
   of the size)**. Over 8 seeds of the clear kit, Legs 1-6: about 143 pickups a run, 97 of them weapons (powers, not bombs or lives)
   and 24.5 of them the new guns; at 2 it was 117, 76 and 18.
