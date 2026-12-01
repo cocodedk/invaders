@@ -1,6 +1,7 @@
 import { segDist2 } from './math.js';
 import { emit } from './util.js';
-import { inView, mid, LINE_STEP } from './course-kinds.js';
+import { inView } from './kinds.js';
+import { mid, LINE_STEP } from './course-kinds.js';
 import { LASSO_RECHARGE } from './course-lasso.js';
 import { SHIP_SPEED } from './ship.js';
 

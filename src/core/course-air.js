@@ -1,9 +1,9 @@
-import { WIDTH, HEIGHT, MID_X } from './kinds.js';
+import { WIDTH, HEIGHT, MID_X, inView } from './kinds.js';
 import { ROLE } from './levels-2.js';
 import { clamp } from './math.js';
 import { fire, roleHp, addBullets, emitEnemyFire, MAX_BULLETS } from './aliens.js';
 import { emitPattern } from './patterns.js';
-import { SPAWN_Y, CROSS_Y, inView, due } from './course-kinds.js';
+import { SPAWN_Y, CROSS_Y, due } from './course-kinds.js';
 import { flockCentre, spawnFlock, stepFlocks } from './course-flock.js';
 import { trainPos, spawnTrain, stepTrains } from './course-train.js';
 import { dragonPos, spawnDragon, stepDragons } from './course-dragon.js';

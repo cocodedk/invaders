@@ -1,15 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { POWERS, POWERS_22, SONIC, FLAME, MISSILES, STEALTH, STEALTH_MAX, powersFor } from '../../src/core/kinds.js';
+import { POWERS, POWERS_22, SONIC, FLAME, MISSILES, STEALTH, STEALTH_MAX, CHAIN, RICOCHET, DRONES, GUN_WEIGHT, powersFor } from '../../src/core/kinds.js';
 import { createShip } from '../../src/core/ship.js';
 import { levelById } from '../../src/core/levels.js';
 import { level, wave, playing, step, pickupOnShip } from './world-kit.js';
 
 const lv = () => level([wave({ rows: 1, cols: 3, roles: ['grunt'] })]);
 
-test("world 22's drop list is the six plus the four new kinds", () => {
-  assert.deepEqual(POWERS_22, [...POWERS, SONIC, FLAME, MISSILES, STEALTH]);
-  assert.equal(POWERS_22.length, POWERS.length + 4);
+test("world 22's drop list is the six, the arsenal's four, and the three guns GUN_WEIGHT times each", () => {
+  const guns = [CHAIN, RICOCHET, DRONES];
+  assert.deepEqual(POWERS_22.slice(0, POWERS.length + 4), [...POWERS, SONIC, FLAME, MISSILES, STEALTH]);
+  for (const g of guns) assert.equal(POWERS_22.filter((k) => k === g).length, GUN_WEIGHT, g);
+  assert.equal(POWERS_22.length, POWERS.length + 4 + guns.length * GUN_WEIGHT);
   assert.deepEqual(powersFor(levelById('w22-3')), POWERS_22);
 });
 

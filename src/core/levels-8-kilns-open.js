@@ -16,7 +16,7 @@ export const STRETCH_1 = [
   air(1100, 'g', 'cross', LEFT, 'aimed'), smudge(1300, 960), air(1500, 'u', 'swoop', 700, 'aimed'), air(1700, 'g', 'cross', RIGHT, 'fan'),
   stone(1800, 500), stone(2500, 1400), air(2750, 'g', 'swoop', 1300, 'aimed'), turret(2800, 700), stack(3100, 1300), air(3500, 'g', 'swoop', 700, 'aimed'), turret(4300, 300), turret(4400, 1620), air(4400, 'g', 'swoop', 1300, 'aimed'), // the first kiln stack, alone: no flight fills the screen once it is gone: the alone time is halved (the owner, 2026-11-29; aloneGaps in test/core/course-lively-hunt.js)
   stone(4500, 600), turret(4540, 1000), stone(4800, 1300), phoenix(5700, 960), // the first phoenix, alone: it swoops, sheds ash, stoops; downed, its heap stirs and it rises again
-  stone(6100, 700), air(6300, 'g', 'swoop', 600, 'aimed'), stone(6900, 1240), stone(7200, 700), lantern(LANTERN_1, 'light'), // the lantern's quiet stretch: a stone on the screen from its arrival
+  stone(6100, 700), air(6300, 'g', 'swoop', 600, 'aimed'), stone(6900, 1240), turret(6950, 1400), stone(7200, 700), lantern(LANTERN_1, 'light'), // the lantern's quiet stretch: a stone on the screen from its arrival
   air(7550, 'g', 'cross', RIGHT, 'aimed'), air(7600, 'g', 'cross', LEFT, 'aimed'), stone(7800, 1240), // the freed rows (the record is 8180): a respawn skips these; nothing but stones within LONE_GAP of the phoenix (the bird rule)
   stone(8200, 700), // the quiet stretch goes on: the stones a respawn at the lantern rebuilds
 ];

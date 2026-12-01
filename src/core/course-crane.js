@@ -1,7 +1,8 @@
 import { TAU, segSegDist2 } from './math.js';
 import { SHIP_R, fromOf } from './ship.js';
 import { emit, prune } from './util.js';
-import { CRANE, inView } from './course-kinds.js';
+import { inView } from './kinds.js';
+import { CRANE } from './course-kinds.js';
 
 // Bell cranes (world 22, Leg 5): a dock crane on a quay at the band's edge, a ground object { kind: 'crane', at, x, y, hp, side, half } whose
 // arm swings across the band like a clock hand. `side` is the quay it stands on, -1 the left one (the arm reaches right) or 1 the right one.

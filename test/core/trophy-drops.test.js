@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CURTAIN_T, THORNS_T, MOTES_T, KITES_T, COIL_T, REBIRTH_T, TROPHIES, dropTrophy } from '../../src/core/trophy.js';
+import { CURTAIN_T, KITES_T, COIL_T, REBIRTH_T, TROPHIES, dropTrophy } from '../../src/core/trophy.js';
 import { hurtAlien } from '../../src/core/aliens.js';
 import { hurtGround } from '../../src/core/course-ground.js';
 import { stepPickups, POWER_TIME } from '../../src/core/powerups.js';
@@ -20,9 +20,9 @@ const flown = (spawns, secs = 1) => {
 const kinds = (w) => w.pickups.map((p) => p.kind);
 const killAll = (w, path) => { for (const a of w.aliens.filter((b) => b.path === path)) hurtAlien(w, a, 99); step(w); };
 
-test('the six trophies are six different kinds, defined once', () => {
-  const all = [CURTAIN_T, THORNS_T, MOTES_T, KITES_T, COIL_T, REBIRTH_T];
-  assert.equal(new Set(all).size, 6);
+test('the four trophies are four different kinds, defined once', () => {
+  const all = [CURTAIN_T, KITES_T, COIL_T, REBIRTH_T];
+  assert.equal(new Set(all).size, 4);
 });
 
 test('dropTrophy lets a pickup of that kind fall where it was told, clamped into the zone', () => {
@@ -38,7 +38,7 @@ test('a downed Smudge (a hang craft) drops the curtain, always', () => {
   assert.deepEqual(kinds(w), [CURTAIN_T]);
 });
 
-test('a Flock drops the motes when its last mote falls, and not before; no random pickup beside it', () => {
+test('a Flock drops one ordinary random pickup when its last mote falls, and not before (its motes trophy was cut, 2026-12-01)', () => {
   const w = flown([entry('flock')]);
   const all = w.aliens.filter((a) => a.path === 'flock');
   for (const a of all.slice(1)) hurtAlien(w, a, 99);
@@ -46,7 +46,8 @@ test('a Flock drops the motes when its last mote falls, and not before; no rando
   assert.deepEqual(kinds(w), []);
   hurtAlien(w, all[0], 99);
   step(w);
-  assert.deepEqual(kinds(w), [MOTES_T]);
+  assert.equal(w.pickups.length, 1);
+  assert.ok(!TROPHIES.includes(w.pickups[0].kind), 'not a trophy');
 });
 
 test('a Kite Train drops the kites when its last kite falls', () => {
@@ -55,25 +56,20 @@ test('a Kite Train drops the kites when its last kite falls', () => {
   assert.deepEqual(kinds(w), [KITES_T]);
 });
 
-test('a hedge drops the thorns for its first broken piece only', () => {
+test('a hedge drops one ordinary random pickup, for its first broken piece only (its thorns trophy was cut, 2026-12-01)', () => {
   const w = flown([]);
-  const piece = (x) => ({ id: w.nextId++, kind: 'thorn', at: 500, x, y: 400, hp: 1, w: 80, h: 60 });
-  const row = [piece(300), piece(600), piece(900)];
+  const piece = (at, x, hp) => ({ id: w.nextId++, kind: 'thorn', at, x, y: 400, hp, w: 80, h: 60 });
+  const row = [piece(500, 300, 5), piece(500, 600, 1), piece(500, 900, 1)];
   w.course.ground.push(...row);
-  for (const g of row) hurtGround(w, g, 1);
-  assert.deepEqual(kinds(w), [THORNS_T]);
-  const other = { id: w.nextId++, kind: 'thorn', at: 900, x: 300, y: 400, hp: 1, w: 80, h: 60 };
+  hurtGround(w, row[0], 1);
+  assert.equal(w.pickups.length, 0, 'a hurt piece that stands drops nothing');
+  for (const g of row.slice(1)) hurtGround(w, g, 1);
+  assert.equal(w.pickups.length, 1);
+  assert.ok(!TROPHIES.includes(w.pickups[0].kind), 'not a trophy');
+  const other = piece(900, 300, 1);
   w.course.ground.push(other);
   hurtGround(w, other, 1);
-  assert.deepEqual(kinds(w), [THORNS_T, THORNS_T], 'the next hedge pays its own');
-});
-
-test('a hurt but standing hedge piece drops nothing', () => {
-  const w = flown([]);
-  const g = { id: w.nextId++, kind: 'thorn', at: 500, x: 300, y: 400, hp: 5, w: 80, h: 60 };
-  w.course.ground.push(g);
-  hurtGround(w, g, 1);
-  assert.deepEqual(kinds(w), []);
+  assert.equal(w.pickups.length, 2, 'the next hedge pays its own');
 });
 
 test('a downed dragon drops the coil where its head died; parts shot away drop nothing', () => {

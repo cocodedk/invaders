@@ -27,8 +27,8 @@ import { rowAt, GROUND_MARGIN } from './course-kinds.js';
 //   held    the hold the scroll has stopped at, { holdId, t } (t the s since the stop), or null (course-hold.js)
 //   check   the record of the last checkpoint reached, checkpoint 0 being the start, and lit how many have been reached
 //           (course-check.js)
+//   hedgesPaid  the rows (`at`) of the thorn hedges that have dropped their pickup, in order (course-ground.js hurtGround)
 //   ally    the dragon the ship has called, { t, parts, path, wake }, or null; called counts every call made this leg (course-voice.js, Leg 5)
-//   hedgesPaid  the rows (`at`) of the thorn hedges that have dropped their trophy, in order (course-ground.js hurtGround)
 //   fire    the firebird a kindle has made, { t, x, y, a, trail }, or null (course-firebird.js, Leg 6)
 //   ground  the objects on the ground now, each { id, kind, at, x, y, hp } (a turret, a crate, a pillar or thorn piece, a checkpoint and a
 //           gate hold a little more, course-ground.js); y is never stored as a speed, it is derived from the scroll (y = SPAWN_Y + dist - at),

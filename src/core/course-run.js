@@ -1,8 +1,8 @@
 import { TRAIN_N, TRAIN_GAP } from './course-train.js';
-import { ALIEN_R } from './kinds.js';
+import { ALIEN_R, inView } from './kinds.js';
 import { hurtAlien } from './aliens.js';
 import { GROUND_HP, GROUND_R, canHurt, hurtGround } from './course-ground.js';
-import { BOXES, rowAt, inView, mid } from './course-kinds.js';
+import { BOXES, rowAt, mid } from './course-kinds.js';
 import { segDist2, dist2 } from './math.js';
 import { emit } from './util.js';
 import { canKindle, kindle } from './course-kindle.js';

@@ -1,10 +1,9 @@
-// World 22's six trophy icons (pickup-skins.js ICONS[22]), ~30 px across, centred, plain paths (the HUD draws them every frame too): each a token of
-// its creature: the Smudge's ink curtain with its drips, the hedge's ring of thorns, the Flock's three motes, a kite, the dragon's coil and the
+// World 22's four trophy icons (pickup-skins.js ICONS[22]), ~30 px across, centred, plain paths (the HUD draws them every frame too): each a token of
+// its creature: the Smudge's ink curtain with its drips, a kite, the dragon's coil and the
 // phoenix's flame-bird.
 import { TAU } from '../core/math.js';
-import { CURTAIN_T, THORNS_T, MOTES_T, KITES_T, COIL_T, REBIRTH_T } from '../core/kinds.js';
+import { CURTAIN_T, KITES_T, COIL_T, REBIRTH_T } from '../core/kinds.js';
 
-const THORNS = 8;
 const COIL_TURNS = 2.4;
 const COIL_STEPS = 24;
 
@@ -21,36 +20,6 @@ export const TROPHY_ICONS = {
       g.closePath();
       g.fill();
     }
-  },
-  [THORNS_T](g, color) { // a ring with thorns standing out of it
-    g.strokeStyle = color;
-    g.fillStyle = color;
-    g.lineWidth = 3.5;
-    g.beginPath();
-    g.arc(0, 0, 9, 0, TAU);
-    g.stroke();
-    for (let i = 0; i < THORNS; i++) {
-      const a = (i * TAU) / THORNS;
-      const [c, s] = [Math.cos(a), Math.sin(a)];
-      g.beginPath();
-      g.moveTo(c * 8 - s * 3, s * 8 + c * 3);
-      g.lineTo(c * 16, s * 16);
-      g.lineTo(c * 8 + s * 3, s * 8 - c * 3);
-      g.fill();
-    }
-  },
-  [MOTES_T](g, color) { // three motes round a dot
-    g.fillStyle = color;
-    for (let i = 0; i < 3; i++) {
-      const a = -Math.PI / 2 + (i * TAU) / 3;
-      g.beginPath();
-      g.arc(Math.cos(a) * 10, Math.sin(a) * 10, 5, 0, TAU);
-      g.fill();
-    }
-    g.fillStyle = '#ffffff';
-    g.beginPath();
-    g.arc(0, 0, 2.5, 0, TAU);
-    g.fill();
   },
   [KITES_T](g, color) { // a diamond kite with a cross and a tail
     g.fillStyle = color;

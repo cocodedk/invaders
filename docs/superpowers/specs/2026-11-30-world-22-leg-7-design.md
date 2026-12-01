@@ -72,7 +72,7 @@ This leg ends the journey: the spec's "the world grows a level at a time and nev
 ### The nova (core, Leg 7 only)
 
 - A power `'nova'` (`NOVA` in kinds.js), timed like the arsenal's powers (their duration constant), shown as a pickup and in the HUD as they are.
-- **Drops:** a level may name its own drop list, `level.course.powers`; Leg 7's is `POWERS_22` plus `NOVA` listed `NOVA_WEIGHT` (3) times, so about a quarter of its drops are one. Its pickup pop-up says RING SHOT. Every other level has none
+- **Drops:** a level may name its own drop list, `level.course.powers`; Leg 7's is `POWERS_22` plus `NOVA` listed `NOVA_WEIGHT` (3; 6 since world 22's new guns joined its drops, 2026-12-01) times, so about a quarter of its drops are one. Its pickup pop-up says RING SHOT. Every other level has none
   and draws from `DROPS` as before, so no other level's rng draws change. Carriers and crates drop it as they drop the others.
 - **Fire:** while it runs, each time the gun would fire its shot, it fires `NOVA_N` shots instead, evenly round the circle from the glider,
   the first straight up, each at the plain shot's speed and damage. It obeys the gun's cadence (and auto-fire, F).

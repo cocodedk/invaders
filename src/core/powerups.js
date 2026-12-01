@@ -7,9 +7,9 @@ import { awardPickup } from './scoring.js';
 import { hostileInView } from './course-kinds.js';
 import { endPower } from './power-end.js';
 
-// What the dead drop (every carrier, and a killDrop(d) share of the other aliens), and what the ship
+// What the dead drop (every carrier, and a dropChance(level) share of the other aliens), and what the ship
 // does with it. Exports: makePickup, dropPickup, dropOnKill, stepPickups, sweepPickups, tickPower,
-// powerTime, POWER_TIME, BROADSIDE_TIME, KILL_DROP, LATE_DROP, killDrop.
+// powerTime, POWER_TIME, BROADSIDE_TIME, KILL_DROP, LATE_DROP, COURSE_DROP, killDrop.
 //   pickup = { kind, x, y, vy, r }  kind is one of POWERS (world 13 also 'wingmen', world 15 also 'pearls'
 //     and 'trident', world 16 also 'mirror', world 18 also 'sideguns'), 'bomb' or 'life' (makePickup).
 //   ship.power = null | { kind, left }  the one running. A new power starts at its full time and the
@@ -45,6 +45,10 @@ export const KILL_DROP = 0.03;
 // from KILL_DROP at d 0 to 12 % at d 1.
 export const LATE_DROP = 0.09;
 export const killDrop = (d) => KILL_DROP + LATE_DROP * d * d;
+// World 22's courses: their kills drop this many times as often (the owner, 2026-12-01: "too few weapons are dropped. double it", then, with the
+// boomerang, the thorns and the motes cut, "increase the drop of other weapons").
+export const COURSE_DROP = 3;
+const dropChance = (level) => killDrop(level.d) * (level.course ? COURSE_DROP : 1);
 
 // A pickup at (x, y), falling.
 export const makePickup = (kind, x, y) => ({ kind, x, y, vy: FALL, r: PICKUP_R });
@@ -59,10 +63,10 @@ export function dropPickup(world, from) {
 }
 
 // A hit alien has just died at `a`: a carrier always drops, any other formation alien with chance
-// killDrop(d) (R54, R56). Boss minions and the Flock's motes and the Kite Train's kites (world 22: a group's last death drops, course-flock.js) never roll: their carriers drop as before and the rest do not.
+// dropChance(level) (R54, R56; COURSE_DROP times that on world 22's courses). Boss minions and the Flock's motes and the Kite Train's kites (world 22: a group's last death drops, course-flock.js) never roll: their carriers drop as before and the rest do not.
 // The saucer is a carrier. The roll is one draw on world.rng, taken for every such kill, drop or not.
 export function dropOnKill(world, a) {
-  if (a.role === 'carrier' || (!a.minion && !a.group && rand(world.rng) < killDrop(world.level.d))) dropPickup(world, a);
+  if (a.role === 'carrier' || (!a.minion && !a.group && rand(world.rng) < dropChance(world.level))) dropPickup(world, a);
 }
 
 // World 13's twist and world 18's power: a catch opens the side guns, or keeps them open for a full BROADSIDE_TIME more.

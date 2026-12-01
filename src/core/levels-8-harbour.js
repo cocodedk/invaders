@@ -22,7 +22,7 @@ const WALLS = [
 const GUSTS = [[2700, 700, 120], [19400, 1000, -140]];
 
 const STRETCH_3 = [
-  stone(16300, 700), stone(16600, 1240), // the second lantern's quiet stretch, as the first
+  stone(16300, 700), turret(16550, 1000), stone(16600, 1240), // the second lantern's quiet stretch, as the first; the turret, before it, (2026-12-01: the guns down what came before fast, and the screen would sit bare)
   dragon(17300, 700), dragon(17660, 1300), // two dragons coiling at once: call one and set it on the other
   stone(18200, 1240), crane(18500, 1840, 1), smudge(18700, 700), smudge(19000, 1300), train(19500, 960), air(19900, 'u', 'cross', LEFT, 'fan'),
   stone(20300, 700), dragon(20400, 1000), crane(21100, 80, -1), smudge(21300, 1300), turret(21700, 560), turret(21700, 1360),

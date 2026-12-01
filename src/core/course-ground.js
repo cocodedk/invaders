@@ -6,7 +6,6 @@ import { superOn, SUPER_GATE_SHARE } from './super-meter.js';
 import { courseDeath } from './course-bloom.js';
 import { emit, drain } from './util.js';
 import { due, hpFor, TURRET, BOXES, THORN, SHARD, CRANE, ASH, STACK } from './course-kinds.js';
-import { dropTrophy, THORNS_T } from './trophy.js';
 import { endsOf } from './course-crane.js';
 import { aimPoint } from './stealth.js';
 
@@ -77,9 +76,9 @@ export function hurtGround(world, g, dmg) {
   const score = awardPoints(world, GROUND_SCORE[g.kind]);
   courseDeath(world, g.x, g.y, true);
   emit(world, 'groundKill', { kind: g.kind, x: g.x, y: g.y, score, mult: world.combo.mult }); // as a kill says them: the pop-up and the sound read them
-  if (g.kind === THORN && !world.course.hedgesPaid.includes(g.at)) { // a hedge pays once, for its first broken piece (trophy.js)
+  if (g.kind === THORN && !world.course.hedgesPaid.includes(g.at)) { // a hedge pays once, for its first broken piece: an ordinary random pickup
     world.course.hedgesPaid.push(g.at);
-    dropTrophy(world, THORNS_T, g.x, g.y);
+    dropPickup(world, g);
   }
   if (g.kind !== 'crate') return;
   if (g.drop) world.pickups.push(makePickup(g.drop, g.x, g.y));

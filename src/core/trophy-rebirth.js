@@ -1,7 +1,7 @@
 import { targets, drip } from './damage.js';
 import { standingGround, groundGap, bodyGap } from './course-shots.js';
 import { hurtGround } from './course-ground.js';
-import { inView } from './course-kinds.js';
+import { inView } from './kinds.js';
 
 // The Cinder Phoenix's trophy (world 22): while the 'rebirth' power runs in the slot, the next hit that would cost a life does not (hitShip: no
 // life, INVULN s of blinking, the power ends and the reserve takes over; from the reserve it protects nothing). The glider bursts into flame

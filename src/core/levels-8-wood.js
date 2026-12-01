@@ -84,7 +84,7 @@ const STRETCH_3 = [
   turret(22500, 560), turret(22500, 1360), air(22700, 'd', 'dive', 960, 'aimed'),
   air(23000, 'g', 'dive', 620, 'aimed'), air(23100, 'g', 'dive', 1300, 'aimed'), air(23400, 'u', 'cross', LEFT, 'ring'),
   crate(23600, 960, 2, 'bomb'), air(23800, 'g', 'swoop', 700, 'aimed'), air(24000, 'd', 'dive', 1200, 'aimed'),
-  turret(24200, 480), turret(24200, 1440), air(24500, 'c', 'swoop', 960, 'aimed'), air(24700, 'g', 'dive', 640, 'aimed'), air(24800, 'g', 'dive', 1280, 'aimed'),
+  turret(24200, 480), turret(24200, 1440), air(24500, 'c', 'swoop', 960, 'aimed'), air(24700, 'g', 'dive', 640, 'aimed'), air(24800, 'g', 'dive', 1280, 'aimed'), turret(25100, 960), // the turret (2026-12-01: the guns down what came before fast, and the screen would sit bare)
   {
     // The Grey Thicket: a ring of six thorn gates (three columns, the ring's top and bottom between them), and five flights that come round again every
     // `period` s while it stands. One flight is a Smudge, which hangs for a long time, so the period keeps two of it at most in the air with the kites

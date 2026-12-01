@@ -1,7 +1,7 @@
 import { createWorld, stepWorld } from '../../src/core/world.js';
-import { TICK } from '../../src/core/kinds.js';
+import { TICK, inView } from '../../src/core/kinds.js';
 import { parOf } from '../../src/core/pars.js';
-import { SPAWN_Y, inView } from '../../src/core/course-kinds.js';
+import { SPAWN_Y } from '../../src/core/course-kinds.js';
 import { RESPAWN_Y } from '../../src/core/course-check.js';
 import { GROUND_SCORE } from '../../src/core/course-ground.js';
 import { SEED_REACH } from '../../src/core/course-seed.js';

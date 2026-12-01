@@ -1,5 +1,7 @@
 import { emit } from './util.js';
-import { SONIC, NOVA } from './kinds.js';
+import { SONIC, NOVA, CHAIN, RICOCHET } from './kinds.js';
+import { droneShots } from './drones.js';
+import { RICOCHET_DEGS, ricochetShot } from './ricochet.js';
 import { novaRing } from './nova.js';
 import { SONIC_COOLDOWN, sonicArc } from './sonic.js';
 import { kitesOf } from './trophy-kites.js';
@@ -31,14 +33,20 @@ export function shoot(world) {
   const speed = sup ? HOMING_SPEED : shotSpeed(power);
   if (power === SONIC) world.shots.push(sonicArc(at)); // one arc in place of the bolt (sonic.js)
   else if (power === NOVA) world.shots.push(...novaRing({ x: s.x, y: s.y }, shotSpeed(null))); // a ring from the ship's centre in place of the bolt (nova.js)
-  else for (const deg of power === 'spread' || sup ? SPREAD : [0]) {
-    const a = (deg * Math.PI) / 180;
-    const shot = (power === 'trident' ? trident : bolt)(at.x, at.y, Math.sin(a) * speed, -Math.cos(a) * speed);
-    if (power === 'homing' || sup) shot.seek = HOMING_TURN;
-    world.shots.push(shot);
+  else {
+    const fan = power === 'spread' || sup ? SPREAD : power === RICOCHET ? RICOCHET_DEGS : [0]; // degrees off straight up, one bolt each
+    for (const deg of fan) {
+      const a = (deg * Math.PI) / 180;
+      const shot = (power === 'trident' ? trident : bolt)(at.x, at.y, Math.sin(a) * speed, -Math.cos(a) * speed);
+      if (power === 'homing' || sup) shot.seek = HOMING_TURN;
+      else if (power === CHAIN) shot.chain = true; // the lightning jumps on from what it hits (chain.js)
+      else if (power === RICOCHET) ricochetShot(shot);
+      world.shots.push(shot);
+    }
   }
   for (const e of escortsOf(s)) world.shots.push(bolt(e.x, e.y - MUZZLE, 0, -speed));
   for (const k of kitesOf(s)) world.shots.push(bolt(k.x, k.y - MUZZLE, 0, -speed)); // the Kite Train's kites, one base bolt each
+  world.shots.push(...droneShots(world, speed)); // the drones' aimed bolts, none without the power (drones.js)
   for (const t of twinOf(s)) world.shots.push({ ...bolt(t.x, t.y - MUZZLE, 0, -speed), mirror: true });
   if (s.broadside > 0) sideGuns(world);
   emit(world, 'fire', { side: 'ship', x: at.x, y: at.y, power });

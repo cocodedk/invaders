@@ -1,5 +1,5 @@
 import { clamp } from './math.js';
-import { WIDTH, HEIGHT, MID_X } from './kinds.js';
+import { WIDTH, HEIGHT, MID_X, inView } from './kinds.js';
 
 // The inputs of a run, one per tick, as a short string.
 //   input  { dx, dy, fire, bomb, lock, stealth, super, target }  dx, dy in -1..1, target null or { x, y } in whole pixels
@@ -146,7 +146,7 @@ export function decodeInputs(text, max = MAX_TICKS) {
     for (let i = 0; i < n; i++) {
       if (move) {
         at = { x: at.x + move.x, y: at.y + move.y };
-        if (at.x < 0 || at.x > WIDTH || at.y < 0 || at.y > HEIGHT) return null;
+        if (!inView(at)) return null;
         out.push({ dx: 0, dy: 0, fire, bomb, ...arsenal, target: { ...at } });
       } else {
         out.push({ dx: Math.floor(head / 12) - 1, dy: Math.floor((head % 12) / 4) - 1, fire, bomb, ...arsenal, target: null });

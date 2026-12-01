@@ -9,13 +9,13 @@ import { stepPickups, sweepPickups, tickPower } from './powerups.js';
 import { stepBeam, stepBomb } from './weapons.js';
 import { stepFlame } from './flame.js';
 import { stepMissiles } from './missiles.js';
-import { stepMotes } from './trophy-motes.js';
 import { stepKites } from './trophy-kites.js';
 import { stepCourseAhead, stepCourseAfter } from './course-step.js';
 import { collide } from './collide.js';
 import { sonicHits } from './sonic-hit.js';
 import { stepRebirth } from './trophy-rebirth.js';
 import { stepBullet } from './patterns.js';
+import { bounce } from './ricochet.js';
 import { tickCombo, awardClear, stars } from './scoring.js';
 import { emit, prune } from './util.js';
 import { WIDTH, HEIGHT } from './kinds.js';
@@ -91,7 +91,10 @@ function settle(world) {
 export function stepPlay(world, dt, input) {
   const slow = enemyDt(world, dt); // enemy bullets, aliens and the boss move in this time
   tickCombo(world, dt);
-  for (const s of world.shots) stepBullet(s, dt, world);
+  for (const s of world.shots) {
+    stepBullet(s, dt, world);
+    if (s.bounces > 0) bounce(s); // a ricochet bolt (ricochet.js)
+  }
   for (const b of world.bullets) stepBullet(b, slow, world);
   stepShip(world, dt, input);
   stepStealth(world, dt, input);
@@ -104,7 +107,6 @@ export function stepPlay(world, dt, input) {
   stepBeam(world, dt, input);
   stepFlame(world, dt, input); // World 22's arsenal, after the beam and before the course's first phase
   stepMissiles(world, dt, input);
-  stepMotes(world, dt); // the Flock's trophy (trophy-motes.js)
   stepKites(world); // the Kite Train's: where the glider is, for its kites to trail (trophy-kites.js)
   if (world.course) stepCourseAhead(world, dt, slow);
   collide(world, dt, slow);

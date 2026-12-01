@@ -6,6 +6,7 @@ import { pageSprite } from './ambient-4.js';
 import { drawLeaf, drawTwinkle } from './breath-fx-view.js';
 import { drawSuds } from './bath-fx-view.js';
 import { drawLoopFlash } from './loop-flash-view.js';
+import { drawChainArcs } from './guns-view.js';
 import { drawKindRing } from './ring-kinds-view.js';
 import { drawKite } from './kite-fx-view.js';
 import { HUD_BOTTOM } from '../core/kinds.js';
@@ -174,4 +175,5 @@ export function drawFx(ctx, fx) {
   flashes(ctx, fx);
   rings(ctx, fx);
   drawLoopFlash(ctx, fx);
+  drawChainArcs(ctx, fx);
 }

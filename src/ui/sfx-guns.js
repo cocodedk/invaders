@@ -1,0 +1,39 @@
+// Sound patches of World 22's three guns (the road style of sfx-road.js: soft, warm and bright, never gloomy).
+//   ON.chain / ricochet / drones   each gun switches on with its own gesture (sfx-power.js powerOn)
+//   chain                                      the chain lightning jumps: a crackle and a chirp up, a step higher for each jump
+import { tone, hiss, fm, noteHz, TAIL_SECS } from './audio-kit.js';
+import { caught } from './sfx-trophy.js';
+
+const CRACKLE = { f0: 6000, f1: 2500, dur: 0.07, peak: 0.12 }; // the zap's noise
+const CHIRP = { f0: 400, f1: 2400, dur: 0.09, peak: 0.05, cut: 4000 }; // and its sawtooth, rising
+const PINGS = { notes: [[0, 0], [2, 0.12], [4, 0.2]], octave: 5, dur: 0.18, peak: 0.07, ratio: 3, index: 0.6, cut: 7000 }; // the ricochet: bounces quickening up the scale, each note [degree, s after the first]
+const ZAPS = { gap: 0.1, lift: 1.5, note: { degree: 7, octave: 5, at: 0.2, dur: 0.2, peak: 0.07 } }; // the chain switching on: two zaps, the second higher, and a bright note
+const JUMP = { lift: 0.1, most: 4, gap: 0.08 }; // a chain's zap: a tenth higher for each jump, up to four; s between two
+const BLIPS = { degrees: [0, 4, 0, 4, 0, 4], octave: 5, gap: 0.09, dur: 0.06, peak: 0.05, wave: 'square', cut: 3000 }; // the drones: a pair of blips, three times round
+
+function zap(a, t, lift = 1) {
+  hiss(a, { t, type: 'highpass', f0: CRACKLE.f0, f1: CRACKLE.f1, dur: CRACKLE.dur, peak: CRACKLE.peak });
+  tone(a, { type: 'sawtooth', t, f0: CHIRP.f0 * lift, f1: CHIRP.f1 * lift, dur: CHIRP.dur, peak: CHIRP.peak, cut: CHIRP.cut });
+}
+
+export const GUNS_ON = {
+  chain(a) { // two zaps and a bright note
+    zap(a, a.t);
+    zap(a, a.t + ZAPS.gap, ZAPS.lift);
+    const { degree, octave, at, dur, peak } = ZAPS.note;
+    tone(a, { t: a.t + at, f0: noteHz(a.kit, degree, octave), dur, peak });
+  },
+  ricochet(a) {
+    PINGS.notes.forEach(([d, at]) => fm(a, { t: a.t + at, f0: noteHz(a.kit, d, PINGS.octave), ratio: PINGS.ratio, index: PINGS.index, dur: PINGS.dur, peak: PINGS.peak, cut: PINGS.cut }));
+  },
+  drones(a) {
+    caught(a, BLIPS);
+  },
+};
+
+function chain(a, o) {
+  zap(a, a.t, 1 + JUMP.lift * Math.min(o.n ?? 1, JUMP.most));
+  return CRACKLE.dur + CHIRP.dur + TAIL_SECS;
+}
+
+export const GUNS_SFX = { sounds: { chain }, gaps: { chain: JUMP.gap } };

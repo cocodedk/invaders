@@ -33,7 +33,7 @@ export const novaBoltSprite = () => bake('wanderNovaBolt', NOVA_HALO, NOVA_CORE)
 export function drawBolts(ctx, shots) {
   const [plain, nova] = [boltSprite(), novaBoltSprite()];
   for (const p of shots) {
-    if (p.broadside || p.trident || p.mirror || OWN_SHOTS.includes(p.pattern)) continue; // the arsenal's own (shots-arsenal.js) and the Flock's motes (trophy-view.js)
+    if (p.broadside || p.trident || p.mirror || OWN_SHOTS.includes(p.pattern)) continue; // the arsenal's own (shots-arsenal.js)
     ctx.save();
     ctx.translate(p.x, p.y);
     ctx.rotate(Math.atan2(p.vy, p.vx) + Math.PI / 2);

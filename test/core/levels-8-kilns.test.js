@@ -140,5 +140,5 @@ test('Leg 6 can be cleared: a steered, unhittable flight reaches the end of its 
 
 // A swallowed entry once slipped through; re-take this number from `levelById('w22-6').course.spawns.length` when the course data is changed on purpose.
 test('Leg 6 keeps every spawn it was authored with', () => {
-  assert.equal(leg.course.spawns.length, 84);
+  assert.equal(leg.course.spawns.length, 87); // 84, and the turrets at 6950, 20250 and 21500 (more drops, 2026-12-01)
 });

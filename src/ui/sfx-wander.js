@@ -7,8 +7,9 @@ import { HARBOUR } from './sfx-harbour.js';
 import { KILNS } from './sfx-kilns.js';
 import { ARSENAL } from './sfx-arsenal.js';
 import { TROPHY } from './sfx-trophy.js';
+import { GUNS_SFX } from './sfx-guns.js';
 
-const LEGS = [ROAD, FLATS, HIGHLANDS, HARBOUR, KILNS, ARSENAL, TROPHY];
+const LEGS = [ROAD, FLATS, HIGHLANDS, HARBOUR, KILNS, ARSENAL, TROPHY, GUNS_SFX];
 
 export const WANDER_SFX = Object.assign({}, ...LEGS.map((leg) => leg.sounds));
 export const WANDER_GAPS = Object.assign({}, ...LEGS.map((leg) => leg.gaps));

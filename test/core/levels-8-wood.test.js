@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { JOURNEY } from '../../src/core/levels-8.js';
 import { LEVELS, WORLDS, levelById, reelName } from '../../src/core/levels.js';
 import { difficulty } from '../../src/core/difficulty.js';
-import { INTRO, TICK, WIDTH } from '../../src/core/kinds.js';
+import { INTRO, TICK, WIDTH, inView } from '../../src/core/kinds.js';
 import { FREE_ZONE } from '../../src/core/ship.js';
 import { createWorld, stepWorld } from '../../src/core/world.js';
 import { MAX_BULLETS } from '../../src/core/aliens.js';
-import { hpFor, inView, SPAWN_Y, END_RUN, RESPAWN_SAFE } from '../../src/core/course-kinds.js';
+import { hpFor, SPAWN_Y, END_RUN, RESPAWN_SAFE } from '../../src/core/course-kinds.js';
 import { RESPAWN_Y } from '../../src/core/course-check.js';
 import { stopAt, GATE_DY_MAX, HOLD_FLIGHTS_MAX } from '../../src/core/course-hold.js';
 import { parOf } from '../../src/core/pars.js';
@@ -145,5 +145,5 @@ test('an idle flight never fills the field: the hold loses no flight to a full s
 
 // A swallowed entry once slipped through (a spawn lost without a failing test); re-take this number from `levelById('w22-2').course.spawns.length` when the course data is changed on purpose.
 test('Leg 2 keeps every spawn it was authored with', () => {
-  assert.equal(leg.course.spawns.length, 163);
+  assert.equal(leg.course.spawns.length, 164); // 163, and the turret at 25100 before the hold (more drops, 2026-12-01)
 });

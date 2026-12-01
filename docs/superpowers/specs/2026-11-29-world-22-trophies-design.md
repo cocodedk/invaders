@@ -5,6 +5,11 @@ something, the bush and the phoenix and so on"; he approved the table below ("ye
 (halve the window in which a leg's new creature arrives alone). Branch `world-22-pacing`, after the arsenal.
 Parents: the journey design (R74), the six leg designs, the pacing and arsenal designs (2026-11-29). Everything they say holds unless this says otherwise.
 
+**Amended 2026-12-01 (the owner: "remove boomerang and thorne weapons", "also remove moth and increase the drop of other weapons"):**
+the thorns (a hedge's) and the motes (the Flock's) are cut, so four trophies remain: the curtain, the kites, the coil and the rebirth. A
+hedge's first broken piece and a Flock's last mote now drop an ordinary random pickup in their place, so the other weapons drop more.
+The tables below keep the cut two as history.
+
 ## Intent
 
 Beating a creature should feel like winning something of it: its own trick, for a while, in the glider's hands. And the sky should not go
