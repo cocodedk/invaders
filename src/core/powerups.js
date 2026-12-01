@@ -1,14 +1,14 @@
 import { clamp } from './math.js';
 import { rand, randPick } from './rng.js';
-import { powersFor, HEIGHT, SIDE_GUNS, STEALTH, STEALTH_MAX } from './kinds.js';
+import { powersFor, HEIGHT, MID_X, SIDE_GUNS, STEALTH, STEALTH_MAX } from './kinds.js';
 import { SHIP_R, ZONE, pathDist2 } from './ship.js';
 import { emit, prune } from './util.js';
 import { awardPickup } from './scoring.js';
-import { hostileInView } from './course-kinds.js';
+import { hostileInView, birdBody } from './course-kinds.js';
 import { endPower } from './power-end.js';
 
 // What the dead drop (every carrier, and a dropChance(level) share of the other aliens), and what the ship
-// does with it. Exports: makePickup, dropPickup, dropOnKill, stepPickups, sweepPickups, tickPower,
+// does with it. Exports: makePickup, dropPickup, pairUp, dropOnKill, stepPickups, sweepPickups, tickPower,
 // powerTime, POWER_TIME, BROADSIDE_TIME, KILL_DROP, LATE_DROP, COURSE_DROP, killDrop.
 //   pickup = { kind, x, y, vy, r }  kind is one of POWERS (world 13 also 'wingmen', world 15 also 'pearls'
 //     and 'trident', world 16 also 'mirror', world 18 also 'sideguns'), 'bomb' or 'life' (makePickup).
@@ -34,6 +34,7 @@ const PICKUP_R = 22;
 const FALL = 160; // px/s
 const BOMB_SHARE = 0.2; // of drops: a bomb instead of a power
 const LIFE_SHARE = 0.05; // of drops: an extra life (lives and bombs have no cap, R66)
+const PAIR_DX = 3 * PICKUP_R; // px from a drop to the pickup pairUp lets fall beside it: the two never touch
 // R54: power-ups came only from carriers, about one a run. Any other formation alien now drops one
 // too, with this chance per kill (one rand), through the same split. Heavier enemy fire (FIRE_UP in
 // difficulty.js) pays for it. The pair was tuned on the headless balance run (all 40 levels, the
@@ -56,10 +57,22 @@ export const makePickup = (kind, x, y) => ({ kind, x, y, vy: FALL, r: PICKUP_R }
 // A pickup falls from `from`: 20 % a bomb, 5 % a life, the rest one of the six powers (seven in world
 // 13, which adds the wingmen, eight in world 15, which adds the pearls and the trident, seven in world
 // 16, which adds the mirror: powersFor).
-export function dropPickup(world, from) {
+const randomKind = (world) => {
   const r = rand(world.rng);
-  const kind = r < BOMB_SHARE ? 'bomb' : r < BOMB_SHARE + LIFE_SHARE ? 'life' : randPick(world.rng, powersFor(world.level));
-  world.pickups.push(makePickup(kind, clamp(from.x, ZONE.x0, ZONE.x1), from.y));
+  return r < BOMB_SHARE ? 'bomb' : r < BOMB_SHARE + LIFE_SHARE ? 'life' : randPick(world.rng, powersFor(world.level));
+};
+export function dropPickup(world, from) {
+  world.pickups.push(makePickup(randomKind(world), clamp(from.x, ZONE.x0, ZONE.x1), from.y));
+  pairUp(world, from);
+}
+
+// World 22's finale (the owner, 2026-12-01, at the Thirty-Feather Bird: "double the number of weapon drops", "more weapons"): while the bird
+// flies, a random pickup falls beside every drop (dropPickup's, and a trophy's: trophy.js), PAIR_DX toward the screen's centre. Only there:
+// nothing carries between levels, so drops elsewhere never reach the bird, and none of the hold's drops is a kill's roll (COURSE_DROP).
+export function pairUp(world, from) {
+  if (!birdBody(world)) return;
+  const x = clamp(from.x, ZONE.x0, ZONE.x1);
+  world.pickups.push(makePickup(randomKind(world), x + (x < MID_X ? PAIR_DX : -PAIR_DX), from.y));
 }
 
 // A hit alien has just died at `a`: a carrier always drops, any other formation alien with chance

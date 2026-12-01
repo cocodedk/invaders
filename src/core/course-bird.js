@@ -47,7 +47,6 @@ const ELLIPSE = { vy: BIRD_VY, rx: BIRD_RX, ry: BIRD_RY, w: BIRD_W };
 export const BIRD_NAME = 'Thirty-Feather Bird'; // its name over its health bar (ui/hud.js)
 
 export const isBirdHold = (e) => e.elder === 'bird';
-export const birdBody = (world) => world.aliens.find((a) => a.path === 'bird' && a.i === 0 && a.hp > 0); // its body while it flies
 export const birdPos = (t) => ellipsePos(t, BIRD_ORBIT, ELLIPSE);
 export const feathersLeft = (hp) => clamp(Math.ceil((hp * FEATHERS) / BIRD_HP), 0, FEATHERS);
 export const raging = (body) => body.hp <= BIRD_HP / 2;

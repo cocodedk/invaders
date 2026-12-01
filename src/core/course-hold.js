@@ -4,8 +4,8 @@ import { spawnAir } from './course-air.js';
 import { spawnElder } from './course-dragon.js';
 import { spawnElderPhoenix, clearElderAsh, ELDER_PHOENIX_TOP } from './course-elder-phoenix.js';
 import { spawnGround, GROUND_R } from './course-ground.js';
-import { spawnBird, isBirdHold, birdBody } from './course-bird.js';
-import { SPAWN_Y } from './course-kinds.js';
+import { spawnBird, isBirdHold } from './course-bird.js';
+import { SPAWN_Y, birdBody } from './course-kinds.js';
 
 // The end hold (world 22): the scroll stops until every gate of the hold is broken. A hold is a spawn entry
 //   { kind: 'hold', at, targets: [{ x, dy, hp }], flights: [{ t, role, path, x, pattern }], period }
