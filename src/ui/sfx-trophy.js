@@ -21,7 +21,7 @@ export const CAUGHT = {
   coil: { degrees: [0, 2, 4, 7, 4, 2], octave: 4, gap: 0.06, dur: 0.22, peak: 0.07, ratio: 2, index: 0.5 }, // a body winding round: notes up and back down the scale
   rebirth: { degrees: [0, 4, 7], octave: 4, gap: 0.1, dur: 0.6, peak: 0.06, ratio: 2, index: 0.4 }, // a warm low chord rising: the flame is held, not yet spent (the burst is `rebirth` below)
 };
-const caught = (a, o) => o.degrees.forEach((deg, i) => (o.ratio
+export const caught = (a, o) => o.degrees.forEach((deg, i) => (o.ratio
   ? fm(a, { t: a.t + i * o.gap, f0: noteHz(a.kit, deg, o.octave), ratio: o.ratio, index: o.index, dur: o.dur, peak: o.peak, cut: 7000 })
   : tone(a, { type: o.wave, t: a.t + i * o.gap, f0: noteHz(a.kit, deg, o.octave), dur: o.dur, peak: o.peak, cut: o.cut ?? 4000 })));
 export const TROPHY_ON = {
