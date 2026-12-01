@@ -1,0 +1,63 @@
+# World 22: four new guns — design
+
+Status: approved by the owner in conversation (2026-12-01). Branch `world-22-guns`, cut from `main` (cc4c5e0). Calls he did not make
+are marked **(my call)**.
+
+## Intent
+
+The owner, 2026-12-01: "i need more weapons". Asked where: "no, only 22". Asked whether they should be guns that change how you shoot,
+like Leg 7's 360° gun: "yes and make it fast". Shown the four below: "yes and drop them more often".
+
+## Goals
+
+- Four new guns in world 22, each a timed power like the arsenal's (sonic, flame, missiles), caught from carriers and crates in every leg.
+- **Drop more often (my reading of "drop them more often"):** world 22's drop list carries each new gun `GUN_WEIGHT` (2) times, so
+  about 4 drops in 10 are a new gun. Leg 7 raises `NOVA_WEIGHT` to 6 so its share of novas stays about a quarter.
+
+## The guns (mechanics are my calls)
+
+- **Chain lightning** (`'chain'`, pop-up LIGHTNING): the gun's single bolt, marked `chain`. When it hits an air craft, the lightning
+  jumps on to the nearest other live air craft on screen within `CHAIN_RANGE` of the last one, up to `CHAIN_JUMPS` jumps, each hurting
+  as the bolt did. A `'chain'` event carries the points, and the view draws a short-lived bolt of lightning through them. Air craft only.
+- **Ricochet** (`'ricochet'`, pop-up RICOCHET): each trigger pull fires two bolts angled `RICOCHET_DEG` either side of straight up. A
+  ricochet bolt bounces off any screen edge up to `RICOCHET_BOUNCES` times and lives `RICOCHET_LIFE`.
+- **Boomerang** (`'boomerang'`, pop-up BOOMERANG): one spinning blade per pull at its own slower cadence (`BOOMERANG_COOLDOWN`). It
+  pierces like the trident (hurts each thing once per pass), flies out for `BOOMERANG_OUT` s, then turns and homes back on the glider,
+  hurting everything again on the way back, and is spent when it reaches the glider (or at `BOOMERANG_LIFE`).
+- **Drones** (`'drones'`, pop-up DRONES): two drones circle the glider at `DRONE_R`; their places are a pure function of the tick (no
+  state). Each trigger pull, besides the gun's own bolt, sends one bolt from each drone aimed at the nearest live air craft on screen,
+  straight up when there is none. Unlike the Kite Train's kites (which trail and fire straight up), drones aim.
+- The super's gun still overrides whichever power runs, as today. Mirror shards treat the new bolts as they treat plain ones.
+
+## View and sound
+
+A pickup icon for each in world 22's paper style, its shots in warm whites and golds (never the enemy fire's hue), the lightning and the
+drones drawn, a sound each in the world's scale, and the pop-up names above (passed through `customer-words`). Cached sprites only, no
+per-frame `shadowBlur` (Pi 4).
+
+## Non-goals and anti-goals
+
+- Worlds 1-21 unchanged: their drop lists and replay pins stay exactly as they are.
+- No new controls, no new music, no new trophies.
+- No gun that hurts its own glider; nothing unbounded (ricochet bolts die at their bounce cap and life, chain jumps are capped).
+
+## Approaches
+
+- **A. Add the four to `POWERS_22`, weighted (picked):** they drop in every leg, as he asked ("only 22", "more often").
+- B. Leg 7 only, through its course's `powers`: dropped, he said all of world 22.
+- C. Trophies dropped by one creature each: dropped, a player would have to beat a creature before they could have the gun.
+
+## Cost
+
+World 22's random drops change, so its replays change: `RUN_V` goes 11 → 12, and the Cinema's saved runs (every world, one version)
+stop replaying; best scores are kept (told to the owner before he approved). World 22's leg pins are re-taken; worlds 1-21's are not.
+
+## Checks
+
+- Each gun's rule has core tests; the drop list holds each new gun `GUN_WEIGHT` times; worlds 1-21's drop lists and pins are unchanged.
+- Every world 22 leg still clears with the clear kit; the fairness rules still pass.
+- A browser run with each gun: seen working, no console errors, 60 fps on desktop.
+
+## Left to the builder
+
+The exact numbers, the art, the sounds.
