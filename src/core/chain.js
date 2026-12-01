@@ -9,13 +9,14 @@ import { emit } from './util.js';
 // the bolt hit, for the view (`path`). It draws no rng.
 export const CHAIN_RANGE = 260; // px one jump reaches
 export const CHAIN_JUMPS = 3;
+const REACH2 = CHAIN_RANGE ** 2;
 
 export function chainFrom(world, a, dmg) {
   const path = [{ x: a.x, y: a.y }];
   const struck = [a.id];
   let from = a;
   for (let k = 0; k < CHAIN_JUMPS; k++) {
-    const next = nearestTo(world.aliens, from, (o) => o.hp > 0 && !struck.includes(o.id) && inView(o) && dist2(o, from) <= CHAIN_RANGE ** 2);
+    const next = nearestTo(world.aliens, from, (o) => o.hp > 0 && !struck.includes(o.id) && inView(o) && dist2(o, from) <= REACH2);
     if (!next) break;
     struck.push(next.id);
     path.push({ x: next.x, y: next.y });

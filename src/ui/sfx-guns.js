@@ -5,12 +5,14 @@ import { tone, hiss, fm, noteHz, TAIL_SECS } from './audio-kit.js';
 
 export const CRACKLE = { f0: 6000, f1: 2500, dur: 0.07, peak: 0.12 }; // the zap's noise
 export const CHIRP = { f0: 400, f1: 2400, dur: 0.09, peak: 0.05, cut: 4000 }; // and its sawtooth, rising
-export const PINGS = { degrees: [0, 2, 4], octave: 5, gaps: [0, 0.12, 0.2], dur: 0.18, peak: 0.07, ratio: 3, index: 0.6 }; // the ricochet: bounces quickening up the scale
-export const SWISH = { out: { f0: 500, f1: 2600 }, back: { f0: 2600, f1: 600 }, q: 1.1, dur: 0.22, peak: 0.08 }; // the boomerang flying out and back
+export const PINGS = { degrees: [0, 2, 4], octave: 5, gaps: [0, 0.12, 0.2], dur: 0.18, peak: 0.07, ratio: 3, index: 0.6, cut: 7000 }; // the ricochet: bounces quickening up the scale
+export const SWISH = { out: { f0: 500, f1: 2600 }, back: { f0: 2600, f1: 600 }, q: 1.1, attack: 0.05, dur: 0.22, peak: 0.08 }; // the boomerang flying out and back
 export const KNOCK = { degree: 0, octave: 3, dur: 0.12, peak: 0.12 }; // and caught: a wooden knock
+export const ZAPS = { gap: 0.1, lift: 1.5, note: { degree: 7, octave: 5, at: 0.2, dur: 0.2, peak: 0.07 } }; // the chain switching on: two zaps, the second higher, and a bright note
+export const JUMP = { lift: 0.1, most: 4, gap: 0.08 }; // a chain's zap: a tenth higher for each jump, up to four; s between two
 export const BLIPS = { degrees: [0, 4], octave: 5, gap: 0.09, rounds: 3, dur: 0.06, peak: 0.05, cut: 3000 }; // the drones: a pair of blips, round and round
 
-const swish = (a, t, { f0, f1 }) => hiss(a, { t, type: 'bandpass', f0, f1, q: SWISH.q, attack: 0.05, dur: SWISH.dur, peak: SWISH.peak });
+const swish = (a, t, { f0, f1 }) => hiss(a, { t, type: 'bandpass', f0, f1, q: SWISH.q, attack: SWISH.attack, dur: SWISH.dur, peak: SWISH.peak });
 
 function zap(a, t, lift = 1) {
   hiss(a, { t, type: 'highpass', f0: CRACKLE.f0, f1: CRACKLE.f1, dur: CRACKLE.dur, peak: CRACKLE.peak });
@@ -20,11 +22,12 @@ function zap(a, t, lift = 1) {
 export const GUNS_ON = {
   chain(a) { // two zaps and a bright note
     zap(a, a.t);
-    zap(a, a.t + 0.1, 1.5);
-    tone(a, { t: a.t + 0.2, f0: noteHz(a.kit, 7, 5), dur: 0.2, peak: 0.07 });
+    zap(a, a.t + ZAPS.gap, ZAPS.lift);
+    const { degree, octave, at, dur, peak } = ZAPS.note;
+    tone(a, { t: a.t + at, f0: noteHz(a.kit, degree, octave), dur, peak });
   },
   ricochet(a) {
-    PINGS.degrees.forEach((d, i) => fm(a, { t: a.t + PINGS.gaps[i], f0: noteHz(a.kit, d, PINGS.octave), ratio: PINGS.ratio, index: PINGS.index, dur: PINGS.dur, peak: PINGS.peak, cut: 7000 }));
+    PINGS.degrees.forEach((d, i) => fm(a, { t: a.t + PINGS.gaps[i], f0: noteHz(a.kit, d, PINGS.octave), ratio: PINGS.ratio, index: PINGS.index, dur: PINGS.dur, peak: PINGS.peak, cut: PINGS.cut }));
   },
   boomerang(a) {
     swish(a, a.t, SWISH.out);
@@ -39,8 +42,8 @@ export const GUNS_ON = {
 };
 
 function chain(a, o) {
-  zap(a, a.t, 1 + 0.1 * Math.min(o.n ?? 1, 4));
+  zap(a, a.t, 1 + JUMP.lift * Math.min(o.n ?? 1, JUMP.most));
   return CRACKLE.dur + CHIRP.dur + TAIL_SECS;
 }
 
-export const GUNS_SFX = { sounds: { chain }, gaps: { chain: 0.08 } };
+export const GUNS_SFX = { sounds: { chain }, gaps: { chain: JUMP.gap } };

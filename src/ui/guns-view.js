@@ -13,7 +13,8 @@ export const BLADE_PX = 2 * BOOMERANG_R + 8; // px: the blade's sprite
 export const DRONE_PX = 26; // px: a drone's sprite
 export const ARC_JAG = 12; // px a lightning segment's middle swings off the straight line at most
 export const ARC_FLICKER = 40; // how fast it swings, by the arc's life
-export const ARC_WIDTHS = [7, 2.5]; // px: the outer stroke and the core
+export const ARC_STROKES = [[GUNS_ART.bolt, 7], [GUNS_ART.boltCore, 2.5]]; // the lightning's outer stroke and its core: colour, px wide
+const ARC_PHASE = 7.3; // rad between two segments' swings, so neighbours bend apart
 
 const ARM = [[0, 0], [-0.95, -0.25], [-0.85, -0.55], [0, -0.22], [0.85, -0.55], [0.95, -0.25]]; // the blade, a V of two arms, in units of half its sprite
 
@@ -31,18 +32,12 @@ const bladeSprite = () => cached('gunBlade', BLADE_PX, BLADE_PX, (g, w) => {
 
 const droneSprite = () => cached('gunDrone', DRONE_PX, DRONE_PX, (g, w) => {
   const h = w / 2;
-  g.fillStyle = GUNS_ART.edge;
-  g.beginPath();
-  g.arc(h, h, h - 1, 0, TAU);
-  g.fill();
-  g.fillStyle = GUNS_ART.drone;
-  g.beginPath();
-  g.arc(h, h, h - 3, 0, TAU);
-  g.fill();
-  g.fillStyle = GUNS_ART.light;
-  g.beginPath();
-  g.arc(h, h, h / 3, 0, TAU);
-  g.fill();
+  for (const [colour, r] of [[GUNS_ART.edge, h - 1], [GUNS_ART.drone, h - 3], [GUNS_ART.light, h / 3]]) { // its rim, its body, its light
+    g.fillStyle = colour;
+    g.beginPath();
+    g.arc(h, h, r, 0, TAU);
+    g.fill();
+  }
 });
 
 export function drawGuns(ctx, world) {
@@ -59,18 +54,17 @@ export function drawGuns(ctx, world) {
   for (const d of dronesOf(world.ship, world.tick)) ctx.drawImage(drone, d.x - DRONE_PX / 2, d.y - DRONE_PX / 2);
 }
 
-// A jagged line through the points: each segment bent at its middle, the bend swinging with the arc's life.
+// A jagged path through the points (not stroked): each segment bent at its middle, the bend swinging with the arc's life.
 function jagged(ctx, points, life) {
   ctx.beginPath();
   ctx.moveTo(points[0].x, points[0].y);
   for (let i = 1; i < points.length; i++) {
     const [a, b] = [points[i - 1], points[i]];
     const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-    const swing = ARC_JAG * Math.sin(i * 7.3 + life * ARC_FLICKER);
+    const swing = ARC_JAG * Math.sin(i * ARC_PHASE + life * ARC_FLICKER);
     ctx.lineTo((a.x + b.x) / 2 - ((b.y - a.y) / len) * swing, (a.y + b.y) / 2 + ((b.x - a.x) / len) * swing);
     ctx.lineTo(b.x, b.y);
   }
-  ctx.stroke();
 }
 
 export function drawChainArcs(ctx, fx) {
@@ -80,11 +74,12 @@ export function drawChainArcs(ctx, fx) {
   ctx.lineCap = 'round';
   for (const arc of fx.arcs) {
     ctx.globalAlpha = arc.life / arc.max;
-    [GUNS_ART.bolt, GUNS_ART.boltCore].forEach((colour, k) => {
+    jagged(ctx, arc.points, arc.life);
+    for (const [colour, width] of ARC_STROKES) {
       ctx.strokeStyle = colour;
-      ctx.lineWidth = ARC_WIDTHS[k];
-      jagged(ctx, arc.points, arc.life);
-    });
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
   }
   ctx.restore();
 }

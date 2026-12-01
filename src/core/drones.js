@@ -16,7 +16,8 @@ export const dronesOf = (ship, tick) =>
 export function droneShots(world, speed) {
   return dronesOf(world.ship, world.tick).map((d) => {
     const to = nearestTo(world.aliens, d, (a) => a.hp > 0 && inView(a));
-    const a = to ? angleTo(d, to) : null;
-    return { ...(a === null ? bolt(d.x, d.y, 0, -speed) : bolt(d.x, d.y, Math.cos(a) * speed, Math.sin(a) * speed)), drone: true };
+    const a = to && angleTo(d, to);
+    const [vx, vy] = to ? [Math.cos(a) * speed, Math.sin(a) * speed] : [0, -speed]; // straight up exactly: cos(-π/2) is not 0
+    return { ...bolt(d.x, d.y, vx, vy), drone: true };
   });
 }

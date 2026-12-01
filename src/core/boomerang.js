@@ -27,7 +27,7 @@ export function stepBoomerangs(world, dt) {
       s.pierced = [];
     }
     if (!s.back) continue;
-    if (dist2(s, ship) <= (BOOMERANG_R + SHIP_R) ** 2) {
+    if (dist2(s, ship) <= (BOOMERANG_R + SHIP_R) ** 2) { // computed here: SHIP_R comes through the ship.js <-> ship-gun.js cycle, not ready at load
       s.life = 0;
       continue;
     }
