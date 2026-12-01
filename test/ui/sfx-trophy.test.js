@@ -34,7 +34,7 @@ test('the rebirth event is no longer silent: it sounds at the glider\'s x', () =
 });
 
 test('each trophy has a caught sound of its own, not the spread\'s, and its bullet-break where it makes one', () => {
-  for (const kind of ['curtain', 'motes', 'kites', 'coil', 'rebirth']) {
+  for (const kind of ['curtain', 'kites', 'coil', 'rebirth']) {
     assert.equal(typeof TROPHY_ON[kind], 'function', kind);
     const { a, nodes } = fakeVoice(KIT);
     SFX.powerOn(a, { kind });

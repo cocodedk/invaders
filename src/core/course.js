@@ -27,6 +27,7 @@ import { rowAt, GROUND_MARGIN } from './course-kinds.js';
 //   held    the hold the scroll has stopped at, { holdId, t } (t the s since the stop), or null (course-hold.js)
 //   check   the record of the last checkpoint reached, checkpoint 0 being the start, and lit how many have been reached
 //           (course-check.js)
+//   hedgesPaid  the rows (`at`) of the thorn hedges that have dropped their pickup, in order (course-ground.js hurtGround)
 //   ally    the dragon the ship has called, { t, parts, path, wake }, or null; called counts every call made this leg (course-voice.js, Leg 5)
 //   fire    the firebird a kindle has made, { t, x, y, a, trail }, or null (course-firebird.js, Leg 6)
 //   ground  the objects on the ground now, each { id, kind, at, x, y, hp } (a turret, a crate, a pillar or thorn piece, a checkpoint and a
@@ -38,7 +39,7 @@ import { rowAt, GROUND_MARGIN } from './course-kinds.js';
 export function createCourse(level) {
   return {
     dist: 0, next: 0, ground: [], abilities: [...(level.course.starts ?? [])], marks: [], seeds: [], seedCool: 0,
-    ally: null, called: 0, respawn: null, held: null, check: startCheck(level), lit: 0, line: [], pen: null, lassoCool: 0, kindled: 0, fire: null,
+    ally: null, called: 0, hedgesPaid: [], respawn: null, held: null, check: startCheck(level), lit: 0, line: [], pen: null, lassoCool: 0, kindled: 0, fire: null,
   };
 }
 

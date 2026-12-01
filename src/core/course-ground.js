@@ -76,6 +76,10 @@ export function hurtGround(world, g, dmg) {
   const score = awardPoints(world, GROUND_SCORE[g.kind]);
   courseDeath(world, g.x, g.y, true);
   emit(world, 'groundKill', { kind: g.kind, x: g.x, y: g.y, score, mult: world.combo.mult }); // as a kill says them: the pop-up and the sound read them
+  if (g.kind === THORN && !world.course.hedgesPaid.includes(g.at)) { // a hedge pays once, for its first broken piece: an ordinary random pickup (its thorns trophy was cut, 2026-12-01)
+    world.course.hedgesPaid.push(g.at);
+    dropPickup(world, g);
+  }
   if (g.kind !== 'crate') return;
   if (g.drop) world.pickups.push(makePickup(g.drop, g.x, g.y));
   else dropPickup(world, g);

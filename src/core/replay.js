@@ -31,8 +31,8 @@ export { TICK };
 // ship bats) is scoped to its world and draws no rng, so the version stays 11; so are world 20's echo
 // and world 21's returning arrow. World 22's marks (a seed's burst, a bomb's bloom, Leg 2's) are pushed onto course.marks, which
 // only the view and stateHash (its length) read, so they change no play and the version stays 11. 12: world 22's
-// drop list gains three guns (chain lightning, ricochet, the drones) and its kills drop COURSE_DROP times as often
-// (powerups.js), so its drops, and its runs, change.
+// drop list gains three guns (chain lightning, ricochet, the drones), its kills drop COURSE_DROP times as often
+// (powerups.js), and its hedges and Flocks drop a random pickup for the trophies cut, so its drops, and its runs, change.
 const RUN_V = 12;
 
 // The storable form of a finished run. `level` is a level or its id; `result` is { score, stars }.

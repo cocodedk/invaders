@@ -33,14 +33,13 @@ export const SONIC = 'sonic';
 export const FLAME = 'flame';
 export const MISSILES = 'missiles';
 export const isArc = (s) => s.pattern === SONIC; // the sound wave's arc among world.shots (sonic.js): the shared shot rules skip it
-export const OWN_SHOTS = [SONIC, 'missile', 'mote']; // the patterns of the arsenal's own world.shots entries: the sound wave's arc, a missile, a mote. They hurt by their own rules (sonic-hit.js, missiles.js, trophy-motes.js) and fly on past bullets, so the shared bullet-cut and drawing loops skip them
+export const OWN_SHOTS = [SONIC, 'missile']; // the patterns of the arsenal's own world.shots entries: the sound wave's arc, a missile. They hurt by their own rules (sonic-hit.js, missiles.js) and fly on past bullets, so the shared bullet-cut and drawing loops skip them
 export const CURTAIN_T = 'curtain'; // the Smudge (Leg 2): an ink curtain above the glider
-export const MOTES_T = 'motes'; // the Flock (Leg 3): colour motes that dart at enemies
 export const KITES_T = 'kites'; // the Kite Train (Leg 4): kites that fire with the glider
 export const COIL_T = 'coil'; // the Margin Dragon (Leg 5): a paper dragon coiled round the glider
 export const REBIRTH_T = 'rebirth'; // the Cinder Phoenix (Leg 6): the next hit that would cost a life does not
-export const TROPHIES = [CURTAIN_T, MOTES_T, KITES_T, COIL_T, REBIRTH_T]; // a thorn hedge's ring of brambles was cut on the owner's word (2026-12-01)
-export const trophyInit = () => ({ motes: [], moteCool: 0, kitePath: [], coilA: 0, biteCool: 0, reborn: false }); // what a ship carries for the trophies' sake (trophy-motes.js, trophy-kites.js, trophy-coil.js, ship.js hitShip)
+export const TROPHIES = [CURTAIN_T, KITES_T, COIL_T, REBIRTH_T]; // a thorn hedge's ring of brambles and the Flock's motes were cut on the owner's word (2026-12-01)
+export const trophyInit = () => ({ kitePath: [], coilA: 0, biteCool: 0, reborn: false }); // what a ship carries for the trophies' sake (trophy-kites.js, trophy-coil.js, ship.js hitShip)
 export const NOVA = 'nova'; // Leg 7's gun: a ring of shots all round (nova.js), dropped only by a level whose course lists it in `powers`
 export const NOVA_WEIGHT = 6; // how many times a course lists the nova among its random drops, so about a quarter of them are one (levels-8-page.js)
 // World 22's new guns (2026-12-01): each a timed power that changes how the gun fires (chain.js, ricochet.js, drones.js). The boomerang was

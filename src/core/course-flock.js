@@ -1,6 +1,7 @@
 import { ALIEN_R, EPS } from './kinds.js';
 import { ROLE } from './levels-2.js';
-import { dropFor, MOTES_T, KITES_T } from './trophy.js';
+import { dropFor, KITES_T } from './trophy.js';
+import { dropPickup } from './powerups.js';
 import { emit } from './util.js';
 import { SPAWN_Y } from './course-kinds.js';
 import { TAU, dist2, lerp } from './math.js';
@@ -13,7 +14,7 @@ import { TAU, dist2, lerp } from './math.js';
 //            the shot: sc = { t, sx, sy }, each mote leaving the point it stood on at sc.t along the line from the shot at SCATTER_SPEED
 //            for SCATTER_SECS, then flying back to its place on the wheel over REGROUP_SECS, when sc is cleared. 'flockScatter' { x, y }
 //            (the shot's) says so; a flock already scattering takes no second scatter
-//   drop     the mote killed last drops its trophy, where it died (dropTrophy: the motes, the kites for a train): a flock whose last mote dies on this tick, a loop's
+//   drop     the mote killed last drops an ordinary random pickup, where it died (its motes trophy was cut, 2026-12-01; a train drops its kites): a flock whose last mote dies on this tick, a loop's
 //            catch of the whole wheel included. A mote that leaves past AIR_MARGIN (course-air.js) is retired, not killed, so a flock
 //            that leaves with motes alive drops nothing
 
@@ -68,7 +69,9 @@ export function dropLast(world, all) {
     const mine = all.filter((a) => a.group === group);
     if (mine.some((a) => a.hp > 0)) continue;
     const dead = mine.filter((a) => !a.left);
-    if (dead.length > 0) dropFor(world, dead.at(-1).path === 'train' ? KITES_T : MOTES_T, dead.at(-1), !dead.some((d) => d.rammed)); // a rammed member means the group was not all downed
+    const last = dead.at(-1);
+    if (last?.path === 'train') dropFor(world, KITES_T, last, !dead.some((d) => d.rammed)); // a rammed member means the train was not all downed
+    else if (last) dropPickup(world, last); // a flock: an ordinary random pickup, its motes trophy cut (2026-12-01)
   }
 }
 

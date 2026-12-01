@@ -1,14 +1,13 @@
-// The trophies in a course, drawn under the ship (arsenal-view.js calls drawTrophies): the Smudge's ink curtain above the glider, the Flock's
-// motes round it and darting at enemies, the Kite Train's kites along its path, the dragon's coil, and a faint glow while the
+// The trophies in a course, drawn under the ship (arsenal-view.js calls drawTrophies): the Smudge's ink curtain above the glider, the Kite
+// Train's kites along its path, the dragon's coil, and a faint glow while the
 // phoenix's rebirth waits (its burst is fx/react-trophy.js). Each is a cached sprite, drawn only while its power runs.
-import { glow, star, addGlow } from './sprites.js';
-import { CURTAIN_T, MOTES_T, KITES_T, COIL_T, REBIRTH_T } from '../core/kinds.js';
+import { glow, addGlow } from './sprites.js';
+import { CURTAIN_T, KITES_T, COIL_T, REBIRTH_T } from '../core/kinds.js';
 import { curtainY } from '../core/trophy-curtain.js';
-import { moteAt, moteShots, MOTE_R } from '../core/trophy-motes.js';
 import { kitesOf } from '../core/trophy-kites.js';
 import { coilSegments, COIL_SEG_R } from '../core/trophy-coil.js';
 import {
-  TROPHY_COLOURS as C, CURTAIN_ALPHA, MOTE_GLOW, KITE_SIZE, KITE_ALPHA, COIL_TAPER, ARMED_R, ARMED_ALPHA,
+  TROPHY_COLOURS as C, CURTAIN_ALPHA, KITE_SIZE, KITE_ALPHA, COIL_TAPER, ARMED_R, ARMED_ALPHA,
 } from './trophy-kit.js';
 import { curtainSprite, kiteSprite, segmentSprite, CURTAIN_SPRITE } from './trophy-sprites.js';
 
@@ -17,20 +16,6 @@ function drawCurtain(ctx, s) {
   ctx.globalAlpha = CURTAIN_ALPHA + 0.3;
   ctx.drawImage(curtainSprite(), s.x - w / 2, curtainY(s) - h / 2 + 4, w, h);
   ctx.globalAlpha = 1;
-}
-
-function drawMotes(ctx, world, shots) {
-  const sprite = star(C.motes);
-  const put = (x, y, r, a) => { // solid, not 'lighter': light added to the parchment's light would vanish
-    ctx.globalAlpha = a;
-    ctx.drawImage(sprite, x - r, y - r, 2 * r, 2 * r);
-    ctx.globalAlpha = 1;
-  };
-  for (const a of world.ship.motes) {
-    const p = moteAt(world.ship, a);
-    put(p.x, p.y, MOTE_GLOW, 0.95);
-  }
-  for (const m of shots) put(m.x, m.y, MOTE_GLOW * (m.r / MOTE_R), 1);
 }
 
 function drawKites(ctx, s) {
@@ -58,6 +43,4 @@ export function drawTrophies(ctx, world) {
   else if (kind === KITES_T) drawKites(ctx, s);
   else if (kind === COIL_T) drawCoil(ctx, s);
   else if (kind === REBIRTH_T) addGlow(ctx, glow(C.rebirth), s.x, s.y, ARMED_R, ARMED_ALPHA);
-  const shots = moteShots(world);
-  if (kind === MOTES_T || shots.length) drawMotes(ctx, world, shots);
 }

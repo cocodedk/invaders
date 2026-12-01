@@ -24,7 +24,7 @@ export default {
   },
   bullet: 'orb',
   bunker: { fill: PAL.stone, light: PAL.stoneLight, dark: PAL.stoneDark, edge: PAL.pencil, skin: 'rubble' }, // the legs have none
-  power: { spread: '#e0a21f', laser: '#2f9fb0', rapid: '#d9602f', shield: '#4a6fc4', homing: '#9a5cc4', slow: '#7a8a9a', bomb: '#c4303a', life: '#4f9a3a', sonic: '#3fb59a', flame: '#e8452a', missiles: '#8a9a2a', stealth: '#8c8cdc', nova: '#f2b01e', chain: '#2aa7e6', ricochet: '#d6409a', drones: '#3f6f52', ...TROPHY_COLOURS }, // the arsenal's four, the nova, the three guns and the five trophies: none the violet of what hurts
+  power: { spread: '#e0a21f', laser: '#2f9fb0', rapid: '#d9602f', shield: '#4a6fc4', homing: '#9a5cc4', slow: '#7a8a9a', bomb: '#c4303a', life: '#4f9a3a', sonic: '#3fb59a', flame: '#e8452a', missiles: '#8a9a2a', stealth: '#8c8cdc', nova: '#f2b01e', chain: '#2aa7e6', ricochet: '#d6409a', drones: '#3f6f52', ...TROPHY_COLOURS }, // the arsenal's four, the nova, the three guns and the four trophies: none the violet of what hurts
   music: { mood: 'road', root: 'D', scale: 'major', bpm: 124 }, // D major at a dance tempo: a plucked lead and a pad over a stomp and clap (music-road.js)
   tint: { shade: 'rgba(122,92,196,0.14)', glow: 'rgba(233,185,73,0.05)' }, // the frame in bullet time and the slow power: violet and gold
 };

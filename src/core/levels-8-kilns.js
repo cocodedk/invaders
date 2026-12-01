@@ -20,8 +20,8 @@ const WALLS = [
 const STRETCH_3 = [
   air(16000, 'g', 'swoop', 800, 'aimed'), stone(16300, 700), stone(16650, 1240), stone(17000, 700), // the second lantern's quiet stretch, as the first
   phoenix(17300, 700), phoenix(17660, 1300), // two phoenixes at once: call the firebird round the first and let its ring cut the second
-  stack(18400, 600), smudge(18700, 1300), stack(19000, 1400), turret(19300, 560), turret(19300, 1360), crate(19500, 960, 2, 'bomb'),
-  dragon(20900, 960), stone(21000, 1400), // a dragon coiling alone: call it and lead its wash over fresh ash
+  stack(18400, 600), smudge(18700, 1300), stack(19000, 1400), turret(19300, 560), turret(19300, 1360), crate(19500, 960, 2, 'bomb'), turret(20250, 960), // the last turret (2026-12-01: the guns down what came before fast, and the screen would sit bare)
+  dragon(20900, 960), stone(21000, 1400), turret(21500, 960), // a dragon coiling alone: call it and lead its wash over fresh ash; the turret (2026-12-01: the guns down what came before fast, and the screen would sit bare)
   phoenix(22100, 700), stack(22600, 1500), air(22900, 'u', 'cross', LEFT, 'homing'), stack(23400, 400), phoenix(23800, 1200),
   turret(24300, 700), turret(24300, 1220), crate(24600, 960, 2, 'life'), smudge(25000, 600), air(25500, 'g', 'dive', 640, 'aimed'),
   air(25600, 'g', 'dive', 1280, 'aimed'), smudge(26000, 960), stone(26400, 1500), air(26400, 'u', 'cross', RIGHT, 'ring'),

@@ -61,6 +61,8 @@ const allyParts = ({ ally, called }) => [
   ...(called > 0 ? ['called', called] : []),
   ...(ally ? ['ally', round(ally.t), ally.path.length, ...points(ally.path), ally.wake.length, ...points(ally.wake)] : []),
 ];
+// The thorn hedges that have paid their pickup (world 22), by row, once any has; else nothing is added.
+const hedgeParts = ({ hedgesPaid }) => (hedgesPaid?.length ? ['hedges', ...hedgesPaid.map(round)] : []);
 const courseParts = ({ course }) => {
   if (!course) return [];
   const { held, respawn, ground, seeds } = course;
@@ -71,6 +73,7 @@ const courseParts = ({ course }) => {
     ...(course.abilities.includes('lasso') ? ['lasso', round(course.lassoCool)] : []), // Leg 3's lasso rest, once held, else nothing is added
     ...(course.fire ? ['fire', round(course.fire.t), round(course.fire.x), round(course.fire.y), round(course.fire.a), course.fire.trail.length] : []),
     ...(course.kindled > 0 ? ['kindled', course.kindled] : []), // Leg 6's kindles, once any
+    ...hedgeParts(course),
     ...(course.felled ? ['felled'] : [])]; // Leg 7's bird, once it has fallen
 };
 
@@ -84,8 +87,8 @@ const arsenalParts = ({ ship: s }) => {
     lock ? [round(lock.t), round(lock.cd), ...lock.ids].join(',') : '-', s.meter, round(s.super), round(s.arc), ...slotParts(paused)];
 };
 
-// The Flock's motes (their angles and the wait), the Kite Train's path and the dragon's coil (angle and bite wait), on the ship while the power runs; else nothing is added.
-const trophyParts = ({ ship: s }) => (s.motes.length || s.kitePath.length || s.coilA ? ['trophy', ...s.motes.map(round), round(s.moteCool), ...points(s.kitePath), ...(s.coilA ? ['coil', round(s.coilA), round(s.biteCool)] : [])] : []);
+// The Kite Train's path and the dragon's coil (angle and bite wait), on the ship while the power runs; else nothing is added.
+const trophyParts = ({ ship: s }) => (s.kitePath.length || s.coilA ? ['trophy', ...points(s.kitePath), ...(s.coilA ? ['coil', round(s.coilA), round(s.biteCool)] : [])] : []);
 
 export function stateHash(world) {
   const { ship, boss } = world;

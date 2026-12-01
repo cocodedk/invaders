@@ -21,7 +21,7 @@ export const STRETCH_1 = [
   stone(5800, 700), air(5950, 'g', 'swoop', 1300, 'aimed'), turret(6560, 700), air(6600, 'g', 'swoop', 640, 'aimed'),
   stone(6900, 700), air(7000, 'g', 'swoop', 1000, 'aimed'), stone(7200, 1240), lantern(LANTERN_1, 'voice'), // the lantern's quiet stretch: a stone on the screen from its arrival
   air(7350, 'g', 'swoop', 600, 'aimed'), air(7550, 'g', 'cross', RIGHT, 'aimed'), // the freed rows (the record is 8180): a respawn skips these
-  stone(7800, 700), air(7950, 'g', 'cross', LEFT, 'aimed'), /* freed too: a crossing kite since the four guns (2026-12-01) */ stone(8200, 1240), // the quiet stretch goes on: the stones a respawn at the lantern rebuilds
+  stone(7800, 700), air(7950, 'g', 'cross', LEFT, 'aimed'), /* freed too: a crossing kite since the new guns (2026-12-01) */ stone(8200, 1240), // the quiet stretch goes on: the stones a respawn at the lantern rebuilds
 ];
 
 export const STRETCH_2 = [

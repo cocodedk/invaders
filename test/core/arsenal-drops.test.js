@@ -7,7 +7,7 @@ import { level, wave, playing, step, pickupOnShip } from './world-kit.js';
 
 const lv = () => level([wave({ rows: 1, cols: 3, roles: ['grunt'] })]);
 
-test("world 22's drop list is the six, the arsenal's four, and the four guns GUN_WEIGHT times each", () => {
+test("world 22's drop list is the six, the arsenal's four, and the three guns GUN_WEIGHT times each", () => {
   const guns = [CHAIN, RICOCHET, DRONES];
   assert.deepEqual(POWERS_22.slice(0, POWERS.length + 4), [...POWERS, SONIC, FLAME, MISSILES, STEALTH]);
   for (const g of guns) assert.equal(POWERS_22.filter((k) => k === g).length, GUN_WEIGHT, g);

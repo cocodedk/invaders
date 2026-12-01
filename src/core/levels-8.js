@@ -81,7 +81,7 @@ const STRETCH_3 = [
   turret(18000, 480), turret(18000, 1440), air(18300, 'a', 'swoop', 640, 'homing'), air(18400, 'a', 'swoop', 1280, 'homing'),
   air(18700, 'd', 'dive', 900, 'aimed'), air(18800, 'd', 'dive', 1020, 'aimed'), crate(19000, 700, 2),
   air(19200, 'u', 'cross', LEFT, 'ring'), turret(19600, 360), turret(19600, 1560),
-  air(20000, 'g', 'dive', 600, 'aimed'), air(20100, 'g', 'dive', 1320, 'aimed'), air(20300, 'c', 'swoop', 960, 'aimed'),
+  air(20000, 'g', 'dive', 600, 'aimed'), air(20100, 'g', 'dive', 1320, 'aimed'), air(20300, 'c', 'swoop', 960, 'aimed'), turret(20450, 960), // the turret (2026-12-01: the guns down what came before fast, and the screen would sit bare)
   {
     kind: 'hold', at: GATE_AT, period: 5,
     targets: [
