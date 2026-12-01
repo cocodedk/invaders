@@ -23,7 +23,8 @@ const HINT_H = 40;
 const FULL_PULSE = 9; // rad/s the full meter's colour breathes at
 
 const WORD = { [MISSILES]: [LOCK_KEY, 'LOCK'], [STEALTH]: [STEALTH_KEY, 'STEALTH'], [SUPER]: [SUPER_KEY, 'SUPER'] };
-export const hintText = (kind) => (WORD[kind] ? `${WORD[kind][0].replace('Key', '')} ${WORD[kind][1]}` : null);
+export const keyLetter = (kind) => WORD[kind]?.[0].replace('Key', '') ?? null; // the letter of the key that works the kind, null for none
+export const hintText = (kind) => (WORD[kind] ? `${keyLetter(kind)} ${WORD[kind][1]}` : null);
 
 // What the HUD has shown in this world: the kinds already hinted, the stealth charges and meter state last seen, the hint up now.
 function note(hud, world, t) {

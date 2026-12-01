@@ -17,11 +17,11 @@ import { birdBody } from '../core/course-kinds.js';
 import { worldName } from '../core/levels.js';
 import { fmt } from './format.js';
 import { HUD_BOTTOM } from '../core/kinds.js';
-import { panel, text, label, shipIcon, bombIcon, stockRow, TOP, PH, CAP } from './hud-kit.js';
+import { panel, text, label, shipIcon, bombIcon, stockRow, keyCap, TOP, PH, CAP } from './hud-kit.js';
 import { healthBar } from './hud-boss.js';
 import { drawIcon } from './pickups-view.js';
 import { autofireSign } from './hud-autofire.js';
-import { arsenal } from './hud-arsenal.js';
+import { arsenal, keyLetter } from './hud-arsenal.js';
 
 const MAIN = TOP + 55; // big number row
 // The combo number: its ink centre (0.07 em above the 'middle' line it is drawn on) sits halfway
@@ -30,6 +30,7 @@ const MAIN = TOP + 55; // big number row
 const COMBO_MID = 64.5;
 const COMBO_SIZE = 36;
 const SCORE_W = 360; // the score panel's width (it starts at x 32)
+const KEY_OFF = 30; // px: the keycap's offset from the power ring's centre, left and down
 const BOMB_SLOTS = 3; // the bombs shown as slots; more are one icon and a count (lives: LIVES)
 
 let shown = { n: NaN, text: '' }; // the score as last formatted
@@ -127,6 +128,8 @@ function ring(ctx, s, look, cx, cy, t) {
   ctx.translate(cx, cy);
   drawIcon(ctx, s.power.kind, color, look.world);
   ctx.restore();
+  const key = keyLetter(s.power.kind); // a power worked by a key (the missiles' lock) wears it at the ring's lower left
+  if (key) keyCap(ctx, key, cx - KEY_OFF, cy + KEY_OFF);
 }
 
 // The power waiting its turn: a ring in its own tint, as full as the time it has left, with that time.

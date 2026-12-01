@@ -142,3 +142,17 @@ that fires many weapons at once. The owner wants it fun and loud, as he wanted m
 
 - Every value named above (`SONIC_*`, `FLAME_*`, `LOCK_*`, `MISSILE_*`, `STEALTH_*`, `SUPER_*`), the art and the sounds, file names, the
   encoding of the three flags inside the superset.
+
+## Amendment (2026-12-01): the flame devastates
+
+The owner, after playing the forking lightning: "now the fire must become devastating". Asked "Should it reach about twice as far and
+spread about twice as wide, burn three times as hot, and leave everything it touches burning for two more seconds?", he said yes.
+
+- `FLAME_RANGE` 640 px (was 320), `FLAME_HALF` 0.7 rad (was 0.35), `FLAME_DPS` six times `BEAM_DPS` (was twice).
+- Whatever the cone touches is set burning for `AFTERBURN_SECS` (2 s), counted down flame on or off; outside the cone it burns on at
+  `AFTERBURN_DPS` (the old heat, twice `BEAM_DPS`), drawn as tongues of fire licking up from it. Only in a course.
+- My call, to keep the Great Kiln's target feel (the super leaves at least half the plain hold): `SUPER_GATE_SHARE` 0.15 (was 0.25).
+- The owner, the same day: "the [letter] must appear beside the weapon i have collected if it has a key" ("i mean the letter for the
+  activation"). The running power's ring wears its key as a keycap at its lower left (the missiles' E); stealth's Q already stands beside its
+  charges, and the super's R shows as the hint when the meter fills. The waiting power wears none: the key works the running power.
+- Leg 2's autopilot fingerprint and Leg 5's clear are re-taken.

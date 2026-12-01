@@ -28,8 +28,9 @@ import { stateHash } from '../../src/core/state-hash.js';
 // (Task 9's hedges in the hash moved nothing here: Leg 5 has no hedge.)
 // Re-taken again on purpose (2026-12-01, the four guns): world 22's drop list gained chain lightning, ricochet, the boomerang and the drones, each GUN_WEIGHT times, so every rng pick of a drop moved, and the flights catch and fire different guns (Legs 4 and 5 also each gained a crossing kite near their first lantern, for the pacing gate). Re-taken once more the same day: the boomerang and the thorns and motes trophies were cut, world 22's kills drop COURSE_DROP times as often and its hedges and Flocks drop a random pickup, so the drops and the runs moved; for the pacing gate Legs 3 and 4 gained crossing kites and Legs 1, 2, 5 and 6 turrets.
 // Re-taken once more (2026-12-01, the owner: "the lightning is not really different"): the chain lightning forks from anything it hits to up to four enemies, air craft and turrets, so the flights that catch it kill more and sooner (Leg 2's crossing kite came 50 px earlier for the pacing gate).
+// Re-taken once more (2026-12-01, the owner: "now the fire must become devastating"): the flame reaches twice as far and twice as wide, burns three times as hot and leaves what it touched burning AFTERBURN_SECS, so the flights that catch it kill more and sooner.
 const LEG_5_FINGERPRINT = {fold: -1649236319, end: '3600:55180:25b6d74fb1e9cc65', pickup: 7, power: 9, kill: 59, shipHit: 3, fire: 411};
-const LEG_5_CLEAR = {state: 'cleared', tick: 7808, score: 125870, hash: '7808:125870:9be7df85e83e7f62'};
+const LEG_5_CLEAR = {state: 'cleared', tick: 7391, score: 148470, hash: '7391:148470:d2f0433ac82524ac'};
 
 test('w22-5 plays out exactly as it did before Leg 6, flown by the autopilot', () => {
   assert.deepEqual(fingerprint('w22-5'), LEG_5_FINGERPRINT);

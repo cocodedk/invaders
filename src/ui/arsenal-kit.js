@@ -2,7 +2,7 @@
 // Colours are warm or teal and green, never the violet of what hurts (PAL.violet), and a test keeps their hue away from it.
 import { PAL } from './wander-kit.js';
 
-export const FLAME_PARTICLES = 24; // puffs a lit flame draws at most
+export const FLAME_PARTICLES = 40; // puffs a lit flame draws at most
 export const FLAME_RATE = 2.4; // puffs' trips from the muzzle to the cone's end, a second
 export const STEALTH_ALPHA = 0.4; // how faint a stealthed ship is drawn
 export const DECOY_ALPHA = 0.5; // and the decoy it left behind
