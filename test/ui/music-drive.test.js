@@ -42,7 +42,7 @@ test('level 1 is the kick and the shaker alone; level 2 adds a tom on each group
   assert.deepEqual(bar(2).snares, SNARES);
 });
 
-test('level 3 rolls the toms on every sixteenth, each group falling from the chord\'s octave to its fifth to its root', () => {
+test('level 3 rolls the toms on every sixteenth, each group falling from the chord\'s octave through its fifth to its root', () => {
   const { toms } = bar(3);
   assert.equal(toms.length, BAR);
   let s = 0;

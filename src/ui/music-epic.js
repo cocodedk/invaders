@@ -61,6 +61,7 @@ const NOTES = Object.fromEntries(Object.entries(THEMES).map(([name, tune]) => {
 }));
 
 const dry = (a) => ({ ...a, out: a.dry ?? a.out });
+const struck = (sec, at) => sec.timpani && (at.first || (sec.rolls && at.last)); // a big stroke opens the bar: a summit's first, the finale's last
 const tri = (r) => [r, r + 2, r + 4];
 
 function bar(a, t, len, at, hz) { // beat one: the organ holds the bar's chord over the pedal, and the stars come out
@@ -71,7 +72,7 @@ function bar(a, t, len, at, hz) { // beat one: the organ holds the bar's chord o
   organ(a, t, hz(ch.b, OCT.bass), secs, PEAK.organ * PEAK.pedal * sec.level, Math.min(sec.stops + 1, FULL - 1)); // no 16' under the pedal
   if (sec.stars && at.inPhrase % 2) star(a, t + len * 2, hz(ch.r + 4, OCT.star), PEAK.star * sec.level); // on the chord's fifth, every second bar
   if (sec.swell && at.last) swell(dry(a), t, secs, PEAK.swell);
-  if (sec.timpani && (at.first || (sec.rolls && at.last))) timpani(dry(a), t, hz(ch.b, OCT.drum), PEAK.hit); // the last stroke of the finale too
+  if (struck(sec, at)) timpani(dry(a), t, hz(ch.b, OCT.drum), PEAK.hit);
   if (sec.rolls && at.inSection === sec.phrases.length * PHRASE_BARS - 2) swell(dry(a), t, secs, PEAK.swell); // its crash lands on that stroke
 }
 
@@ -84,7 +85,7 @@ function beatAt(a, t, len, at, beat, hz) {
   for (let k = 0; k < sec.arp; k++) pluck(a, t + (k * len) / sec.arp, hz(base + ARP[(beat * sec.arp + k) % ARP.length], OCT.arp), PEAK.pluck * sec.level);
   const low = hz(ch.b, OCT.drum);
   if (sec.drive) drive(dry(a), t, len, beat, sec.drive, hz(ch.b, OCT.bass), (d) => hz(ch.r + d, OCT.tom));
-  if (sec.timpani && beat % 2 === 0 && !(at.first && beat === 0)) timpani(dry(a), t, low, PEAK.timpani * (beat === 0 ? 1 : 0.75));
+  if (sec.timpani && beat % 2 === 0 && !(struck(sec, at) && beat === 0)) timpani(dry(a), t, low, PEAK.timpani * (beat === 0 ? 1 : 0.75));
   if (sec.timpani && beat === BEATS - 1 && (sec.rolls || at.inPhrase === PHRASE_BARS - 1)) {
     for (let k = 0; k < ROLL; k++) timpani(dry(a), t + (k * len) / ROLL, low, PEAK.timpani * (0.4 + (0.6 * k) / ROLL));
   }

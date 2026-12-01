@@ -3,7 +3,8 @@
 // (GROUPS): the figure rolls round against the beat and lands on the next bar.
 //   level 1  a kick tuned to the bass on the 3-3-2 (KICKS) and a soft shaker on every eighth
 //   level 2  and a tom on the first sixteenth of every group, and a snare on two and four
-//   level 3  and the toms roll on every sixteenth: each group falls from the chord's octave to its fifth to its root, accented as it starts
+//   level 3  and the toms roll on every sixteenth: each group falls from the chord's octave through its fifth to its root (a group of two
+//            stops on the fifth), accented as it starts
 // The toms circle the stereo field once a bar. drive(a, t, len, beat, level, bass, tom): bass the kick's note (Hz), tom(degrees over the
 // chord's root) a tom's.
 import { tone, hiss } from './audio-kit.js';

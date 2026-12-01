@@ -12,7 +12,6 @@ const MUSIC = w22.music;
 const BEAT = 60 / MUSIC.bpm;
 const START = 0.1; // music.js starts a loop this long after the clock
 const MIN_MINUTES = 4.5;
-const DRUM_MAX_HZ = 300; // every drum (kick, toms, timpani) settles under this; the tune and the chords sit over it
 const pitchClass = (hz) => (Math.round(12 * Math.log2(hz / 440)) + 69) % 12;
 const startOf = (n) => n.frequency.calls[0]?.[2];
 const firstHz = (n) => n.frequency.calls[0]?.[1];
@@ -29,6 +28,11 @@ function play(from, bars) {
   const made = nodes.ctx.nodes.filter((n) => (n.kind === 'Oscillator' || n.kind === 'BufferSource') && !c.sources.includes(n)); // not the drone
   return { c, nodes, made, notes: made.filter((n) => n.kind === 'Oscillator' && startOf(n) >= START && !steers(n)) };
 }
+const endOf = (c, n) => { // where a note leaves the score: the dry bus or the echo
+  let at = n;
+  while (at && at !== c.a.dry && at !== c.a.out) at = [...at.out][0];
+  return at;
+};
 const barsOf = (name) => BARS.map((b, i) => [b, i]).filter(([b]) => b.sec.name === name).map(([, i]) => i);
 
 test("world 22 plays the score, not a loop, and it lasts minutes before it starts again from its dawn", () => {
@@ -96,15 +100,25 @@ test('every voice is a short-lived node: each source it starts is stopped, and t
 
 test('the beat, the timpani and the swell play dry, past the echo; the organ and the theme ring through it', () => {
   const [bar] = barsOf('summit');
-  const { c, nodes } = play(bar, 1);
-  const end = (n) => {
-    let at = n;
-    while (at && at !== c.a.dry && at !== c.a.out) at = [...at.out][0];
-    return at;
+  const routes = () => {
+    const { c, notes } = play(bar, 1);
+    return { dry: notes.filter((n) => endOf(c, n) === c.a.dry).length, wet: notes.filter((n) => endOf(c, n) === c.a.out).length };
   };
-  const osc = nodes.ctx.nodes.filter((n) => n.kind === 'Oscillator' && n.frequency.calls.length && !steers(n));
-  const dry = osc.filter((n) => end(n) === c.a.dry);
-  assert.ok(dry.length > 0 && dry.every((n) => settled(n) < DRUM_MAX_HZ), 'only drums go dry');
-  assert.ok(osc.some((n) => end(n) === c.a.out && settled(n) > DRUM_MAX_HZ), 'the organ and the theme go through the echo');
+  const sec = SECTIONS[BARS[bar].s];
+  const { drive, timpani } = sec;
+  assert.ok(routes().dry > 0 && routes().wet > 0, 'the drums dry, the rest through the echo');
+  try {
+    Object.assign(sec, { drive: 0, timpani: false });
+    assert.equal(routes().dry, 0, 'with the drums out, nothing else goes dry');
+  } finally {
+    Object.assign(sec, { drive, timpani });
+  }
   assert.ok(PEAK.timpani < 0.3 && PEAK.flute < 0.2, 'no voice louder than a loop\'s lead');
+});
+
+test('the finale ends on one big stroke, not two drums struck at once on the same note', () => {
+  const { c, notes } = play(PIECE_BARS - 1, 1);
+  const drums = notes.filter((n) => startOf(n) === START && endOf(c, n) === c.a.dry).map(firstHz);
+  assert.ok(drums.length > 0);
+  assert.equal(new Set(drums).size, drums.length, drums.join());
 });
