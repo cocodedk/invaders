@@ -14,13 +14,14 @@ export const BOOMERANG_LIFE = 3; // s
 export const BOOMERANG_R = 22; // px: the blade's reach
 export const BOOMERANG_DMG = 2;
 
+export const isBoomerang = (s) => s.boom !== undefined;
 export const boomerangShot = (at) => ({ ...bolt(at.x, at.y, 0, -BOOMERANG_SPEED), r: BOOMERANG_R, dmg: BOOMERANG_DMG, life: BOOMERANG_LIFE, trident: true, pierced: [], boom: 0, back: false });
 
 // One tick, after the ship has moved: every blade's clock, its turn, its flight home and its catch.
 export function stepBoomerangs(world, dt) {
   const ship = world.ship;
   for (const s of world.shots) {
-    if (s.boom === undefined || s.life <= 0) continue;
+    if (!isBoomerang(s) || s.life <= 0) continue;
     s.boom += dt;
     if (!s.back && (s.boom >= BOOMERANG_OUT - EPS || s.y <= 0)) {
       s.back = true;

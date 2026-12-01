@@ -18,7 +18,10 @@ function armed(kind = DRONES) {
   Object.assign(world.ship, { ...SHIP, fromX: SHIP.x, fromY: SHIP.y, invuln: Infinity, power: { kind, left: 600 } });
   return world;
 }
-const droneBolts = (world) => world.shots.filter((s) => s.drone);
+const droneBolts = (world) => { // the bolts fired this tick from where the drones are (a fired bolt waits a tick before it moves)
+  const at = dronesOf(world.ship, world.tick);
+  return world.shots.filter((s) => at.some((d) => d.x === s.x && d.y === s.y));
+};
 
 test('no drones without the power; under it DRONE_N on the circle, evenly spaced, turning DRONE_SPIN with the tick', () => {
   assert.deepEqual(dronesOf({ ...SHIP, alive: true, power: { kind: 'rapid', left: 9 } }, 0), []);

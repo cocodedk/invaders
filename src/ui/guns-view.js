@@ -1,10 +1,10 @@
 // World 22's four guns on screen: the boomerang's spinning blade and the drones round the glider (arsenal-view.js calls drawGuns, under the
 // ship), and the chain lightning's strokes (fx-view.js calls drawChainArcs; fx.arcs, fx/react-guns.js). The blade and a drone are one cached
 // sprite each; the lightning is two plain strokes, its middles swinging off the straight line as it flickers out. No gradient, no shadow blur.
-import { cached } from './sprites.js';
+import { cached, line } from './sprites.js';
 import { TAU } from '../core/math.js';
 import { dronesOf } from '../core/drones.js';
-import { BOOMERANG_R } from '../core/boomerang.js';
+import { BOOMERANG_R, isBoomerang } from '../core/boomerang.js';
 import { PAL } from './wander-kit.js';
 import { poly } from './glass-kit.js';
 import W22 from './looks/w22.js';
@@ -43,7 +43,7 @@ const droneSprite = () => cached('gunDrone', DRONE_PX, DRONE_PX, (g, w) => {
 export function drawGuns(ctx, world) {
   const blade = bladeSprite();
   for (const p of world.shots) {
-    if (p.boom === undefined) continue;
+    if (!isBoomerang(p)) continue;
     ctx.save();
     ctx.translate(p.x, p.y);
     ctx.rotate(p.boom * BLADE_SPIN);
@@ -70,16 +70,10 @@ function jagged(ctx, points, life) {
 export function drawChainArcs(ctx, fx) {
   if (!fx.arcs?.length) return;
   ctx.save();
-  ctx.lineJoin = 'round';
-  ctx.lineCap = 'round';
   for (const arc of fx.arcs) {
     ctx.globalAlpha = arc.life / arc.max;
     jagged(ctx, arc.points, arc.life);
-    for (const [colour, width] of ARC_STROKES) {
-      ctx.strokeStyle = colour;
-      ctx.lineWidth = width;
-      ctx.stroke();
-    }
+    for (const [colour, width] of ARC_STROKES) line(ctx, colour, width);
   }
   ctx.restore();
 }

@@ -2,6 +2,7 @@
 // too): the chain lightning's forked bolt, the ricochet's bouncing path, the boomerang's blade and the drones round a glider.
 import { TAU } from '../core/math.js';
 import { poly } from './glass-kit.js';
+import { line } from './sprites.js';
 import { CHAIN, RICOCHET, BOOMERANG, DRONES } from '../core/kinds.js';
 
 const BOLT = [[4, -16], [-6, -1], [2, -1], [-4, 16], [8, -3], [0, -3]]; // the lightning bolt's outline
@@ -24,13 +25,9 @@ export const GUN_ICONS = {
     fillPath(g, BOLT);
   },
   [RICOCHET](g, color) {
-    g.strokeStyle = color;
-    g.lineWidth = 3;
-    g.lineCap = 'round';
-    g.lineJoin = 'round';
     g.beginPath();
     BOUNCE.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-    g.stroke();
+    line(g, color, 3);
     const [[x0, y0], [x1, y1]] = BOUNCE.slice(-2);
     const a = Math.atan2(y1 - y0, x1 - x0);
     g.fillStyle = color;
