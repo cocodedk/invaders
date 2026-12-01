@@ -170,7 +170,7 @@ test('the drone is a very quiet triangle under it all, and the loop is wet enoug
 
 test("the drum letters are Anvil Sky's alone (H A T P), none of the loud-noise percussion the user dislikes, and no other style plays them", () => {
   assert.match(STYLES.anvil.music.drum, /^[HPAT.]+$/);
-  for (const [name, s] of Object.entries(STYLES)) {
+  for (const [name, s] of Object.entries(STYLES).filter(([, x]) => !x.music.score)) { // a score (music-epic.js) has no tune or drum line
     if (name !== 'anvil') assert.ok(!/[HATP]/.test(s.music.drum), `${name} does not play Anvil Sky's letters`);
   }
   const drum = STYLES.anvil.music.drum;

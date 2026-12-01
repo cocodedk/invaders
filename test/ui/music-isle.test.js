@@ -49,7 +49,7 @@ test('a drone on the root and fifth, a sitar for the lead, a tabla for the drums
 test("the tabla's letters are its own: in the drum table as they are, and in no other world's drum line or lead", () => {
   for (const [k, hit] of Object.entries(ISLE_HITS)) assert.equal(DRUM[k], hit, k);
   for (const [name, s] of Object.entries(STYLES)) {
-    if (name === 'isle') continue;
+    if (name === 'isle' || s.music.score) continue; // a score (music-epic.js) has no drum line or lead
     assert.ok(![...s.music.drum].some((h) => TABLA.includes(h)), `${name} plays no tabla`);
     assert.equal(s.music.lead.voice, undefined, `${name} keeps its own lead`);
   }
