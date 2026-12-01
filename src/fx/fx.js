@@ -13,6 +13,7 @@
 //             brightening before it fades (0 fades from the start, 1 a charge that peaks at its end);
 //             alpha is the peak; tag names the cause
 //   loops     a closed lasso loop's outline { poly: flat [x0, y0, ...], life, max } (react-road.js lasso; ui/loop-flash-view.js strokes it, bright, fading)
+//   arcs      a chain lightning's jumps { points: [{ x, y }, ...], life, max } (react-guns.js chain; ui/guns-view.js strokes them)
 //   popups    floating text { x, y, vy, text, color, scale, life, max }
 //   slices    glitch bands { x, y, w, h, dx, color, life, max }: shift the band of the frame by dx
 //   shake     screen-shake amplitude in px; shakeX/shakeY the offset to apply this frame
@@ -39,7 +40,7 @@ export const BREATH_BURST = 6; // wiped bullets that may sparkle at once (the br
 
 export function createFx() {
   return {
-    particles: [], rings: [], flashes: [], popups: [], slices: [], loops: [],
+    particles: [], rings: [], flashes: [], popups: [], slices: [], loops: [], arcs: [],
     shake: 0, shakeX: 0, shakeY: 0, slow: 1, slowLeft: 0, time: 0,
     bulletTime: false, slowPower: false, density: 1, shieldT: -1,
     breathBudget: { n: BREATH_BURST, t: 0 },
@@ -106,6 +107,7 @@ export function stepFx(fx, dt) {
   });
   stepTimed(fx.flashes, sdt);
   stepTimed(fx.loops, sdt);
+  stepTimed(fx.arcs, sdt);
   stepTimed(fx.popups, sdt, (p, d) => { p.y += p.vy * d; });
   stepTimed(fx.slices, sdt);
   stepShake(fx, dt);

@@ -93,7 +93,7 @@ export function warmTrident() { // paint the head, the ring and the glows now, s
 // Every trident shot in `shots`, drawn about its own place, rotated to fly head first.
 export function drawTridents(ctx, shots, t) {
   for (const p of shots) {
-    if (!p.trident) continue;
+    if (!p.trident || p.boom !== undefined) continue; // world 22's boomerang pierces as a trident, and is drawn as a blade (guns-view.js)
     const v = Math.hypot(p.vx, p.vy) || 1;
     const lit = Math.min(1, (p.pierced?.length ?? 0) / 2); // 0 .. 1: brighter for each alien run through
     ctx.save();

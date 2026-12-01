@@ -44,6 +44,11 @@ export const TROPHIES = [CURTAIN_T, THORNS_T, MOTES_T, KITES_T, COIL_T, REBIRTH_
 export const trophyInit = () => ({ motes: [], moteCool: 0, kitePath: [], coilA: 0, biteCool: 0, reborn: false }); // what a ship carries for the trophies' sake (trophy-motes.js, trophy-kites.js, trophy-coil.js, ship.js hitShip)
 export const NOVA = 'nova'; // Leg 7's gun: a ring of shots all round (nova.js), dropped only by a level whose course lists it in `powers`
 export const NOVA_WEIGHT = 3; // how many times a course lists the nova among its random drops, so about a quarter of them are one (levels-8-page.js)
+// World 22's new guns (2026-12-01): each a timed power that changes how the gun fires (chain.js, ricochet.js, boomerang.js, drones.js).
+export const CHAIN = 'chain';
+export const RICOCHET = 'ricochet';
+export const BOOMERANG = 'boomerang';
+export const DRONES = 'drones';
 export const STEALTH = 'stealth';
 export const STEALTH_MAX = 3; // charges the ship holds at most
 export const POWERS_22 = [...POWERS, SONIC, FLAME, MISSILES, STEALTH];
@@ -76,6 +81,8 @@ export const BOSSES = ['mothership', 'pyramid', 'fortress', 'shogun', 'queen', '
 // HUD_BOTTOM; nothing that must be seen or shot may sit behind them.
 export const WIDTH = 1920;
 export const HEIGHT = 1080;
+// Is the thing (an air craft, a ground object) on the screen, where the player can see it?
+export const inView = (a) => a.x >= 0 && a.x <= WIDTH && a.y >= 0 && a.y <= HEIGHT;
 export const HUD_BOTTOM = 96;
 export const MID_X = WIDTH / 2;
 export const MID_Y = HEIGHT / 2;

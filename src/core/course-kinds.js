@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, EPS, TICK } from './kinds.js';
+import { EPS, TICK, inView } from './kinds.js';
 import { COOLDOWN } from './ship.js';
 
 // What more than one module of a course (world 22) reads: constants and one test. A leaf: it takes only from
@@ -69,5 +69,4 @@ export function hostileInView(world) {
     || course.ground.some((g) => g.kind === TURRET && g.hp > 0 && inView(g));
 }
 
-// Is the thing (an air craft, a ground object) on the screen, where the player can see it?
-export const inView = (a) => a.x >= 0 && a.x <= WIDTH && a.y >= 0 && a.y <= HEIGHT;
+export { inView }; // kinds.js has it (ship-gun.js reads it there, before this file can load); the course modules read it here

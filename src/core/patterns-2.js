@@ -1,6 +1,7 @@
 import { clamp, angleTo, dist2, segSegDist2, wrapAngle } from './math.js';
 import { WIDTH, HEIGHT } from './kinds.js';
 import { aimPoint } from './stealth.js';
+import { bounce } from './ricochet.js';
 
 // The life of one enemy bullet after it is fired, plus the laser's geometry. Bullets are the plain
 // objects emitPattern returns: { pattern, x, y, vx, vy, r, life, warn?, turn? }. A homing ship shot
@@ -53,6 +54,7 @@ export function stepBullet(b, dt, world) {
   }
   b.x += b.vx * dt;
   b.y += b.vy * dt;
+  if (b.bounces > 0) bounce(b); // a ricochet bolt (ricochet.js)
 }
 
 // The beam's centre line: from the emitter along its fixed aim (vx, vy) to the screen edge.

@@ -5,6 +5,7 @@
 // A patch is (a, o) -> seconds (audio-kit.js).
 import { tone, hiss, fm, wobble, noteHz, panOf } from './audio-kit.js';
 import { TROPHY_ON } from './sfx-trophy.js';
+import { GUNS_ON } from './sfx-guns.js';
 import { NOVA } from '../core/kinds.js';
 
 const NOVA_CHORD = [0, 4, 7, 11, 14]; // scale steps of the nova's pickup: a bright major chord, rising to its ninth
@@ -78,7 +79,7 @@ export const POWER = {
     return 0.4;
   },
   powerOn(a, o) {
-    (ON[o.kind] ?? TROPHY_ON[o.kind] ?? ON.spread)(a);
+    (ON[o.kind] ?? TROPHY_ON[o.kind] ?? GUNS_ON[o.kind] ?? ON.spread)(a);
     return 0.6;
   },
   powerOff(a) {

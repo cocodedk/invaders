@@ -11,6 +11,7 @@ import { lightFuse } from './fireworks.js';
 import { emit } from './util.js';
 import { cutShuriken } from './twists.js';
 import { collideFree } from './free.js';
+import { chainFrom } from './chain.js';
 
 // Who hits whom. Projectiles are tested along the path they flew this tick (from where their
 // velocity says they were to where they are), so a fast shot cannot tunnel through anything.
@@ -42,6 +43,7 @@ function shotsVsAliens(world, dt) {
     if (!best) continue;
     s.life = 0;
     hurtAlien(world, best, s.dmg ?? 1);
+    if (s.chain) chainFrom(world, best, s.dmg ?? 1);
   }
 }
 
