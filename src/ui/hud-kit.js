@@ -1,9 +1,13 @@
-// HUD building blocks shared by hud.js: panels, text, the small icons (ships for lives, bombs) and the
+// HUD building blocks shared by hud.js and hud-boss.js: the panels' rows, panels, text, the small icons (ships for lives, bombs) and the
 // row that shows a count of them.
 import { INK, roundRect } from './sprites.js';
 import { TAU } from '../core/math.js';
+import { HUD_BOTTOM } from '../core/kinds.js';
 
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+export const TOP = 16; // every panel's top
+export const PH = HUD_BOTTOM - TOP; // panel height
+export const CAP = TOP + 22; // caption row
 
 export function panel(ctx, x, y, w, h, border = 'rgba(255,255,255,0.16)', r = 16) {
   roundRect(ctx, x, y, w, h, r);

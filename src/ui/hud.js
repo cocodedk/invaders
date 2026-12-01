@@ -1,28 +1,27 @@
 // Heads-up display in the 1920 x 1080 frame, sized like Barrage's to read from across a room:
-// score and combo (top left; the meter pulses at x4 and burns at x8), the wave counter, the boss's health bar or,
-// in a course (world 22), the leg and the lanterns lit (top centre), lives and bombs (top right; three slots each,
+// score and combo (top left; the meter pulses at x4 and burns at x8), the wave counter, the boss's health bar (hud-boss.js) or,
+// in a course (world 22), the Thirty-Feather Bird's while it flies, else the leg and the lanterns lit (top centre), lives and bombs (top right; three slots each,
 // past three one icon and ×n) and the power-up's timer ring beside them, with the power waiting in the reserve (R53)
 // as a smaller ring and its seconds to the ring's left.
 // Every panel sits in the band y 16..HUD_BOTTOM (96), above the formation's top row.
 // hud = the view's HUD state { lag } (the boss bar's trailing damage).
-import { W, rgba, shade, glow } from './sprites.js';
-import { approach, clamp, TAU } from '../core/math.js';
+import { W, rgba, glow } from './sprites.js';
+import { clamp, TAU } from '../core/math.js';
 import { COMBO_WINDOW, COMBO_MAX, COMBO_HOT } from '../core/scoring.js';
 import { powerTime } from '../core/powerups.js';
 import { LIVES } from '../core/ship.js';
 import { ENTER } from '../core/boss-move.js';
 import { bossDef } from '../core/bosses-data.js';
+import { birdBody, BIRD_HP, BIRD_NAME } from '../core/course-bird.js';
 import { worldName } from '../core/levels.js';
 import { fmt } from './format.js';
 import { HUD_BOTTOM } from '../core/kinds.js';
-import { panel, text, label, shipIcon, bombIcon, stockRow } from './hud-kit.js';
+import { panel, text, label, shipIcon, bombIcon, stockRow, TOP, PH, CAP } from './hud-kit.js';
+import { healthBar } from './hud-boss.js';
 import { drawIcon } from './pickups-view.js';
 import { autofireSign } from './hud-autofire.js';
 import { arsenal } from './hud-arsenal.js';
 
-const TOP = 16;
-const PH = HUD_BOTTOM - TOP; // panel height
-const CAP = TOP + 22; // caption row
 const MAIN = TOP + 55; // big number row
 // The combo number: its ink centre (0.07 em above the 'middle' line it is drawn on) sits halfway
 // between the caption's ink (to y 41) and the timer bar (from y 88), so at the x8 pulse (x1.14) it
@@ -103,24 +102,7 @@ function bossBar(ctx, world, look, hud) {
   const b = world.boss;
   const def = bossDef(b.kind);
   const fill = (b.hp / b.maxHp) * clamp(1 - b.enter / ENTER, 0, 1);
-  hud.lag = approach(hud.lag ?? fill, fill, 0.004);
-  if (hud.lag < fill) hud.lag = fill;
-  const bw = 700;
-  const x = W / 2 - bw / 2;
-  const y = TOP + 40;
-  panel(ctx, x - 24, TOP, bw + 48, PH, rgba(look.palette.boss.weak, 0.7));
-  label(ctx, def.name.toUpperCase(), W / 2, CAP, 'center', shade(look.palette.boss.weak, 0.4));
-  ctx.fillStyle = 'rgba(255,255,255,0.1)';
-  ctx.fillRect(x, y, bw, 24);
-  ctx.fillStyle = 'rgba(255,255,255,0.55)';
-  ctx.fillRect(x, y, bw * hud.lag, 24);
-  const gr = ctx.createLinearGradient(0, y, 0, y + 24);
-  gr.addColorStop(0, shade(look.palette.boss.weak, 0.35));
-  gr.addColorStop(1, shade(look.palette.boss.weak, -0.25));
-  ctx.fillStyle = gr;
-  ctx.fillRect(x, y, bw * fill, 24);
-  ctx.fillStyle = 'rgba(8,10,18,0.9)';
-  for (const p of def.phases) if (p.until > 0) ctx.fillRect(x + bw * p.until - 2, y - 4, 4, 32);
+  healthBar(ctx, look, hud, def.name, fill, def.phases.map((p) => p.until).filter((u) => u > 0));
 }
 
 function ring(ctx, s, look, cx, cy, t) {
@@ -190,7 +172,9 @@ export function drawHud(ctx, world, look, hud, t) {
   ctx.textBaseline = 'middle';
   score(ctx, world, look, hud);
   combo(ctx, world, t);
+  const bird = world.course && birdBody(world);
   if (world.boss) bossBar(ctx, world, look, hud);
+  else if (bird) healthBar(ctx, look, hud, BIRD_NAME, bird.hp / BIRD_HP); // world 22's finale: the Thirty-Feather Bird's body
   else if (world.course) course(ctx, world, look);
   else wave(ctx, world, look);
   stock(ctx, world, look, t);
