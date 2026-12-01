@@ -12,6 +12,7 @@ const MUSIC = w22.music;
 const BEAT = 60 / MUSIC.bpm;
 const START = 0.1; // music.js starts a loop this long after the clock
 const MIN_MINUTES = 4.5;
+const DRUM_MAX_HZ = 300; // every drum (kick, toms, timpani) settles under this; the tune and the chords sit over it
 const pitchClass = (hz) => (Math.round(12 * Math.log2(hz / 440)) + 69) % 12;
 const startOf = (n) => n.frequency.calls[0]?.[2];
 const firstHz = (n) => n.frequency.calls[0]?.[1];
@@ -76,9 +77,11 @@ test('it grows: the dawn is the organ alone, the ostinato and the theme come in,
   const counts = SECTIONS.map((s) => play(barsOf(s.name)[0], PHRASE_BARS).notes.length);
   const at = (name) => counts[SECTIONS.findIndex((s) => s.name === name)];
   assert.ok(at('dawn') < at('ostinato') && at('ostinato') < at('theme') && at('theme') < at('rise') && at('rise') < at('summit'), counts.join());
-  assert.ok(at('dusk') < at('last summit') && at('clearing') < at('summit'), 'it falls quiet after each summit');
+  assert.ok(at('clearing') < at('summit'), 'it falls quiet after the first summit');
+  assert.ok(at('finale') >= at('last summit'), 'and ends on its busiest bars: "music\'s ending must have great action"');
+  assert.ok(SECTIONS.at(-1).rolls && SECTIONS.at(-1).timpani && SECTIONS.at(-1).drive === Math.max(...SECTIONS.map((s) => s.drive)), 'the finale rolls the timpani over the full beat');
   const first = SECTIONS[0];
-  assert.ok(!first.arp && !first.theme && !first.pulse && !first.timpani, 'the dawn is the organ, its pedal and the stars');
+  assert.ok(!first.arp && !first.theme && !first.drive && !first.timpani, 'the dawn is the organ, its pedal and the stars');
   assert.ok(SECTIONS.filter((s) => s.timpani).every((s) => s.stops === Math.max(...SECTIONS.map((x) => x.stops))), 'the summits draw every stop');
   assert.ok(SECTIONS.some((s) => s.lift > 0 && s.timpani), 'the second summit is lifted');
 });
@@ -91,7 +94,7 @@ test('every voice is a short-lived node: each source it starts is stopped, and t
   stopLoop(c);
 });
 
-test('the pulse, the timpani and the swell play dry, past the echo; the organ and the theme ring through it', () => {
+test('the beat, the timpani and the swell play dry, past the echo; the organ and the theme ring through it', () => {
   const [bar] = barsOf('summit');
   const { c, nodes } = play(bar, 1);
   const end = (n) => {
@@ -99,10 +102,9 @@ test('the pulse, the timpani and the swell play dry, past the echo; the organ an
     while (at && at !== c.a.dry && at !== c.a.out) at = [...at.out][0];
     return at;
   };
-  const osc = nodes.ctx.nodes.filter((n) => n.kind === 'Oscillator' && n.frequency.calls.length);
-  const drums = osc.filter((n) => n.frequency.calls[1]?.[0] === 'exp' && n.frequency.calls[1][1] < n.frequency.calls[0][1] && firstHz(n) < 300);
-  assert.ok(drums.length > 0 && drums.every((n) => end(n) === c.a.dry), 'the drums are dry');
-  const held = osc.filter((n) => !drums.includes(n));
-  assert.ok(held.some((n) => end(n) === c.a.out), 'the organ and the theme go through the echo');
+  const osc = nodes.ctx.nodes.filter((n) => n.kind === 'Oscillator' && n.frequency.calls.length && !steers(n));
+  const dry = osc.filter((n) => end(n) === c.a.dry);
+  assert.ok(dry.length > 0 && dry.every((n) => settled(n) < DRUM_MAX_HZ), 'only drums go dry');
+  assert.ok(osc.some((n) => end(n) === c.a.out && settled(n) > DRUM_MAX_HZ), 'the organ and the theme go through the echo');
   assert.ok(PEAK.timpani < 0.3 && PEAK.flute < 0.2, 'no voice louder than a loop\'s lead');
 });
