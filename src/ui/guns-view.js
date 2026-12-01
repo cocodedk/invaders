@@ -75,6 +75,7 @@ function jagged(ctx, points, life) {
 
 export function drawChainArcs(ctx, fx) {
   if (!fx.arcs?.length) return;
+  ctx.save();
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
   for (const arc of fx.arcs) {
@@ -85,5 +86,5 @@ export function drawChainArcs(ctx, fx) {
       jagged(ctx, arc.points, arc.life);
     });
   }
-  ctx.globalAlpha = 1;
+  ctx.restore();
 }

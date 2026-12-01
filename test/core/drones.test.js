@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { DRONE_N, DRONE_R, DRONE_SPIN, dronesOf } from '../../src/core/drones.js';
 import { DRONES, TICK, WIDTH } from '../../src/core/kinds.js';
 import { TAU, angleTo, wrapAngle } from '../../src/core/math.js';
-import { level, wave, playing, step, holdAlien, FIRE } from './world-kit.js';
+import { SUPER_KILLS, SUPER_SECS } from '../../src/core/super-meter.js';
+import { level, wave, playing, step, seconds, input, holdAlien, FIRE } from './world-kit.js';
+import { launched } from './course-kit.js';
 
 // Drones (world 22): DRONE_N drones circle the glider under the power, and each trigger pull sends one bolt from each at the nearest live
 // air craft on screen, straight up when there is none.
@@ -19,8 +21,8 @@ function armed(kind = DRONES) {
 const droneBolts = (world) => world.shots.filter((s) => s.drone);
 
 test('no drones without the power; under it DRONE_N on the circle, evenly spaced, turning DRONE_SPIN with the tick', () => {
-  assert.deepEqual(dronesOf({ ...SHIP, power: { kind: 'rapid', left: 9 } }, 0), []);
-  const ship = { ...SHIP, power: { kind: DRONES, left: 9 } };
+  assert.deepEqual(dronesOf({ ...SHIP, alive: true, power: { kind: 'rapid', left: 9 } }, 0), []);
+  const ship = { ...SHIP, alive: true, power: { kind: DRONES, left: 9 } };
   const now = dronesOf(ship, 0);
   const next = dronesOf(ship, 1);
   assert.equal(now.length, DRONE_N);
@@ -48,4 +50,16 @@ test('with nothing on screen the drones fire straight up; without the power they
   holdAlien(plain, 400, 300, LOTS);
   step(plain, 1, FIRE);
   assert.equal(droneBolts(plain).length, 0);
+});
+
+test('the drones go aside with the power while the super runs and come back after it; none circle a glider that is down', () => {
+  const world = launched([]);
+  Object.assign(world.ship, { ...SHIP, fromX: SHIP.x, fromY: SHIP.y, invuln: Infinity, meter: SUPER_KILLS, power: { kind: DRONES, left: 600 } });
+  step(world, 1, input({ super: true }));
+  assert.ok(world.ship.super > 0, 'the super runs');
+  assert.deepEqual(dronesOf(world.ship, world.tick), []);
+  seconds(world, SUPER_SECS + TICK);
+  assert.equal(dronesOf(world.ship, world.tick).length, DRONE_N, 'back with the power');
+  world.ship.alive = false;
+  assert.deepEqual(dronesOf(world.ship, world.tick), []);
 });

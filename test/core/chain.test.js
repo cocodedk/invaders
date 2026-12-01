@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CHAIN_RANGE, CHAIN_JUMPS } from '../../src/core/chain.js';
-import { CHAIN } from '../../src/core/kinds.js';
-import { WIDTH } from '../../src/core/kinds.js';
+import { CHAIN, WIDTH } from '../../src/core/kinds.js';
+import { bolt } from '../../src/core/ship.js';
 import { level, wave, playing, step, holdAlien, addAlien, shotAt, drain, ofType, FIRE } from './world-kit.js';
 
 // Chain lightning (world 22): a chain bolt spent on an air craft jumps on to the nearest live ones on screen within CHAIN_RANGE, each once,
@@ -27,7 +27,7 @@ test('a chain bolt hurts the one it hits and jumps on along the nearest, each on
   const { world, list } = row(CHAIN_JUMPS + 2);
   chainShot(world, list[0]);
   step(world);
-  assert.deepEqual(list.map((a) => LOTS - a.hp), [...Array(CHAIN_JUMPS + 1).fill(1), 0]);
+  assert.deepEqual(list.map((a) => LOTS - a.hp), [...Array(CHAIN_JUMPS + 1).fill(bolt(0, 0, 0, 0).dmg), 0]);
   const [ev] = ofType(drain(world), 'chain');
   assert.deepEqual(ev.path, list.slice(0, CHAIN_JUMPS + 1).map((a) => ({ x: a.x, y: a.y })));
 });
@@ -53,13 +53,9 @@ test('a plain bolt does not chain', () => {
   assert.equal(list[1].hp, LOTS);
 });
 
-test('under the chain power the gun bolt carries the chain; under the super it does not', () => {
+test('under the chain power the gun bolt carries the chain', () => {
   const { world } = row(1);
   world.ship.power = { kind: CHAIN, left: 60 };
   step(world, 1, FIRE);
   assert.equal(world.shots.at(-1).chain, true);
-  const sup = row(1).world;
-  Object.assign(sup.ship, { power: { kind: CHAIN, left: 60 }, super: 1 });
-  step(sup, 1, FIRE);
-  assert.ok(sup.shots.length > 0 && sup.shots.every((s) => !s.chain));
 });

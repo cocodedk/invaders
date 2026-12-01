@@ -27,8 +27,8 @@ like Leg 7's 360° gun: "yes and make it fast". Shown the four below: "yes and d
 - **Drones** (`'drones'`, pop-up DRONES): two drones circle the glider at `DRONE_R`; their places are a pure function of the tick (no
   state). Each trigger pull, besides the gun's own bolt, sends one bolt from each drone aimed at the nearest live air craft on screen,
   straight up when there is none. Unlike the Kite Train's kites (which trail and fire straight up), drones aim.
-- The super's gun overrides chain lightning, ricochet and the boomerang, as it overrides the other guns today; the drones keep firing
-  under it, as the kites and the wingmen do (my call). Mirror shards treat the new bolts as they treat plain ones.
+- The super sets whichever power runs aside while it runs and gives it back after, as today: the four guns, the drones included, pause
+  under it. A thrown boomerang turns at the top of the screen if it gets there before `BOOMERANG_OUT`, so a throw from high up is not lost. Mirror shards treat the new bolts as they treat plain ones.
 - Legs 4 and 5 each gain one crossing kite near their first lantern (my call): the guns down a stretch's swoops faster, which left a
   quiet run past the pacing gate's `ACTION_GAP_MAX`.
 

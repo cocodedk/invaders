@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BOOMERANG_COOLDOWN, BOOMERANG_OUT, BOOMERANG_SPEED, BOOMERANG_LIFE, BOOMERANG_DMG, boomerangShot } from '../../src/core/boomerang.js';
 import { BOOMERANG } from '../../src/core/kinds.js';
-import { RAPID_COOLDOWN } from '../../src/core/ship.js';
+import { MUZZLE } from '../../src/core/ship.js';
 import { level, wave, playing, step, seconds, holdAlien, addAlien, FIRE, TICK, gunTicks } from './world-kit.js';
 
 // The boomerang (world 22): one piercing blade per pull at its own cadence; it flies out BOOMERANG_OUT s, turns, hurts again on the way
@@ -18,7 +18,7 @@ function armed() {
 const blades = (world) => world.shots.filter((s) => s.boom !== undefined);
 const reach = BOOMERANG_SPEED * BOOMERANG_OUT; // px it flies out
 
-test('a pull throws one blade and the next waits BOOMERANG_COOLDOWN; under the super the super gun fires instead', () => {
+test('a pull throws one blade and the next waits BOOMERANG_COOLDOWN', () => {
   const world = armed();
   holdAlien(world, 100, 100, LOTS);
   step(world, 1, FIRE);
@@ -27,19 +27,22 @@ test('a pull throws one blade and the next waits BOOMERANG_COOLDOWN; under the s
   assert.equal(blades(world).length, 1);
   step(world, 1, FIRE);
   assert.equal(blades(world).length, 2);
-  const sup = armed();
-  holdAlien(sup, 100, 100, LOTS);
-  sup.ship.super = 1;
-  step(sup, 1, FIRE);
-  assert.equal(blades(sup).length, 0);
-  assert.ok(sup.ship.cooldown <= RAPID_COOLDOWN);
+});
+
+test('a blade that reaches the top of the screen turns there, before BOOMERANG_OUT, and is not lost off it', () => {
+  const world = armed();
+  world.shots.push(boomerangShot({ x: SHIP.x, y: BOOMERANG_SPEED * TICK }));
+  step(world, 2);
+  const [blade] = blades(world);
+  assert.ok(blade.back && blade.vy > 0 && blade.boom < BOOMERANG_OUT, 'it turned at the edge');
+  assert.ok(blade.y >= -BOOMERANG_SPEED * TICK, 'at most one step past it');
 });
 
 test('it pierces everything on its way out, turns, hurts each again on the way home, and is spent at the glider', () => {
   const world = armed();
   const near = holdAlien(world, SHIP.x, SHIP.y - reach / 3, LOTS);
   const far = addAlien(world, SHIP.x, SHIP.y - (2 * reach) / 3, { hp: LOTS });
-  world.shots.push(boomerangShot({ x: SHIP.x, y: SHIP.y - 22 }));
+  world.shots.push(boomerangShot({ x: SHIP.x, y: SHIP.y - MUZZLE }));
   seconds(world, BOOMERANG_OUT);
   assert.deepEqual([near, far].map((a) => LOTS - a.hp), [BOOMERANG_DMG, BOOMERANG_DMG]);
   assert.equal(blades(world)[0].back, true);

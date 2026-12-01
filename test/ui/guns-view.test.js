@@ -10,7 +10,6 @@ import { applyEvents } from '../../src/fx/react.js';
 import { POWER } from '../../src/ui/sfx-power.js';
 import { kitFor } from '../../src/ui/sound-data.js';
 import { node } from './audio-kit.js';
-import { WIDTH } from '../../src/core/kinds.js';
 
 // The four guns on screen and in the ear: an icon and a tint each, a pop-up name, a switch-on gesture, the blade and the drones, the lightning.
 installCanvas();
@@ -76,7 +75,7 @@ test('each gun switches on with a gesture of its own, not the fallback fan', () 
 
 test('a boomerang is drawn as a blade, not a trident; the drones show only under their power', () => {
   const blade = { ...boomerangShot({ x: 500, y: 500 }), boom: 0.2 };
-  const ship = { x: 900, y: 900, power: null };
+  const ship = { x: 900, y: 900, alive: true, power: null };
   assert.equal(images(draws((ctx) => drawGuns(ctx, { shots: [blade], ship, tick: 0 }))), 1);
   assert.equal(images(draws((ctx) => drawTridents(ctx, [blade], 0))), 0);
   const armed = { ...ship, power: { kind: DRONES, left: 9 } };
@@ -91,5 +90,4 @@ test('a chain keeps its path as a lightning stroke for CHAIN_FX_SECS, fading', (
   stepFx(fx, CHAIN_FX_SECS + 0.01);
   assert.equal(fx.arcs.length, 0);
   assert.equal(draws((ctx) => drawChainArcs(ctx, fx)).filter(([k]) => k === 'stroke').length, 0);
-  assert.ok(WIDTH > 0);
 });

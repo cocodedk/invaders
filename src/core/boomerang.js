@@ -4,7 +4,7 @@ import { EPS } from './kinds.js';
 
 // World 22's boomerang: while the 'boomerang' power runs, each trigger pull (at BOOMERANG_COOLDOWN, ship-gun.js) throws one spinning blade
 // straight up. It pierces as the trident does (`trident`, `pierced`: collide.js, course-shots.js, boss-hit.js hurt each thing once), flies
-// out for BOOMERANG_OUT s, then turns (`back`, its `pierced` cleared, so it can hurt each thing again on the way home) and flies at the
+// out for BOOMERANG_OUT s, or until it reaches the top of the screen (so a throw from high up is not lost off it), then turns (`back`, its `pierced` cleared, so it can hurt each thing again on the way home) and flies at the
 // glider wherever it is, and is spent when it reaches it, or at the end of its life. `boom` is the seconds it has flown (the view spins it
 // by that). Its fields are flat, so it clones and hashes as a shot does.
 export const BOOMERANG_COOLDOWN = 0.5; // s between two throws
@@ -22,7 +22,7 @@ export function stepBoomerangs(world, dt) {
   for (const s of world.shots) {
     if (s.boom === undefined || s.life <= 0) continue;
     s.boom += dt;
-    if (!s.back && s.boom >= BOOMERANG_OUT - EPS) {
+    if (!s.back && (s.boom >= BOOMERANG_OUT - EPS || s.y <= 0)) {
       s.back = true;
       s.pierced = [];
     }
