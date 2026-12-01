@@ -3,7 +3,7 @@
 export const CHAIN_FX_SECS = 0.22;
 
 const chain = (fx, ev) => {
-  fx.arcs.push({ points: ev.path.map((p) => ({ x: p.x, y: p.y })), life: CHAIN_FX_SECS, max: CHAIN_FX_SECS });
+  fx.arcs.push({ points: ev.path, life: CHAIN_FX_SECS, max: CHAIN_FX_SECS });
 };
 
 export const GUNS = { chain };

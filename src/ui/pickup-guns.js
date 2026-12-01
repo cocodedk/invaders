@@ -1,6 +1,7 @@
 // World 22's four new guns' pickup icons (pickup-skins.js ICONS[22]), ~30 px across, centred, plain paths (the HUD draws them every frame
 // too): the chain lightning's forked bolt, the ricochet's bouncing path, the boomerang's blade and the drones round a glider.
 import { TAU } from '../core/math.js';
+import { poly } from './glass-kit.js';
 import { CHAIN, RICOCHET, BOOMERANG, DRONES } from '../core/kinds.js';
 
 const BOLT = [[4, -16], [-6, -1], [2, -1], [-4, 16], [8, -3], [0, -3]]; // the lightning bolt's outline
@@ -13,9 +14,7 @@ const DRONE = 4.5; // px: a drone's radius
 const GLIDER = [[0, -6], [5, 5], [0, 3], [-5, 5]]; // the glider the drones circle
 
 const fillPath = (g, pts) => {
-  g.beginPath();
-  pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-  g.closePath();
+  poly(g, pts);
   g.fill();
 };
 

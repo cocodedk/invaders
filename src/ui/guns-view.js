@@ -6,14 +6,16 @@ import { TAU } from '../core/math.js';
 import { dronesOf } from '../core/drones.js';
 import { BOOMERANG_R } from '../core/boomerang.js';
 import { PAL } from './wander-kit.js';
+import { poly } from './glass-kit.js';
+import W22 from './looks/w22.js';
 
-export const GUNS_ART = { blade: '#a8692e', drone: '#3f6f52', light: '#ffd98a', bolt: '#2aa7e6', boltCore: '#ffffff', edge: PAL.pencil }; // warm, green and azure: none the enemy's violet
-export const BLADE_SPIN = 14; // rad/s the blade turns at
-export const BLADE_PX = 2 * BOOMERANG_R + 8; // px: the blade's sprite
-export const DRONE_PX = 26; // px: a drone's sprite
-export const ARC_JAG = 12; // px a lightning segment's middle swings off the straight line at most
-export const ARC_FLICKER = 40; // how fast it swings, by the arc's life
-export const ARC_STROKES = [[GUNS_ART.bolt, 7], [GUNS_ART.boltCore, 2.5]]; // the lightning's outer stroke and its core: colour, px wide
+const GUNS_ART = { blade: W22.power.boomerang, drone: W22.power.drones, light: '#ffd98a', bolt: W22.power.chain, boltCore: '#ffffff', edge: PAL.pencil }; // each gun's own tint (looks/w22.js): none the enemy's violet
+const BLADE_SPIN = 14; // rad/s the blade turns at
+const BLADE_PX = 2 * BOOMERANG_R + 8; // px: the blade's sprite
+const DRONE_PX = 26; // px: a drone's sprite
+const ARC_JAG = 12; // px a lightning segment's middle swings off the straight line at most
+const ARC_FLICKER = 40; // how fast it swings, by the arc's life
+const ARC_STROKES = [[GUNS_ART.bolt, 7], [GUNS_ART.boltCore, 2.5]]; // the lightning's outer stroke and its core: colour, px wide
 const ARC_PHASE = 7.3; // rad between two segments' swings, so neighbours bend apart
 
 const ARM = [[0, 0], [-0.95, -0.25], [-0.85, -0.55], [0, -0.22], [0.85, -0.55], [0.95, -0.25]]; // the blade, a V of two arms, in units of half its sprite
@@ -23,9 +25,7 @@ const bladeSprite = () => cached('gunBlade', BLADE_PX, BLADE_PX, (g, w) => {
   g.translate(h, h * 1.15);
   for (const [colour, grow] of [[GUNS_ART.edge, 1.12], [GUNS_ART.blade, 1]]) {
     g.fillStyle = colour;
-    g.beginPath();
-    ARM.forEach(([x, y], i) => (i ? g.lineTo(x * h * grow, y * h * grow) : g.moveTo(x * h * grow, y * h * grow)));
-    g.closePath();
+    poly(g, ARM.map(([x, y]) => [x * h * grow, y * h * grow]));
     g.fill();
   }
 });

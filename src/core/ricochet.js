@@ -8,6 +8,8 @@ export const RICOCHET_DEGS = [-RICOCHET_DEG, RICOCHET_DEG];
 export const RICOCHET_BOUNCES = 3;
 export const RICOCHET_LIFE = 3; // s: a bolt's life, its bounces counted in
 
+export const ricochetShot = (shot) => Object.assign(shot, { bounces: RICOCHET_BOUNCES, life: RICOCHET_LIFE }); // a gun bolt made a ricochet
+
 export function bounce(b) {
   if (b.x < 0 || b.x > WIDTH) {
     b.x = b.x < 0 ? -b.x : 2 * WIDTH - b.x;

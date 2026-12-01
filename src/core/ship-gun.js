@@ -2,7 +2,7 @@ import { emit } from './util.js';
 import { SONIC, NOVA, CHAIN, RICOCHET, BOOMERANG } from './kinds.js';
 import { BOOMERANG_COOLDOWN, boomerangShot } from './boomerang.js';
 import { droneShots } from './drones.js';
-import { RICOCHET_DEGS, RICOCHET_BOUNCES, RICOCHET_LIFE } from './ricochet.js';
+import { RICOCHET_DEGS, ricochetShot } from './ricochet.js';
 import { novaRing } from './nova.js';
 import { SONIC_COOLDOWN, sonicArc } from './sonic.js';
 import { kitesOf } from './trophy-kites.js';
@@ -40,7 +40,7 @@ export function shoot(world) {
     const shot = (power === 'trident' ? trident : bolt)(at.x, at.y, Math.sin(a) * speed, -Math.cos(a) * speed);
     if (power === 'homing' || sup) shot.seek = HOMING_TURN;
     else if (power === CHAIN) shot.chain = true; // the lightning jumps on from what it hits (chain.js)
-    else if (power === RICOCHET) Object.assign(shot, { bounces: RICOCHET_BOUNCES, life: RICOCHET_LIFE }); // ricochet.js
+    else if (power === RICOCHET) ricochetShot(shot);
     world.shots.push(shot);
   }
   for (const e of escortsOf(s)) world.shots.push(bolt(e.x, e.y - MUZZLE, 0, -speed));
