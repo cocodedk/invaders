@@ -23,8 +23,10 @@ const droneSprite = () => cached('gunDrone', DRONE_PX, DRONE_PX, (g, w) => {
 });
 
 export function drawGuns(ctx, world) {
+  const ds = dronesOf(world.ship, world.tick);
+  if (ds.length === 0) return;
   const drone = droneSprite();
-  for (const d of dronesOf(world.ship, world.tick)) ctx.drawImage(drone, d.x - DRONE_PX / 2, d.y - DRONE_PX / 2);
+  for (const d of ds) ctx.drawImage(drone, d.x - DRONE_PX / 2, d.y - DRONE_PX / 2);
 }
 
 // A jagged path through the points (not stroked): each segment bent at its middle, the bend swinging with the arc's life.

@@ -10,15 +10,13 @@ export const RICOCHET_LIFE = 3; // s: a bolt's life, its bounces counted in
 
 export const ricochetShot = (shot) => Object.assign(shot, { bounces: RICOCHET_BOUNCES, life: RICOCHET_LIFE }); // a gun bolt made a ricochet
 
+const AXES = [['x', 'vx', WIDTH], ['y', 'vy', HEIGHT]]; // the side edges first, then the top and the bottom
+
 export function bounce(b) {
-  if (b.x < 0 || b.x > WIDTH) {
-    b.x = b.x < 0 ? -b.x : 2 * WIDTH - b.x;
-    b.vx = -b.vx;
-    b.bounces--;
-  }
-  if (b.bounces > 0 && (b.y < 0 || b.y > HEIGHT)) {
-    b.y = b.y < 0 ? -b.y : 2 * HEIGHT - b.y;
-    b.vy = -b.vy;
+  for (const [p, v, max] of AXES) {
+    if (b.bounces <= 0 || (b[p] >= 0 && b[p] <= max)) continue;
+    b[p] = b[p] < 0 ? -b[p] : 2 * max - b[p];
+    b[v] = -b[v];
     b.bounces--;
   }
 }

@@ -16,8 +16,8 @@ export function chainFrom(world, a, dmg) {
   const struck = [a.id];
   let from = a;
   for (let k = 0; k < CHAIN_JUMPS; k++) {
-    const next = nearestTo(world.aliens, from, (o) => o.hp > 0 && !struck.includes(o.id) && inView(o) && dist2(o, from) <= REACH2);
-    if (!next) break;
+    const next = nearestTo(world.aliens, from, (o) => o.hp > 0 && !struck.includes(o.id) && inView(o));
+    if (!next || dist2(next, from) > REACH2) break; // the nearest out of reach: so is every other
     struck.push(next.id);
     path.push({ x: next.x, y: next.y });
     hurtAlien(world, next, dmg);

@@ -1,7 +1,6 @@
 // World 22's three new guns' pickup icons (pickup-skins.js ICONS[22]), ~30 px across, centred, plain paths (the HUD draws them every frame
 // too): the chain lightning's forked bolt, the ricochet's bouncing path and the drones round a glider.
 import { TAU } from '../core/math.js';
-import { poly } from './glass-kit.js';
 import { line } from './sprites.js';
 import { path } from './aliens/kit.js';
 import { CHAIN, RICOCHET, DRONES } from '../core/kinds.js';
@@ -15,7 +14,7 @@ const DRONE = 4.5; // px: a drone's radius
 const GLIDER = [[0, -6], [5, 5], [0, 3], [-5, 5]]; // the glider the drones circle
 
 const fillPath = (g, pts) => {
-  poly(g, pts);
+  path(g, pts);
   g.fill();
 };
 

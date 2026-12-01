@@ -10,14 +10,15 @@ export const DRONE_N = 2;
 export const DRONE_R = 70; // px from the glider's centre
 export const DRONE_SPIN = 2.5; // rad/s
 
+const NONE = Object.freeze([]); // no drones: one shared empty list, as the view asks every frame
 export const dronesOf = (ship, tick) =>
-  !ship.alive || ship.power?.kind !== DRONES ? [] : Array.from({ length: DRONE_N }, (_, k) => polar(ship, tick * TICK * DRONE_SPIN + (k * TAU) / DRONE_N, DRONE_R));
+  !ship.alive || ship.power?.kind !== DRONES ? NONE : Array.from({ length: DRONE_N }, (_, k) => polar(ship, tick * TICK * DRONE_SPIN + (k * TAU) / DRONE_N, DRONE_R));
 
 export function droneShots(world, speed) {
   return dronesOf(world.ship, world.tick).map((d) => {
     const to = nearestTo(world.aliens, d, (a) => a.hp > 0 && inView(a));
-    const a = to && angleTo(d, to);
-    const [vx, vy] = to ? [Math.cos(a) * speed, Math.sin(a) * speed] : [0, -speed]; // straight up exactly: cos(-π/2) is not 0
-    return bolt(d.x, d.y, vx, vy);
+    if (!to) return bolt(d.x, d.y, 0, -speed); // straight up exactly: cos(-π/2) is not 0
+    const a = angleTo(d, to);
+    return bolt(d.x, d.y, Math.cos(a) * speed, Math.sin(a) * speed);
   });
 }
