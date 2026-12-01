@@ -5,6 +5,7 @@ import { MUZZLE } from '../../src/core/ship.js';
 import { FLAME } from '../../src/core/kinds.js';
 import { level, wave, playing, step, holdAlien, addAlien, FIRE, IDLE, TICK } from './world-kit.js';
 import { launched, turret, put } from './course-kit.js';
+import { stateHash } from '../../src/core/state-hash.js';
 
 // The flame thrower (world 22): with fire held, a cone from the muzzle burns every target in it at FLAME_DPS and fires no bolt.
 const TICKS = 30;
@@ -86,4 +87,17 @@ test('in a course whatever the cone touched burns on for AFTERBURN_SECS at AFTER
   assert.ok(Math.abs(LOTS - g.hp - ground - after) <= 1, `the turret burnt on ${LOTS - g.hp - ground}, expected about ${after}`);
   assert.equal(craft.burning, 0);
   assert.equal(g.burning, 0);
+});
+
+test('the afterburn left on a craft or a ground object is in the state hash while it burns, and nothing once it is out', () => {
+  const world = launched([turret(SHIP.x)]);
+  const g = world.course.ground.find((x) => x.kind === 'turret');
+  const craft = addAlien(world, 0, 0, { hp: LOTS });
+  const plain = stateHash(world);
+  for (const o of [craft, g]) {
+    o.burning = AFTERBURN_SECS;
+    assert.notEqual(stateHash(world), plain, 'a burning one hashes apart');
+    o.burning = 0;
+    assert.equal(stateHash(world), plain, 'a burnt-out one hashes as one never lit');
+  }
 });

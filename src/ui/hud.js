@@ -30,7 +30,7 @@ const MAIN = TOP + 55; // big number row
 const COMBO_MID = 64.5;
 const COMBO_SIZE = 36;
 const SCORE_W = 360; // the score panel's width (it starts at x 32)
-const KEY_OFF = 30; // px: the keycap's offset from the power ring's centre, left and down
+const KEY_OFF = { x: 37, y: 22 }; // px: the keycap's centre from the power ring's, left and down, a badge on its lower left inside the HUD band (HUD_BOTTOM) and clear of the reserve's ring
 const BOMB_SLOTS = 3; // the bombs shown as slots; more are one icon and a count (lives: LIVES)
 
 let shown = { n: NaN, text: '' }; // the score as last formatted
@@ -129,7 +129,7 @@ function ring(ctx, s, look, cx, cy, t) {
   drawIcon(ctx, s.power.kind, color, look.world);
   ctx.restore();
   const key = keyLetter(s.power.kind); // a power worked by a key (the missiles' lock) wears it at the ring's lower left
-  if (key) keyCap(ctx, key, cx - KEY_OFF, cy + KEY_OFF);
+  if (key) keyCap(ctx, key, cx - KEY_OFF.x, cy + KEY_OFF.y);
 }
 
 // The power waiting its turn: a ring in its own tint, as full as the time it has left, with that time.

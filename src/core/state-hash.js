@@ -63,12 +63,14 @@ const allyParts = ({ ally, called }) => [
 ];
 // The thorn hedges that have paid their pickup (world 22), by row, once any has; else nothing is added.
 const hedgeParts = ({ hedgesPaid }) => (hedgesPaid?.length ? ['hedges', ...hedgesPaid.map(round)] : []);
+const burnPart = (o) => (o.burning > 0 ? `,b${round(o.burning)}` : ''); // the flame's afterburn left on it (flame.js); nothing while it is out, so no other world's hash moves
+
 const courseParts = ({ course }) => {
   if (!course) return [];
   const { held, respawn, ground, seeds } = course;
   return ['course', round(course.dist), course.next, held ? round(held.t) : '-', respawn === null ? '-' : round(respawn),
     course.abilities.length, course.marks.length,
-    ground.length, ...ground.map((g) => `${g.kind},${round(g.x)},${round(g.y)},${g.hp}${g.washed === undefined ? '' : `,${round(g.washed)}`}${g.rise === undefined ? '' : `,r${round(g.rise)}`}`),
+    ground.length, ...ground.map((g) => `${g.kind},${round(g.x)},${round(g.y)},${g.hp}${g.washed === undefined ? '' : `,${round(g.washed)}`}${g.rise === undefined ? '' : `,r${round(g.rise)}`}${burnPart(g)}`),
     seeds.length, ...seeds.map((s) => `${round(s.x)},${round(s.at)},${round(s.t)}`), ...lineParts(course), ...allyParts(course),
     ...(course.abilities.includes('lasso') ? ['lasso', round(course.lassoCool)] : []), // Leg 3's lasso rest, once held, else nothing is added
     ...(course.fire ? ['fire', round(course.fire.t), round(course.fire.x), round(course.fire.y), round(course.fire.a), course.fire.trail.length] : []),
@@ -105,7 +107,7 @@ export function stateHash(world) {
     ...courseParts(world), // world 22's course; none elsewhere, so nothing is added
     ...arsenalParts(world), // world 22's arsenal; none elsewhere, so nothing is added
     ...trophyParts(world), // world 22's trophies; none elsewhere, so nothing is added
-    world.aliens.length, ...world.aliens.map((a) => `${a.id},${round(a.x)},${round(a.y)},${a.hp},${a.mode}`),
+    world.aliens.length, ...world.aliens.map((a) => `${a.id},${round(a.x)},${round(a.y)},${a.hp},${a.mode}${burnPart(a)}`),
     world.shots.length, ...points(world.shots),
     world.bullets.length, ...points(world.bullets),
     world.pickups.length, ...world.pickups.map((p) => `${p.kind},${round(p.x)},${round(p.y)}`),

@@ -139,10 +139,11 @@ test('whatever the flame touched is drawn burning while it burns on, from sprite
     w.aliens[w.aliens.length - 1].burning = burning;
     const f = frame(w);
     noGradient(f);
-    return f.images.length;
+    return { n: f.images.length, alpha: Math.max(0, ...f.images.map((c) => c.alpha)) };
   };
-  assert.equal(lit(0), 0, 'nothing burns, nothing is drawn');
-  assert.ok(lit(AFTERBURN_SECS) > 0, 'a burning craft is drawn on fire');
+  assert.equal(lit(0).n, 0, 'nothing burns, nothing is drawn');
+  assert.ok(lit(AFTERBURN_SECS).n > 0, 'a burning craft is drawn on fire');
+  assert.ok(lit(AFTERBURN_SECS / 4).alpha < lit(AFTERBURN_SECS).alpha, 'fainter as its burning runs out');
   const w = w22();
   Object.assign(w.aliens[w.aliens.length - 1], { burning: AFTERBURN_SECS, hp: 0 });
   assert.equal(frame(w).images.length, 0, 'a dead craft burns no more');

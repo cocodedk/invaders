@@ -25,7 +25,7 @@ export function text(ctx, s, x, y, size, color, align = 'left', weight = 800) {
   ctx.fillText(s, x, y);
 }
 
-const KEYCAP = 28; // px: a keycap's side
+const KEYCAP = 24; // px: a keycap's side
 
 // A key on the keyboard, drawn as a small keycap centred on (x, y): the letter that works what it sits beside.
 export function keyCap(ctx, letter, x, y) {
