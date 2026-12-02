@@ -12,7 +12,8 @@
 //             bird looks plucked; a torn stretch holds only quills, and nothing grows past a wing's end or on a broken tail
 // The reveal (drawBirdReveal, drawn by view.js with the fx): once the bird hold has broken (the flood takes the parts), the bird is drawn whole again from
 // where it fell (fx.birdFall, the 'birdFall' event's place), the grey draining into the glider's gold as the run-out scrolls REVEAL_PX, its feathers
-// growing back in gold, and it turns and flies up beside the glider. Cached sprites only: no gradient and no shadow blur a frame.
+// growing back in gold, its scowl fading into a calm face (calmHeadSprite), and it turns and flies up beside the glider. Cached sprites only: no gradient
+// and no shadow blur a frame.
 import { BIRD_N, BIRD_ORBIT, BIRD_FAN_WIND, BIRD_WING_DX, FEATHERS, feathersLeft, isBirdHold, birdParts } from '../core/course-bird.js';
 import { lastHoldBroken, stopAt } from '../core/course-hold.js';
 import { END_RUN } from '../core/course-kinds.js';
@@ -21,7 +22,7 @@ import { TAU, clamp } from '../core/math.js';
 import { PAL } from './wander-kit.js';
 import { makeKick, place, tinted } from './course-creature-kit.js';
 import { drawEyes } from './course-bird-eyes.js';
-import { BIRD_SIZE, FEATHER_SIZE, FEATHER_LEN, FEATHER_KINDS, WING_STEPS, WING_PARTS, backY, bodySprite, headSprite, stretchSprite, tornSprite, tailSprite,
+import { BIRD_SIZE, FEATHER_SIZE, FEATHER_LEN, FEATHER_KINDS, WING_STEPS, WING_PARTS, backY, bodySprite, headSprite, calmHeadSprite, stretchSprite, tornSprite, tailSprite,
   featherSprite, quillSprite } from './course-sprites-bird.js';
 
 export const SWAY_PX = 3; // px: how far a part slides across its way
@@ -75,7 +76,7 @@ const gold = tinted('birdGold', BIRD_SIZE, GOLD_ALPHA);
 const goldFeather = tinted('birdGoldFeather', FEATHER_SIZE, GOLD_ALPHA);
 const featherOf = (j) => { const kind = FEATHER_KINDS[j % FEATHER_KINDS.length]; return [featherSprite(kind), goldFeather, kind]; }; // slot j's feather
 const QUILL = () => [quillSprite(), goldFeather, 'quill'];
-function blit(ctx, [img, tint, key], x, y, f, sx = 1, sy = 1) { // a sprite about (x, y) in the figure's frame f, gold (its tint) at f.gold
+function blit(ctx, [img, tint, key, base = img], x, y, f, sx = 1, sy = 1) { // a sprite about (x, y) in the figure's frame f, gold (base's tint) at f.gold
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(f.rot);
@@ -84,7 +85,7 @@ function blit(ctx, [img, tint, key], x, y, f, sx = 1, sy = 1) { // a sprite abou
   if (f.gold < 1) ctx.drawImage(img, at, at);
   if (f.gold > 0) {
     ctx.globalAlpha = f.gold;
-    ctx.drawImage(tint(key, img, PAL.gold), at, at);
+    ctx.drawImage(tint(key, base, PAL.gold), at, at);
   }
   ctx.restore();
 }
@@ -127,7 +128,7 @@ export function drawFigure(ctx, f) {
     }
   }
   if (fig.parts[0]) blit(ctx, [bodySprite(), gold, 'body'], fig.parts[0].x, fig.parts[0].y, fig, fig.breath, fig.breath);
-  if (fig.parts[1]) blit(ctx, [headSprite(), gold, 'head'], fig.parts[1].x, fig.parts[1].y, fig);
+  if (fig.parts[1]) blit(ctx, [headSprite(), gold, 'calmHead', calmHeadSprite()], fig.parts[1].x, fig.parts[1].y, fig); // the gold face is calm: the scowl fades with the grey
   drawEyes(ctx, fig, fig.wind ?? 0);
 }
 

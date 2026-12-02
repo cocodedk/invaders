@@ -131,6 +131,7 @@ export function paintQuill(g) { // a fallen feather's bare quill, a few barbs le
 const bake = centred(BIRD_SIZE);
 export const bodySprite = () => bake('birdBody', paintBody);
 export const headSprite = () => bake('birdHead', paintHead);
+export const calmHeadSprite = () => bake('birdCalmHead', (g) => paintHead(g, true)); // the gold reveal's face (course-bird-view.js)
 export const stretchSprite = (k, step) => bake(`birdStretch${k}-${step}`, (g) => paintStretch(g, k, step));
 export const tornSprite = (k) => bake(`birdTorn${k}`, (g) => paintTorn(g, k));
 export const tailSprite = () => bake('birdTail', paintTail);

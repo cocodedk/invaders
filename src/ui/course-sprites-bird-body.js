@@ -9,6 +9,7 @@ import { PAL, SHADOW_SOFT } from './wander-kit.js';
 
 const SHADOW_OFF = [6, 8]; // px: where a part's shadow falls
 export const EYE = { dx: 15, dy: 4 }; // px from the head's middle to each eye (the view's glow sits there too)
+const CALM_EYE = { r: 6.5, pupil: 3, glint: 1.5 }; // px: the freed bird's round eye, its pupil and its glint
 
 export const shadow = (g, draw) => { // the part's outline again, offset and soft, under it
   g.save();
@@ -109,7 +110,7 @@ function plume(g, a, len, eyeSpot) { // one plume of the crest along angle a (0 
   }
 }
 
-export function paintHead(g) {
+export function paintHead(g, calm = false) { // calm: the face of the freed bird in the gold reveal, round open eyes and no brows
   PLUMES.forEach((a, j) => plume(g, a, PLUME.inner + (PLUME.len - PLUME.inner) * (1 - Math.abs(a) / PLUMES.at(-1)), Math.abs(j - 3) <= 1));
   shadow(g, () => path(g, SKULL));
   path(g, SKULL);
@@ -131,6 +132,17 @@ export function paintHead(g) {
     g.stroke();
   }
   for (const s of [-1, 1]) {
+    if (calm) {
+      circle(g, s * EYE.dx, EYE.dy, CALM_EYE.r);
+      outline(g, PAL.lid, 1.4);
+      circle(g, s * EYE.dx, EYE.dy + 1, CALM_EYE.pupil);
+      g.fillStyle = PAL.violetRim;
+      g.fill();
+      circle(g, s * EYE.dx + CALM_EYE.glint, EYE.dy - CALM_EYE.glint, CALM_EYE.glint);
+      g.fillStyle = PAL.lid;
+      g.fill();
+      continue;
+    }
     path(g, [[s * 5, 8], [s * 14, 1], [s * 24, -1], [s * 16, 9]]); // the slit eye, its inner corner lower, toward the beak
     outline(g, PAL.violet, 1.2);
     path(g, [[s * EYE.dx, 1], [s * EYE.dx, 8]], true); // the slit pupil

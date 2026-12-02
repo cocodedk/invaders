@@ -53,11 +53,11 @@ const boundsOf = (paint) => {
 };
 
 test('the sprites are cached, one canvas each, and fit their canvases', () => {
-  const parts = [...PART_IMGS, S.quillSprite()];
-  assert.equal(new Set([...parts, ...FEATHER_IMGS]).size, 4 + S.WING_PARTS * S.WING_STEPS + TORN.length + S.FEATHER_KINDS.length);
+  const parts = [...PART_IMGS, S.quillSprite(), S.calmHeadSprite()];
+  assert.equal(new Set([...parts, ...FEATHER_IMGS]).size, 5 + S.WING_PARTS * S.WING_STEPS + TORN.length + S.FEATHER_KINDS.length);
   assert.equal(S.stretchSprite(2, 1), S.stretchSprite(2, 1), 'baked once');
   assert.ok([...parts, ...FEATHER_IMGS].every((c) => made.includes(c)));
-  const painters = [S.paintBody, S.paintHead, S.paintTail, ...KS.flatMap((k) => steps((s) => (g) => S.paintStretch(g, k, s))), ...KS.slice(0, -1).map((k) => (g) => S.paintTorn(g, k))];
+  const painters = [S.paintBody, S.paintHead, (g) => S.paintHead(g, true), S.paintTail, ...KS.flatMap((k) => steps((s) => (g) => S.paintStretch(g, k, s))), ...KS.slice(0, -1).map((k) => (g) => S.paintTorn(g, k))];
   for (const p of painters) {
     const b = boundsOf(p);
     assert.ok(Math.max(b.x1, b.y1, -b.x0, -b.y0) <= S.BIRD_SIZE / 2, 'a part fits its canvas');
@@ -157,6 +157,8 @@ test('revealOf is null until the bird hold breaks; then k runs 0 to 1 through th
   assert.ok(!gold.some((c) => PART_IMGS.has(c)), 'no grey left');
   assert.equal(images(draw(w, 0)).length, 0, 'the alien painter leaves the reveal to view.js');
   assert.equal(gold.length, B.BIRD_N + B.FEATHERS, 'every part and every feather, in gold');
+  const tintedFrom = (base) => gold.filter((c) => c.T.calls[0]?.img === base).length;
+  assert.deepEqual([tintedFrom(S.calmHeadSprite()), tintedFrom(S.headSprite())], [1, 0], 'the gold face is the calm one, not the scowl');
 });
 
 test('a broken tail sheds no falling feathers when the body loses hp', () => {
