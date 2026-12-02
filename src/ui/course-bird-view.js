@@ -20,6 +20,7 @@ import { WIDTH } from '../core/kinds.js';
 import { TAU, clamp } from '../core/math.js';
 import { PAL } from './wander-kit.js';
 import { makeKick, place, tinted } from './course-creature-kit.js';
+import { drawEyes } from './course-bird-eyes.js';
 import { BIRD_SIZE, FEATHER_SIZE, FEATHER_LEN, FEATHER_KINDS, WING_STEPS, WING_PARTS, backY, bodySprite, headSprite, stretchSprite, tornSprite, tailSprite,
   featherSprite, quillSprite } from './course-sprites-bird.js';
 
@@ -107,7 +108,7 @@ function slotAt(f, j) {
   return { x: anchor.x + o.x, y: anchor.y + o.y, a, len: len * fold };
 }
 
-// The bird as a figure f: { parts (each part's place or null), lift, breath, feathers (how many), rot, scale, gold, unit (offset -> screen offset) }.
+// The bird as a figure f: { parts (each part's place or null), lift, wind (its eyes' flare), breath, feathers (how many), rot, scale, gold, unit (offset -> screen offset) }.
 export function drawFigure(ctx, f) {
   const fig = { rot: 0, scale: 1, gold: 0, ...f };
   for (let j = 0; j < FEATHERS; j++) {
@@ -127,6 +128,7 @@ export function drawFigure(ctx, f) {
   }
   if (fig.parts[0]) blit(ctx, [bodySprite(), gold, 'body'], fig.parts[0].x, fig.parts[0].y, fig, fig.breath, fig.breath);
   if (fig.parts[1]) blit(ctx, [headSprite(), gold, 'head'], fig.parts[1].x, fig.parts[1].y, fig);
+  drawEyes(ctx, fig, fig.wind ?? 0);
 }
 
 const turned = (rot, scale) => ({ x, y }) => ({ x: scale * (x * Math.cos(rot) - y * Math.sin(rot)), y: scale * (x * Math.sin(rot) + y * Math.cos(rot)) });
@@ -162,7 +164,7 @@ export function drawBird(ctx, aliens, t) {
   for (const body of live.filter((a) => a.i === 0)) {
     const parts = Array(BIRD_N).fill(null);
     for (const a of live) if (a.group === body.group) parts[a.i] = birdPose(a, body, t);
-    const f = { parts, unit: (o) => o, lift: liftOf(body, t), breath: 1 + BREATH.amp * Math.sin(TAU * BREATH.rate * t), feathers: feathersLeft(body.hp), rot: 0, scale: 1, gold: 0 };
+    const f = { parts, unit: (o) => o, lift: liftOf(body, t), wind: windOf(body), breath: 1 + BREATH.amp * Math.sin(TAU * BREATH.rate * t), feathers: feathersLeft(body.hp), rot: 0, scale: 1, gold: 0 };
     drawFigure(ctx, f);
     falling(ctx, body, f, t);
   }
