@@ -8,12 +8,12 @@ import { INTRO } from '../../src/core/kinds.js';
 import { level, wave, step, playing, dry, shotAt, pickupOnShip, input } from './world-kit.js';
 
 // R66: the round is tallied at the clear. Its points (kills, pickups, the clear and flawless bonuses, the
-// bombs still held when none was fired, the lives still held) are multiplied by how fast it went against
+// bombs still held, fired or not (R75), the lives still held) are multiplied by how fast it went against
 // the level's par, and a level cleared without catching a power earns its medal.
 
 // A world just cleared, as awardClear reads it: a level with no par of its own plays to DEFAULT_PAR (60 s).
-const cleared = ({ time = 60, score = 10000, hits = 1, bombs = 1, bombsUsed = 0, lives = 3, powersUsed = 0 } = {}) =>
-  ({ t: INTRO + time, level: { id: 'a-test-level' }, score, hits, ship: { bombs, bombsUsed, lives, powersUsed } });
+const cleared = ({ time = 60, score = 10000, hits = 1, bombs = 1, lives = 3, powersUsed = 0 } = {}) =>
+  ({ t: INTRO + time, level: { id: 'a-test-level' }, score, hits, ship: { bombs, lives, powersUsed } });
 
 test('the speed multiplier: x2 at half the par or faster, x1 at par or slower, a straight line between', () => {
   assert.equal(DEFAULT_PAR, 60);
@@ -39,11 +39,11 @@ test('every point goes into the multiplier, and the total is rounded to 10', () 
   assert.equal(odd.total, 46840);
 });
 
-test('the bombs held pay 2,000 each, but only when not one was fired', () => {
+test('every bomb still held pays 2,000, fired or not: anything unused counts (R75)', () => {
   assert.equal(BOMB_POINTS, 2000);
   assert.equal(awardClear(cleared({ bombs: 5 })).bombBonus, 10000, 'five held, none fired: the stock has no cap');
   assert.equal(awardClear(cleared({ bombs: 0 })).bombBonus, 0);
-  assert.equal(awardClear(cleared({ bombs: 4, bombsUsed: 1 })).bombBonus, 0, 'one fired: nothing for the four left');
+  assert.equal(awardClear(cleared({ bombs: 4 })).bombBonus, 4 * BOMB_POINTS, 'the four left after one fired');
 });
 
 test('the lives held pay 3,000 each, however many', () => {
@@ -53,7 +53,6 @@ test('the lives held pay 3,000 each, however many', () => {
 
 test('the medal is for a level cleared without catching a power; bombs and lives do not count', () => {
   assert.equal(awardClear(cleared()).medal, true);
-  assert.equal(awardClear(cleared({ bombsUsed: 3 })).medal, true);
   assert.equal(awardClear(cleared({ powersUsed: 1 })).medal, false);
 });
 
@@ -75,16 +74,17 @@ test('in play: a caught bomb and a caught life count up past three, and leave th
   assert.deepEqual([w.tally.bombBonus, w.tally.lifeBonus, w.tally.medal], [5 * 2000, 7 * 3000, true]);
 });
 
-test('in play: a caught power costs the medal, a fired bomb the bombs\' bonus', () => {
+test('in play: a caught power costs the medal, and the bombs left after one is fired still pay', () => {
   const w = dry(playing(level([wave({ cols: 2 }), wave({ cols: 2 })])));
   pickupOnShip(w, 'rapid');
   step(w);
   assert.equal(w.ship.powersUsed, 1);
+  w.ship.bombs = 3;
   step(w, 1, input({ bomb: true }));
-  assert.equal(w.ship.bombsUsed, 1);
+  assert.equal(w.ship.bombs, 2);
   while (w.state !== 'cleared' && w.t < 30) w.aliens.length ? killAll(w) : step(w);
   assert.equal(w.state, 'cleared');
-  assert.deepEqual([w.tally.medal, w.tally.bombBonus], [false, 0]);
+  assert.deepEqual([w.tally.medal, w.tally.bombBonus], [false, 2 * BOMB_POINTS]);
 });
 
 test('the pilot ladder: rungs from Rookie up, each needing more medals, the top needing all of them', () => {

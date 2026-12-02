@@ -78,10 +78,10 @@ test('the drones show only under their power', () => {
   assert.equal(images(draws((ctx) => drawGuns(ctx, { shots: [], ship: armed, tick: 0 }))), DRONE_N);
 });
 
-test('a chain keeps its path as a lightning stroke for CHAIN_FX_SECS, fading', () => {
+test('each fork of the lightning is a stroke for CHAIN_FX_SECS, fading', () => {
   const fx = createFx();
-  applyEvents(fx, [{ type: 'chain', path: [{ x: 100, y: 100 }, { x: 300, y: 120 }, { x: 420, y: 260 }] }], () => 0.5, null);
-  assert.equal(fx.arcs.length, 1);
+  applyEvents(fx, [{ type: 'chain', from: { x: 100, y: 100 }, to: [{ x: 300, y: 120 }, { x: 40, y: 260 }] }], () => 0.5, null);
+  assert.equal(fx.arcs.length, 2);
   assert.ok(draws((ctx) => drawChainArcs(ctx, fx)).some(([k]) => k === 'stroke'));
   stepFx(fx, CHAIN_FX_SECS + 0.01);
   assert.equal(fx.arcs.length, 0);

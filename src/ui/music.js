@@ -13,6 +13,7 @@ import { tone, fm } from './audio-kit.js';
 import { DRUM } from './music-drums.js';
 import { LEADS } from './music-isle.js';
 import { STYLES, kitFor, degreeMidi, midiHz } from './sound-data.js';
+import { SCORES } from './music-epic.js';
 
 const AHEAD = 0.3; // s scheduled ahead of the audio clock
 const FADE = 1.2; // s cross-fade between worlds
@@ -56,7 +57,7 @@ export function startLoop(nodes, look) {
   }
   // out: through the echo when there is one; dry: past it, for a beat that must stay tight (music-breath.js)
   const a = { ctx, t: ctx.currentTime, out: input, dry: bus, noise: nodes.noise, kit };
-  const sources = droneVoice(a, m.drone, make);
+  const sources = m.drone ? droneVoice(a, m.drone, make) : []; // a score has none: its organ's pedal holds the bass, and a drone could not follow a lift
   return { look, kit, m, a, bus, made, sources, next: ctx.currentTime + 0.1, step: 0 };
 }
 
@@ -148,7 +149,9 @@ export function updateMusic(nodes = audioNodes()) {
   fillLoop(cur, horizon);
 }
 
-// Schedule the loop's notes up to `until` (audio clock seconds).
+// Schedule the loop's notes up to `until` (audio clock seconds): a step of the tune at a time, or a beat of a long piece when the style
+// has a score instead of a tune (music-epic.js).
 export function fillLoop(c, until) {
-  while (c.next < until) c.next += stepAt(c, c.next);
+  const step = c.m.score ? SCORES[c.m.score] : stepAt;
+  while (c.next < until) c.next += step(c, c.next);
 }

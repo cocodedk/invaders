@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { installCanvas, recorder } from './dom-kit.js';
-import { POWERS, POWERS_13, POWERS_15, POWERS_18 } from '../../src/core/kinds.js';
+import { POWERS, POWERS_13, POWERS_15, POWERS_18, MISSILES, SONIC, HUD_BOTTOM } from '../../src/core/kinds.js';
 import { createWorld } from '../../src/core/world.js';
 import { levelById } from '../../src/core/levels.js';
 import { look as deepLook } from './deep-kit.js';
@@ -12,6 +12,8 @@ installCanvas();
 const { drawIcon } = await import('../../src/ui/pickups-view.js');
 const { drawHud } = await import('../../src/ui/hud.js');
 const { LOOKS } = await import('../../src/ui/looks/index.js');
+const { LOCK_KEY } = await import('../../src/ui/input.js');
+const { WANDER_WORLD } = await import('../../src/ui/wander-kit.js');
 
 const TOP = -Math.PI / 2; // where a ring starts draining
 const LOOK15 = LOOKS[14] ?? deepLook; // Lantern Deep's look, from the registry once it is there and from its own file before
@@ -78,4 +80,16 @@ test("in Lantern Deep the power ring and the reserve draw the pearls' and the tr
     assert.ok(JSON.stringify(waiting.calls).includes(iconCalls(kind)), 'the reserve draws it too, scaled down');
   }
   assert.notEqual(iconCalls('pearls'), iconCalls('trident'), 'two icons');
+});
+
+test("a power worked by a key wears its letter beside the ring (world 22's missiles: the lock key), a power with no key wears none", () => {
+  const look = LOOKS[WANDER_WORLD - 1];
+  const letter = LOCK_KEY.replace('Key', '');
+  const { calls, texts } = hud({ kind: MISSILES, left: 5 }, null, look);
+  assert.ok(texts.includes(letter), 'the missiles show their key');
+  const at = calls.findIndex(([k, s]) => k === 'fillText' && s === letter);
+  const cap = calls.slice(0, at).filter(([k]) => k === 'arcTo').slice(-4); // the keycap's rounded box, drawn just before its letter
+  assert.ok(Math.max(...cap.flatMap((c) => [c[2], c[4]])) <= HUD_BOTTOM, 'the keycap stays inside the HUD band');
+  const plain = hud({ kind: SONIC, left: 5 }, { kind: MISSILES, left: 5 }, look).texts;
+  assert.ok(!plain.includes(letter), 'a keyless power shows none, and the waiting missiles none either: the key works the running power');
 });

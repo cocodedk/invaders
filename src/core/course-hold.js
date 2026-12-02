@@ -5,7 +5,7 @@ import { spawnElder } from './course-dragon.js';
 import { spawnElderPhoenix, clearElderAsh, ELDER_PHOENIX_TOP } from './course-elder-phoenix.js';
 import { spawnGround, GROUND_R } from './course-ground.js';
 import { spawnBird, isBirdHold } from './course-bird.js';
-import { SPAWN_Y } from './course-kinds.js';
+import { SPAWN_Y, birdBody } from './course-kinds.js';
 
 // The end hold (world 22): the scroll stops until every gate of the hold is broken. A hold is a spawn entry
 //   { kind: 'hold', at, targets: [{ x, dy, hp }], flights: [{ t, role, path, x, pattern }], period }
@@ -72,7 +72,6 @@ function airborne(world, bird) {
   for (const a of live) if (a.group !== undefined && !groups.includes(a.group)) groups.push(a.group);
   return live.filter((a) => a.group === undefined).length + groups.length;
 }
-const birdFlies = (world) => world.aliens.some((a) => a.path === 'bird' && a.i === 0 && a.hp > 0);
 // A hold with an elder lets no other flight come while the elder flies, nor while a dragon the player called flies with them.
 const elderBusy = (world, e) => (e.elder === true || e.elder === 'phoenix') && (world.course.ally !== null || world.aliens.some((a) => a.elder && a.i === 0 && a.hp > 0));
 // The elder circles the centre of the hold's gates, as they stand when the scroll stops (the anchor at HOLD_Y).
@@ -119,7 +118,7 @@ export function stepHold(world, slow) {
   const { held } = course;
   const entry = world.level.course.spawns[held.holdId];
   const bird = isBirdHold(entry);
-  if (bird ? !birdFlies(world) : !gateStands(course, held.holdId)) {
+  if (bird ? !birdBody(world) : !gateStands(course, held.holdId)) {
     emit(world, 'holdBreak', { holdId: held.holdId });
     clearElderAsh(world);
     course.held = null;

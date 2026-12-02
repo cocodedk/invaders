@@ -40,7 +40,7 @@ test("world 19's music is its look's entry (looks/w19.js, through looks/index.js
 
 test("its loop is its own: the letters (B W S L) and the lead (a marimba, FM on 4) are no other style's", () => {
   const mine = STYLES.bath.music;
-  for (const [name, s] of Object.entries(STYLES)) {
+  for (const [name, s] of Object.entries(STYLES).filter(([, x]) => !x.music.score)) { // a score (music-epic.js) has no tune or drum line
     if (name === 'bath') continue;
     assert.ok(!/[BWSL]/.test(s.music.drum), `${name} plays none of its letters`);
     assert.notEqual(s.music.lead.fm?.ratio, mine.lead.fm.ratio, `${name}'s lead is not a marimba`);

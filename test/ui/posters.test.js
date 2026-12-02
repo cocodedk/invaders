@@ -81,7 +81,7 @@ test('a run-up shorter than a slice stays one slice', () => {
   assert.deepEqual(ticksPerSlice((RUNUP_SLICE / 2) * TICK), [RUNUP_SLICE / 2]);
 });
 
-test("world 22's poster moment, 90 s into the autopilot's flight, shows a live craft, a turret and a pillar inside the crop", () => {
+test("world 22's poster moment, AT s into the autopilot's flight, shows a live craft, a turret and a pillar inside the crop", () => {
   const level = posterLevel(WORLDS.length);
   const w = createWorld(level, level.seed);
   for (const slice of runUp(w, createFx(), fxRng(level.seed), AT[WORLDS.length - 1])) assert.equal(slice, undefined);

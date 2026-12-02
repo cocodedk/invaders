@@ -13,7 +13,7 @@ const COURSE = { speed: 100, length: 6000, spawns: [] }; // a par of 60 s
 const PAR = parOf({ course: COURSE });
 const cleared = (time, prize) => ({
   t: INTRO + time, level: { id: 'a-test-level', course: { ...COURSE, ...(prize && { prize }) } }, score: 10000, hits: 1,
-  ship: { bombs: 1, bombsUsed: 0, lives: 3, powersUsed: 0 },
+  ship: { bombs: 1, lives: 3, powersUsed: 0 },
 });
 
 test('the prize is flat on top of the total at any speed multiplier, and the tally says so', () => {

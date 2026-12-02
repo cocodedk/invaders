@@ -71,7 +71,7 @@ export function fakeAudio() {
     ctx.nodes.push(n);
     return n;
   };
-  for (const kind of ['Gain', 'BiquadFilter', 'Oscillator', 'Delay', 'BufferSource']) ctx[`create${kind}`] = make(kind);
+  for (const kind of ['Gain', 'BiquadFilter', 'Oscillator', 'Delay', 'BufferSource', 'StereoPanner']) ctx[`create${kind}`] = make(kind);
   const music = make('MusicBus')();
   return { ctx, music, noise: {} };
 }

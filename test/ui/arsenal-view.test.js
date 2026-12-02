@@ -5,6 +5,7 @@ import { createWorld } from '../../src/core/world.js';
 import { levelById } from '../../src/core/levels.js';
 import { SONIC_LIFE, sonicArc } from '../../src/core/sonic.js';
 import { lockables, launchAt } from '../../src/core/missiles.js';
+import { AFTERBURN_SECS } from '../../src/core/flame.js';
 
 // How world 22's arsenal looks: every weapon draws from cached sprites (no gradient, no shadow blur in a frame), the flame stays within its
 // particle budget, a stealthed ship is faint, and none of it is the violet of the enemy's fire.
@@ -130,4 +131,20 @@ test("nothing of the arsenal is drawn outside world 22, and no colour of it is t
     if (name === 'edge' || Number.isNaN(hue(colour))) continue; // the pencil is grey and white is no hue
     assert.ok(gap(hue(colour), violet) >= MIN_HUE_GAP, name + ' is too near the enemy fire');
   }
+});
+
+test('whatever the flame touched is drawn burning while it burns on, from sprites, and fades as its burning runs out', () => {
+  const lit = (burning) => {
+    const w = w22();
+    w.aliens[w.aliens.length - 1].burning = burning;
+    const f = frame(w);
+    noGradient(f);
+    return { n: f.images.length, alpha: Math.max(0, ...f.images.map((c) => c.alpha)) };
+  };
+  assert.equal(lit(0).n, 0, 'nothing burns, nothing is drawn');
+  assert.ok(lit(AFTERBURN_SECS).n > 0, 'a burning craft is drawn on fire');
+  assert.ok(lit(AFTERBURN_SECS / 4).alpha < lit(AFTERBURN_SECS).alpha, 'fainter as its burning runs out');
+  const w = w22();
+  Object.assign(w.aliens[w.aliens.length - 1], { burning: AFTERBURN_SECS, hp: 0 });
+  assert.equal(frame(w).images.length, 0, 'a dead craft burns no more');
 });

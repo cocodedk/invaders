@@ -19,7 +19,7 @@ flight, formations, bosses, power-ups — plus one feature no shooter has: your 
 - Approved the 8 worlds and the level rules; asked to be surprised with something nobody has done.
 - Barrage runs okay on the Pi.
 - The round's score weighs how fast it went (faster scores higher), pays for every bomb still held
-  when none was fired and for every life still held; bombs and lives count up with no cap of 3; a
+  when none was fired (R75 later paid every bomb still held, fired or not) and for every life still held; bombs and lives count up with no cap of 3; a
   button zeroes every level's scores; a level cleared without a power-up earns a medal, and medals
   climb a ladder of ranks from the bottom up (R66).
 - Fly toward the aliens and drag the enemy's bullets that follow the ship into them, to hit them with
@@ -205,7 +205,8 @@ quoted lines, so the repo can be public.
   its 500 counts toward the clear's score, its power or bomb does not (R51). An armored alien that
   reassembles from its wreck (worlds 7 and 16) pays again when it dies again, as the user ruled.
   - **The round's tally (R66).** At the clear every point the round made (kills, pickups, the boss)
-    gets the clear and flawless bonuses, 2 000 for each bomb still held if not one was fired, and
+    gets the clear and flawless bonuses, 2 000 for each bomb still held, fired or not (R75: the owner, 2026-12-02, "anything
+    unused must count"; R66 paid them only when not one was fired), and
     3 000 for each life still held, and the sum is multiplied by the round's speed and rounded to 10.
     The speed is `1 + clamp((par − t) / (par / 2), 0, 1)`: ×2 at half the par or faster, ×1 at par
     or slower, a straight line between, where `t` is the seconds of play (the intro left out). Each
@@ -640,7 +641,7 @@ world = {
   t, tick,                    // seconds and ticks since start
   rng, scale, intro, gap, march, nextId, // a { s } rng state, scaled difficulty, the wave's march state
   ship: { x, y, vx, vy, fromX, fromY /* where this tick's move began (R68) */, lives, invuln, power: null | { kind, left }, reserve: null | { kind, left }, bombs, cooldown, alive,
-          bombsUsed, powersUsed },   // the round's bombs fired and powers caught (R66)
+          powersUsed },   // the round's powers caught (R66)
   aliens: [alien], shots: [shot], bullets: [bullet], pickups: [pickup],
   bunkers: [{ x, y, w, h, mask }],
   boss: null | { kind, x, y, hp, maxHp, phase, parts: [{ id, dx, dy, w, h, hp, max, weak, armor, … }],

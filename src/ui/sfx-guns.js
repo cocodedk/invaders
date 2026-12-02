@@ -1,14 +1,15 @@
 // Sound patches of World 22's three guns (the road style of sfx-road.js: soft, warm and bright, never gloomy).
 //   ON.chain / ricochet / drones   each gun switches on with its own gesture (sfx-power.js powerOn)
-//   chain                                      the chain lightning jumps: a crackle and a chirp up, a step higher for each jump
+//   chain                                      the chain lightning forks: a crackle and a chirp up, a step higher for each fork
 import { tone, hiss, fm, noteHz, TAIL_SECS } from './audio-kit.js';
 import { caught } from './sfx-trophy.js';
+import { CHAIN_FORKS } from '../core/chain.js';
 
 const CRACKLE = { f0: 6000, f1: 2500, dur: 0.07, peak: 0.12 }; // the zap's noise
 const CHIRP = { f0: 400, f1: 2400, dur: 0.09, peak: 0.05, cut: 4000 }; // and its sawtooth, rising
 const PINGS = { notes: [[0, 0], [2, 0.12], [4, 0.2]], octave: 5, dur: 0.18, peak: 0.07, ratio: 3, index: 0.6, cut: 7000 }; // the ricochet: bounces quickening up the scale, each note [degree, s after the first]
 const ZAPS = { gap: 0.1, lift: 1.5, note: { degree: 7, octave: 5, at: 0.2, dur: 0.2, peak: 0.07 } }; // the chain switching on: two zaps, the second higher, and a bright note
-const JUMP = { lift: 0.1, most: 4, gap: 0.08 }; // a chain's zap: a tenth higher for each jump, up to four; s between two
+const JUMP = { lift: 0.1, most: CHAIN_FORKS, gap: 0.08 }; // the lightning's zap: a tenth higher for each fork; s between two
 const BLIPS = { degrees: [0, 4, 0, 4, 0, 4], octave: 5, gap: 0.09, dur: 0.06, peak: 0.05, wave: 'square', cut: 3000 }; // the drones: a pair of blips, three times round
 
 function zap(a, t, lift = 1) {

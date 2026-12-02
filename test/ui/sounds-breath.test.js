@@ -33,7 +33,7 @@ test('it dances without racing: four on the floor at a tempo under the old 140, 
   assert.ok(kitFor(BREATH).bpm > 116 && kitFor(BREATH).bpm < 128, 'between the archive\'s waltz-free 116 and the techno world\'s 128');
   assert.match(m.drum, /^[KCOhq.]+$/, 'a kick, a clap, open hats with the bass, ticks and a choir');
   for (let beat = 0; beat < 16; beat++) assert.match(m.drum[beat * 4], /[KC]/, `a kick on beat ${beat + 1}`);
-  for (const [name, s] of Object.entries(STYLES)) {
+  for (const [name, s] of Object.entries(STYLES).filter(([, x]) => !x.music.score)) { // a score (music-epic.js) has no tune or drum line
     if (name !== 'breath') assert.ok(!/[KCO]/.test(s.music.drum), `${name} does not play Ash to Air's beat`);
   }
   assert.equal(m.lead.fm?.ratio, 1, 'a tine struck on a whole ratio');

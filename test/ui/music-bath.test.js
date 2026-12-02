@@ -159,7 +159,7 @@ test('the beat plays dry, past the echo; the marimba and the kalimba ring throug
 
 test("the drum letters are Rubber Regatta's alone (B W S L), and no other style plays them", () => {
   assert.match(STYLES.bath.music.drum, /^[BWSL.]+$/);
-  for (const [name, s] of Object.entries(STYLES)) {
+  for (const [name, s] of Object.entries(STYLES).filter(([, x]) => !x.music.score)) { // a score (music-epic.js) has no tune or drum line
     if (name !== 'bath') assert.ok(!/[BWSL]/.test(s.music.drum), `${name} does not play Rubber Regatta's letters`);
   }
   assert.equal(kitFor(LOOK.music).style, 'bath');

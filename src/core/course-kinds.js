@@ -10,6 +10,7 @@ export const SPAWN_Y = -80; // screen y of a thing on the tick dist reaches its 
 export const rowAt = (course, at) => SPAWN_Y + course.dist - at; // the screen row of scroll position `at` (the same sum gives `at` from a row)
 export const GROUND_MARGIN = -SPAWN_Y; // px below the screen a ground object may sink before it is dropped
 export const CROSS_Y = 260; // screen y a crossing air craft starts at, beyond the side edge it comes from
+export const birdBody = (world) => world.aliens.find((a) => a.path === 'bird' && a.i === 0 && a.hp > 0); // the Thirty-Feather Bird's body while it flies (course-bird.js)
 
 // The data rules of a course (test/core/course-fair-kit.js checks a level's data against them) and the par, which is computed from the data:
 export const BAND_MIN = 300; // px: the widest free gap between the walls, the pillars and the hedges that leave a gap is never narrower than this, at any row

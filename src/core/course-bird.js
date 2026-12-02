@@ -44,6 +44,8 @@ export const BIRD_FAN_WIND = 1.2; // s from the body being in view to its first 
 const DOWN = Math.PI / 2; // the angle of straight down (y down)
 const ELLIPSE = { vy: BIRD_VY, rx: BIRD_RX, ry: BIRD_RY, w: BIRD_W };
 
+export const BIRD_NAME = 'Thirty-Feather Bird'; // its name over its health bar (ui/hud.js)
+
 export const isBirdHold = (e) => e.elder === 'bird';
 export const birdPos = (t) => ellipsePos(t, BIRD_ORBIT, ELLIPSE);
 export const feathersLeft = (hp) => clamp(Math.ceil((hp * FEATHERS) / BIRD_HP), 0, FEATHERS);

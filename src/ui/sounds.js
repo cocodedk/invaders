@@ -148,7 +148,7 @@ export function eventSounds(events, world, play) {
       case 'gustIn': play('gustIn'); break; // a gust lane's breath (no x: it blows across the page)
       case 'lockOn': play('lockOn', { x: e.x, n: e.n }); break; // a tick a step higher for each target
       case 'missileLaunch': play('missileLaunch', { x: e.x, n: e.n }); break; // a whoosh
-      case 'chain': play('chain', { x: e.path[0].x, n: e.path.length - 1 }); break; // a zap, higher for a longer chain
+      case 'chain': play('chain', { x: e.from.x, n: e.to.length }); break; // a zap, higher for more forks
       default:
         if (AT_SOUND.has(e.type)) play(RENAMED[e.type] ?? e.type, at(e));
         break; // the rest is SILENT

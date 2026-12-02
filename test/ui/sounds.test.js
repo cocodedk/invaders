@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { eventSounds, SILENT } from '../../src/ui/sounds.js';
 import { SFX } from '../../src/ui/sfx.js';
 import { STYLES, SCALES, NOTES, kitFor, degreeMidi, midiHz } from '../../src/ui/sound-data.js';
+import { SCORES } from '../../src/ui/music-epic.js';
 import { LOOKS } from '../../src/ui/looks/index.js';
 import w15 from '../../src/ui/looks/w15.js';
 import { sampleEvent as sample } from '../event-sample.js';
@@ -132,9 +133,14 @@ test('scale degrees land in the scale, an octave per scale length', () => {
 test('every music style is well formed', () => {
   for (const [name, s] of Object.entries(STYLES)) {
     const m = s.music;
+    if (m.score) { // a long piece rather than a loop (music-epic.js): no tune of its own
+      assert.equal(typeof SCORES[m.score], 'function', `${name} score`);
+      assert.ok(m.lead === undefined && m.seq === undefined && m.drum === undefined, `${name}: a score or a loop, not both`);
+      continue;
+    }
     assert.ok(m.div > 0 && m.seq.length > 0 && m.drum.length > 0, name);
     for (const d of m.seq) assert.ok(d === null || Number.isInteger(d), `${name} seq`);
-    assert.match(m.drum, /^[kthsbpcjfzmvroyaugldwnqxKCOHATPBWSLNIGEDJRXUZQFMVeY.]+$/, `${name} drum`);
+    assert.match(m.drum, /^[kthsbpcjfzmvroyaugldwnqxKCOHATPBWSLNIGEDJRXUZQF.]+$/, `${name} drum`);
     assert.ok(m.lead.gain > 0 && m.lead.gain < 0.2, `${name} lead gain`);
     if (m.lead.fm) assert.ok(m.lead.fm.ratio > 0 && m.lead.fm.index > 0, `${name} lead fm`);
   }

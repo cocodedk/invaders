@@ -24,6 +24,7 @@ export const panOf = (x) => clamp((x / W - 0.5) * 1.5, -0.8, 0.8);
 
 function env(a, t, peak, attack, decay, dest = a.out, hold = 0) {
   const g = a.ctx.createGain();
+  g.gain.value = FLOOR; // not its default 1: a noise source started a fraction of a sample before t would pass one full-scale sample, a click
   g.gain.setValueAtTime(FLOOR, t);
   g.gain.exponentialRampToValueAtTime(Math.max(FLOOR * 2, peak), t + Math.max(0.001, attack));
   if (hold) g.gain.setValueAtTime(Math.max(FLOOR * 2, peak), t + attack + hold); // held level, then the fall

@@ -82,26 +82,27 @@ const digest = (patch, o, kit) => {
     x.detune.value, x.detune.calls, x.Q.value, x.Q.calls, x.curve?.[700] ?? null, x.stopAt])]);
   return createHash('sha256').update(trace).digest('hex').slice(0, 12);
 };
-// Taken before world 19 was added: phase 1, phase 2, phase 1 opening the trench, and the death, for each world.
+// Taken before world 19 was added: phase 1, phase 2, phase 1 opening the trench, and the death, for each world. Re-taken 2026-12-01 when
+// every envelope began at its floor rather than gain 1 (audio-kit.js env, a one-sample click): with that value put back, all 18 matched.
 const BEFORE_WORLD_19 = {
-  1: 'dde17e2f68ed af97337c751a 4052633eeb4f 277ce051f6c9',
-  2: '0a9ed326b4e7 1352a084c32c 053c7fcbbad5 26f36108bf6e',
-  3: '104c4d8e21e9 8c2e2a475a99 89767f15fc25 18648c6ed892',
-  4: '2cc8a12b4ca6 e849df9facaa f7fbab0c9adf 194d83571086',
-  5: 'b2f344e58699 6ed1c16ae6a7 60298cf01642 28912f2a1bbe',
-  6: 'b86d9c1f5832 04ed9d168d8b 69537661f1e2 bdf386ad3d67',
-  7: '7e86db33febe fcd34f0483fa 4952df2f08c0 3b07252c87eb',
-  8: '8cc6741c33f9 0adc4e8433c0 eb9d40f07d85 f301e3fc3545',
-  9: '7d38a4a18804 ab309ee278be 3cb0306910a7 b42c0f4e55c8',
-  10: '714f576b897b 14db5308eaed 9aafa17ae829 5ff1401d7c54',
-  11: '93b0fef3153c 1631fe190d63 629858ad4775 071b37b743c0',
-  12: '3b8baf696040 0e7b7416ab64 c320eac9cd6d 7a24b1b850ae',
-  13: '5e666aef317f f3764ccbff2a b8902fcfc076 635e527bdfd6',
-  14: '0a08804774d0 e8871bbfcb5b 83b94a70a087 871bfea453fd',
-  15: 'e2d5b2fcf873 ca4148ffb9bd 2f09ced3d01e c35b099b5c2b',
-  16: '8d8407341ea2 59b5fb1cea1d 198ecb88ef87 bb21bc4450f6',
-  17: '6c6076dbf110 996b996a2394 a50a4baedea9 98b6d6335b1f',
-  18: '512a6b00a175 45cf41b41899 a632bc84dd89 cb8459722bec',
+  1: 'bdcba249b643 7d84fa1d3ac6 340673ca79d2 e5cd459bc4d9',
+  2: '6c09ee2d729e 16f0c44206b4 056634c53808 14103a6bf931',
+  3: 'ca811b68c2e4 6bdf5c992e86 aeb874e2ffb7 f87cec354bfb',
+  4: '11dc61dfc8c9 62f4743d0d60 ad81ac6a5e0e b76b83cb423a',
+  5: 'b4e1737ed342 95ef121e5206 a0e5206932a8 ffce6ada60e0',
+  6: 'b1661cdcc034 606da4492ac2 4b00ba903e31 cb5afdbea640',
+  7: '66dd163ccd8d 352b999b1ea6 f1007e18d562 25224a40676d',
+  8: '19f6169f77ee 6c7dbf4e754d f04a00a82d72 f2d6bf908a44',
+  9: 'e9c7028320dc 07e66aed21b5 dea46207269a 7596395c620f',
+  10: 'fde20552485a 1245430f10af f7b74949e118 d352723e1a18',
+  11: 'bc07d1b258c7 cf8cda626beb dbc9a74738ce f66803187520',
+  12: '3b97b5429326 97fb73704165 abdf4769ddc0 10ba799977b7',
+  13: 'f9035f2e23f2 8114fea36f28 d02f8b4651ce 08aeaed3d1a4',
+  14: '703a5ab50e15 3fdd4418b023 34a3d3f65a98 9c9940102d20',
+  15: 'c807880d3408 fdd0328d71cc 173e81c6cae9 2053504b4b03',
+  16: 'ca82111a2315 610b04a129ca ea00456df64f edca92a38d1c',
+  17: 'cf4df2e5cdef 09340001597d e4fcf8981fb7 7708398d64fc',
+  18: 'c7154ae062f4 ab678936baba 6cdcaa7d5886 a8d59a6cbf7f',
 };
 
 test("every other world's roar and death are called call for call as they were before world 19", () => {

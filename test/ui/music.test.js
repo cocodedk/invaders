@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { setMusic, updateMusic, startLoop, fillLoop, stopLoop } from '../../src/ui/music.js';
-import { STYLES } from '../../src/ui/sound-data.js';
+import { STYLES, kitFor } from '../../src/ui/sound-data.js';
 import { LOOKS } from '../../src/ui/looks/index.js';
 import { fakeAudio } from './audio-kit.js';
 
@@ -153,7 +153,7 @@ test("Sunset Armada's loop is a brass fanfare in G major over timpani on the dow
 });
 
 test("only Sunset Armada's loop opens its lead's filter or chops strings, only Ember Carnival's and Glass Cathedral's hold a lead note, only Lantern Deep's and Glass Cathedral's swell it in, Lantern Deep's slides it on and plays a heart, a harp and a pad, Glass Cathedral's bows it and rings tubular bells, Glass Cathedral's and Ash to Air's play a choir, and only the first two roll a snare; every other loop is as it was", () => {
-  for (const [name, s] of Object.entries(STYLES)) {
+  for (const [name, s] of Object.entries(STYLES).filter(([, x]) => !x.music.score)) { // a score (music-epic.js) has no tune or drum line
     const [armada, carnival, abyss, glass, breath] = [name === 'armada', name === 'carnival', name === 'abyss', name === 'glass', name === 'breath'];
     assert.equal(s.music.lead.cut1 !== undefined, armada, `${name} lead swell`);
     assert.equal(s.music.lead.hold !== undefined, carnival || glass, `${name} lead hold`);
@@ -168,7 +168,8 @@ test("only Sunset Armada's loop opens its lead's filter or chops strings, only E
     assert.equal(s.music.drum.includes('q'), glass || breath, `${name} choir`);
   }
   const nodes = fakeAudio();
-  for (const look of LOOKS.filter((l) => !['armada', 'carnival', 'abyss', 'glass', 'breath'].includes(l.music.mood))) {
+  const loops = LOOKS.filter((l) => !STYLES[kitFor(l.music).style].music.score); // a long piece (music-epic.js) holds its organ notes: music-epic.test.js
+  for (const look of loops.filter((l) => !['armada', 'carnival', 'abyss', 'glass', 'breath'].includes(l.music.mood))) {
     const c = startLoop(nodes, look);
     fillLoop(c, 4);
     const lead = nodes.ctx.nodes.filter((n) => n.kind === 'BiquadFilter' && n.type === 'lowpass' && n.Q.value === 1.5);
