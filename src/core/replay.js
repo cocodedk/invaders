@@ -35,7 +35,9 @@ export { TICK };
 // (powerups.js), and its hedges and Flocks drop a random pickup for the trophies cut, so its drops, and its runs, change. Later the same day a random
 // pickup falls beside every drop while the Thirty-Feather Bird flies (powerups.js pairUp): it draws rng only in Leg 7's bird fight, and only a cleared
 // run is stored, so a Leg 7 clear saved before re-simulates differently and is cut from the re-simulation (the trailer handles it), and the version stays
-// 12 rather than dropping every world's saved runs. So it stays for the chain lightning's forks (chain.js), which change only world 22's runs.
+// 12 rather than dropping every world's saved runs. So it stays for the chain lightning's forks (chain.js), which change only world 22's runs,
+// and for R75 (every bomb still held pays at the clear, fired or not): only the tally moves, the same inputs play out tick for tick as
+// before, and a saved run keeps the score it was saved with.
 const RUN_V = 12;
 
 // The storable form of a finished run. `level` is a level or its id; `result` is { score, stars }.

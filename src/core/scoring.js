@@ -11,7 +11,7 @@ import { courseDeath } from './course-bloom.js';
 // BOSS_POINTS: no multiplier, the combo untouched, so they read the same every time. A kill's points come
 // through awardPoints: an alien's (awardKill) and a ground target's (world 22). A bullet broken by a shot (world 22) is
 // a flat award too (awardFlat), outside the combo. The clear tallies
-// the round (R66): the clear bonus, BOMB_POINTS for each bomb held when none was fired, LIFE_POINTS for
+// the round (R66): the clear bonus, BOMB_POINTS for each bomb still held, fired or not (R75), LIFE_POINTS for
 // each life held, and then the whole round times its speed (speedOf). A clear without a power-up
 // caught earns the level's medal (ranks.js).
 
@@ -22,7 +22,7 @@ const PICKUP_POINTS = 500;
 const BOSS_POINTS = 10000;
 const CLEAR_BONUS = 2000;
 const FLAWLESS_BONUS = 3000; // on top of CLEAR_BONUS when the ship was never hit
-export const BOMB_POINTS = 2000; // a bomb held at the clear, when not one was fired
+export const BOMB_POINTS = 2000; // a bomb still held at the clear
 export const LIFE_POINTS = 3000; // a life held at the clear
 
 // A kill worth `base` points: the combo steps up (a kill within COMBO_WINDOW of the last raises mult by 1, a
@@ -95,7 +95,7 @@ export function awardClear(world) {
   const speed = speedOf(time, par);
   const base = world.score;
   const bonus = CLEAR_BONUS + (world.hits === 0 ? FLAWLESS_BONUS : 0);
-  const bombBonus = ship.bombsUsed === 0 ? BOMB_POINTS * ship.bombs : 0;
+  const bombBonus = BOMB_POINTS * ship.bombs;
   const lifeBonus = LIFE_POINTS * ship.lives;
   const prize = world.level.course?.prize ?? 0;
   const total = Math.round(((base + bonus + bombBonus + lifeBonus) * speed) / 10) * 10 + prize;
