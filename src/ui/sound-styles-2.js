@@ -44,9 +44,9 @@ export const STYLES_2 = {
         [32, 4], [35, 5], [38, 7], [40, 6], [42, 7], [44, 5], [48, 4], [51, 2], [54, 1], [56, 0]]),
       drum: 'D.GNJ..NJ.G.D.NG' + 'D.GNJ..NJ.G.D.E.' + 'D.NNI.N.I.NNN.N.' + 'N.NNJ.GNR...D.G.' },
   },
-  // Not a loop but a long piece at 84 bpm (music-epic.js): a pipe organ's hymn to the road home over a rolling beat (music-drive.js), a rocking ostinato, a broad theme and a
-  // long build to two summits, about five minutes before it starts again from its quiet dawn (the owner, 2026-12-01: "an epic sound track
-  // ... long"). No drone: the organ's pedal holds the bass, and the root would clash with the second summit, lifted a whole step.
+  // Not a loop but a long piece at 100 bpm (music-epic.js): a pipe organ's hymn to the road home over a rolling beat (music-drive.js), a rocking ostinato, a broad theme and a
+  // build to three summits, about six minutes before it starts again from its quiet dawn (the owner, 2026-12-01: "an epic sound track
+  // ... long"; 2026-12-02: "more tempoish and longer"). No drone: the organ's pedal holds the bass, and the root would clash with the second summit, lifted a whole step.
   road: {
     mood: 'road', wave: 'triangle', cut: 4800, wet: 0.34, pitch: 1.04,
     music: { vol: 0.565, score: 'epic' },

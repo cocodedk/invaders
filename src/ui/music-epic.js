@@ -1,8 +1,8 @@
 // Wanderlight's music (world 22): not a phrase looped but a long piece, a pipe organ's hymn to the road home, PIECE_BARS bars of 4/4 (about
-// five minutes at the look's tempo) that ends on its loudest, busiest bars and starts again from its quiet dawn. The owner, 2026-12-01: "now I want an epic sound
-// track ... for the world 22. long", then "music's ending must have great action". Original music in that manner: a slow organ, a rocking
-// ostinato, a broad theme over a rolling beat, a long build to two summits, the second lifted a whole step, and a finale with the timpani
-// rolling into every bar and a last big stroke. Major throughout, never gloomy (music-not-gloomy).
+// six minutes at the look's tempo) that ends on its loudest, busiest bars and starts again from its short, quiet dawn. The owner, 2026-12-01: "now I
+// want an epic sound track ... for the world 22. long", then "music's ending must have great action", then (2026-12-02) "it could be more tempoish
+// and longer". Original music in that manner: an organ, a rocking ostinato, a broad theme over a rolling beat, three builds to three summits, each
+// a whole step over the last (lifts 0, 2, 4), and a finale with the timpani rolling into every bar and a last big stroke. Major throughout, never gloomy (music-not-gloomy).
 //   PHRASES   four bars of chords each, a chord being a triad on a scale degree of the look's key over a bass degree
 //   THEMES    each phrase's tune: [degree, beats] notes, 16 beats a phrase, a chord tone on every strong beat
 //   SECTIONS  the piece in order: its phrases and what plays (organ stops, ostinato notes a beat, theme voice, the beat's level, timpani, a swell
@@ -36,16 +36,22 @@ export const THEMES = {
 
 const S = (name, phrases, layers = {}) => ({ name, phrases, stops: 1, arp: 0, theme: null, drive: 0, timpani: false, rolls: false, swell: false, stars: false, lift: 0, level: 1, ...layers });
 export const SECTIONS = [
-  S('dawn', ['home', 'home'], { level: 0.8, stars: true }),
+  S('dawn', ['home'], { level: 0.8, stars: true }),
   S('ostinato', ['home', 'wide'], { level: 0.85, arp: 2, drive: 1 }),
   S('theme', ['home', 'wide'], { level: 0.75, stops: 2, arp: 2, theme: 'flute', drive: 2 }),
   S('theme again', ['home', 'wide'], { stops: 2, arp: 2, theme: 'reed', drive: 2 }),
+  S('drive', ['wide', 'rise'], { stops: 2, arp: 4, theme: 'reed', drive: 3 }),
   S('rise', ['rise', 'rise'], { stops: 3, arp: 4, theme: 'reed', drive: 3, swell: true }),
   S('summit', ['home', 'wide', 'rise', 'homeward'], { stops: FULL, arp: 4, theme: 'full', drive: 3, timpani: true }),
   S('clearing', ['wide', 'home'], { level: 0.8, arp: 2, drive: 1, stars: true }),
+  S('theme high', ['home', 'wide'], { stops: 2, arp: 2, theme: 'flute', drive: 2, lift: 2 }),
+  S('theme high again', ['home', 'wide'], { stops: 2, arp: 4, theme: 'reed', drive: 3, lift: 2 }),
   S('rise again', ['rise', 'rise'], { stops: 3, arp: 4, theme: 'flute', drive: 3, swell: true, lift: 2 }),
-  S('last summit', ['home', 'wide', 'rise', 'homeward'], { stops: FULL, arp: 4, theme: 'full', drive: 3, timpani: true, lift: 2 }),
-  S('finale', ['rise', 'homeward'], { stops: FULL, arp: 4, theme: 'full', drive: 3, timpani: true, rolls: true, lift: 2 }),
+  S('second summit', ['home', 'wide', 'rise', 'homeward'], { stops: FULL, arp: 4, theme: 'full', drive: 3, timpani: true, lift: 2 }),
+  S('breath', ['wide', 'home'], { level: 0.85, arp: 2, drive: 2, stars: true, lift: 2 }),
+  S('climb', ['rise', 'rise'], { stops: 3, arp: 4, theme: 'reed', drive: 3, swell: true, lift: 4 }),
+  S('last summit', ['home', 'wide', 'rise', 'homeward'], { stops: FULL, arp: 4, theme: 'full', drive: 3, timpani: true, lift: 4 }),
+  S('finale', ['rise', 'homeward'], { stops: FULL, arp: 4, theme: 'full', drive: 3, timpani: true, rolls: true, lift: 4 }),
 ];
 
 // Every bar of the piece: its section, its phrase, the chord and where it stands.

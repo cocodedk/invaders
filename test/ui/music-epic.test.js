@@ -6,12 +6,12 @@ import { SECTIONS, PHRASES, THEMES, BARS, PIECE_BARS, BEATS, PHRASE_BARS, OCTAVE
 import { fakeAudio } from './audio-kit.js';
 import w22 from '../../src/ui/looks/w22.js';
 
-// Wanderlight's music (looks/w22.js, music-epic.js): a long organ piece that grows from a quiet dawn to two summits and back, the owner's
-// "epic sound track ... long" (2026-12-01). Never gloomy: a major key. Its loudness is matched offline (memory/music-loudness.md).
+// Wanderlight's music (looks/w22.js, music-epic.js): a long organ piece that grows from a short, quiet dawn to three summits and a finale, the
+// owner's "epic sound track ... long" (2026-12-01), then "more tempoish and longer" (2026-12-02). Never gloomy: a major key. Its loudness is matched offline (memory/music-loudness.md).
 const MUSIC = w22.music;
 const BEAT = 60 / MUSIC.bpm;
 const START = 0.1; // music.js starts a loop this long after the clock
-const MIN_MINUTES = 4.5;
+const MIN_MINUTES = 5.5; // "more tempoish and longer" (2026-12-02): faster and still longer than the 4.6 minutes before
 const pitchClass = (hz) => (Math.round(12 * Math.log2(hz / 440)) + 69) % 12;
 const startOf = (n) => n.frequency.calls[0]?.[2];
 const firstHz = (n) => n.frequency.calls[0]?.[1];
@@ -87,7 +87,9 @@ test('it grows: the dawn is the organ alone, the ostinato and the theme come in,
   const first = SECTIONS[0];
   assert.ok(!first.arp && !first.theme && !first.drive && !first.timpani, 'the dawn is the organ, its pedal and the stars');
   assert.ok(SECTIONS.filter((s) => s.timpani).every((s) => s.stops === Math.max(...SECTIONS.map((x) => x.stops))), 'the summits draw every stop');
-  assert.ok(SECTIONS.some((s) => s.lift > 0 && s.timpani), 'the second summit is lifted');
+  const summits = SECTIONS.filter((s) => s.timpani && !s.rolls).map((s) => s.lift);
+  assert.ok(summits.length === 3 && summits.every((l, i) => i === 0 || l > summits[i - 1]), `three summits, each a step over the last: ${summits}`);
+  assert.ok(SECTIONS.every((s, i) => i === 0 || s.lift >= SECTIONS[i - 1].lift), 'the key only climbs');
 });
 
 test('every voice is a short-lived node: each source it starts is stopped, and the loop ends cleanly', () => {
