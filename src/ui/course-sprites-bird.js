@@ -1,14 +1,17 @@
-// World 22, Leg 7: the Thirty-Feather Bird's parts, drawn plain like the other Hush (course-sprites-phoenix.js): grey paper in a lit and a shaded half under a
+// World 22, Leg 7: the Thirty-Feather Bird's parts, drawn like the other Hush (course-sprites-phoenix.js): grey paper in a lit and a shaded half under a
 // pencil outline, over a shadow cast to one side. The bird faces down the screen (+y), toward the glider, as the core lays it out (course-bird.js), and every
-// part is painted on a BIRD_SIZE canvas about the place the core gives it: the body (a broad breast), the head (a neck up to the body, a hooked beak, the
-// Hush's violet eyes), the tail's knot, and each wing in WING_PARTS stretches, one a wing part (BIRD_WING_DX apart), painted for the right side (the view turns
-// them over for the left). A stretch is the arm's covert paper between its neighbours, overlapping them unpencilled so the stretches read as one wing that
+// part is painted on a BIRD_SIZE canvas about the place the core gives it: the body, the head and the tail's knot (course-sprites-bird-body.js: an armoured
+// back and talons, a raptor's head under a crest), and each wing in WING_PARTS stretches, one a wing part (BIRD_WING_DX apart), painted for the right side
+// (the view turns them over for the left), its feather tips pointed and a claw at its wrist. A stretch is the arm's covert paper between its neighbours, overlapping them unpencilled so the stretches read as one wing that
 // tapers from the shoulder to the wrist (WRIST), where the primaries take over, in WING_STEPS frames from spread to lifted; a torn stretch is the bare
-// bone and rags the view draws where a middle part is broken. The flight feathers are the thirty feathers, one sprite per kind of Hush (FEATHER_KINDS: kite
-// paper, dragon scale, phoenix ember, mote and box-kite slate), and a fallen one leaves a bare pencil quill. Baked once (cached).
+// bone and rags the view draws where a middle part is broken. The flight feathers are the thirty feathers, pointed blades inked at the tip, one sprite per
+// kind of Hush (FEATHER_KINDS: kite paper, dragon scale, phoenix ember, mote and box-kite slate), and a fallen one leaves a bare pencil quill. Baked once
+// (cached).
+export { paintBody, paintHead, paintTail };
 import { path, circle, ellipse } from './aliens/kit.js';
+import { shadow, paintBody, paintHead, paintTail } from './course-sprites-bird-body.js';
 import { outline, centred } from './course-creature-kit.js';
-import { PAL, SHADOW_SOFT } from './wander-kit.js';
+import { PAL } from './wander-kit.js';
 import { BIRD_WING_DX, BIRD_WINGS } from '../core/course-bird.js';
 import { ALIEN_R } from '../core/kinds.js';
 
@@ -20,55 +23,15 @@ export const FEATHER_LEN = 80; // px: a feather's length, quill to tip, painted 
 const FEATHER_W = 11; // px: a feather's half width at its broadest
 export const FEATHER_KINDS = ['kite', 'scale', 'ember', 'mote', 'slate']; // feather j is FEATHER_KINDS[j % FEATHER_KINDS.length]
 const LIFT_RAISE = 18; // px a lifted wing's leading edge rises toward the tail (top-down, the wing seen edge-on)
-const SHADOW_OFF = [6, 8]; // px: where a part's shadow falls
 export const WRIST = WING_PARTS * BIRD_WING_DX - 2 * ALIEN_R + 12; // px from the body's middle to where the hand's paper ends: past it the primaries splay, out to within ALIEN_R of the outermost disc
 const SHOULDER = 24; // px from the body's middle where the wing's paper starts, under the breast
 const OVERLAP = 12; // px a stretch reaches past halfway to its neighbour
 const WING = { lead: [36, 0], back: [-44, -22] }; // px: the leading and the trailing edge's y at the shoulder and at the wrist: the wing tapers and sweeps back
+const TIP = 14; // px a covert's pointed tip reaches toward the trailing edge
+const CLAW = 16; // px the wrist's claw hooks forward
 const along = ([a, b], X) => a + ((b - a) * (X - SHOULDER)) / (WRIST - SHOULDER); // an edge's y at X px out
 export const leadY = (X) => along(WING.lead, X);
 export const backY = (X) => along(WING.back, X);
-
-const shadow = (g, draw) => { // the part's outline again, offset and soft, under it
-  g.save();
-  g.translate(...SHADOW_OFF);
-  draw();
-  g.fillStyle = SHADOW_SOFT;
-  g.fill();
-  g.restore();
-};
-
-export function paintBody(g) { // the breast: a broad oval with its shaded lower half and a ruff of scallops where the neck leaves it
-  shadow(g, () => ellipse(g, 0, 0, 52, 62));
-  ellipse(g, 0, 0, 52, 62);
-  outline(g, PAL.kite, 2.6);
-  ellipse(g, 14, 6, 34, 50);
-  g.fillStyle = PAL.kiteShade;
-  g.fill();
-  for (let k = -2; k <= 2; k++) {
-    path(g, [[k * 15 - 9, 40], [k * 15, 56], [k * 15 + 9, 40]]);
-    outline(g, PAL.kite, 1.6);
-  }
-}
-
-const BEAK = [[-11, 24], [11, 24], [8, 40], [2, 54], [-3, 48], [-7, 38]]; // the hooked beak, below the head, its tip curling
-export function paintHead(g) { // a neck from the body, the head, the beak and two violet eyes
-  path(g, [[-24, -52], [24, -52], [20, -6], [-20, -6]]);
-  outline(g, PAL.kiteShade, 2.2);
-  shadow(g, () => circle(g, 0, 0, 30));
-  circle(g, 0, 0, 30);
-  outline(g, PAL.kite, 2.4);
-  ellipse(g, 6, 4, 18, 22);
-  g.fillStyle = PAL.kiteShade;
-  g.fill();
-  path(g, BEAK);
-  outline(g, PAL.stone, 2);
-  for (const s of [-1, 1]) {
-    circle(g, s * 15, 6, 5);
-    g.fillStyle = PAL.violet;
-    g.fill();
-  }
-}
 
 // The k-th stretch of a wing (1 the arm by the shoulder, WING_PARTS the hand), lifted to frame `step`, about its part (k BIRD_WING_DX out): grey paper with
 // its trailing edge pencilled, a lit band of scalloped coverts and the bone along its leading edge. Its ends are filled, never pencilled.
@@ -88,13 +51,21 @@ export function paintStretch(g, k, step) {
   g.lineWidth = 2.4;
   g.stroke();
   const xs = Array.from({ length: 4 }, (_, j) => x0 + ((j + 0.5) * (x1 - end - x0)) / 4 - px);
-  const scallops = () => { for (const x of xs.toReversed()) g.arc(x, backY(x + px) + 16, 11, 0, Math.PI, true); };
+  const scallops = () => { // the coverts' pointed tips, toward the trailing edge
+    for (const x of xs.toReversed()) {
+      const y = backY(x + px) + 16;
+      g.lineTo(x + 11, y);
+      g.lineTo(x, y - TIP);
+      g.lineTo(x - 11, y);
+    }
+  };
   path(g, lead, true);
   scallops();
   g.closePath();
   g.fillStyle = PAL.kite;
   g.fill();
   g.beginPath();
+  g.moveTo(xs.at(-1) + 11, backY(xs.at(-1) + px) + 16);
   scallops(); // pencilled alone, so the band's ends leave no seam
   g.lineWidth = 1.6;
   g.stroke();
@@ -103,6 +74,12 @@ export function paintStretch(g, k, step) {
   g.lineWidth = 6;
   g.lineCap = 'round';
   g.stroke();
+  if (k === WING_PARTS) { // the claw at the wrist, hooked forward off the leading edge
+    const [cx, cy] = lead.at(-1);
+    path(g, [[cx - 14, cy - 2], [cx - 2, cy + CLAW], [cx - 6, cy + 2]]);
+    g.fillStyle = PAL.stoneDark;
+    g.fill();
+  }
 }
 
 // A torn stretch: its part broken, the bone runs on to the stretches beyond it with rags of paper hanging from it.
@@ -119,17 +96,14 @@ export function paintTorn(g, k) {
   g.stroke();
 }
 
-export function paintTail(g) { // the rump's knot, from the body's back edge, where the tail feathers fan from
-  shadow(g, () => ellipse(g, 0, 16, 30, 26));
-  ellipse(g, 0, 16, 30, 26);
-  outline(g, PAL.kiteShade, 2.2);
-}
-
 // One feather of a kind along +x: a vane about a quill, its colour and its mark the Hush it came from.
 function vane(g, fill) {
   const h = FEATHER_LEN / 2;
-  path(g, [[-h, -3], [-h * 0.5, -FEATHER_W], [h * 0.6, -FEATHER_W], [h, -FEATHER_W * 0.35], [h * 0.9, FEATHER_W * 0.5], [h * 0.5, FEATHER_W * 0.85], [-h * 0.5, FEATHER_W * 0.85], [-h, 3]]); // a broad vane, its tip rounded
+  path(g, [[-h, -3], [-h * 0.5, -FEATHER_W * 0.8], [h * 0.45, -FEATHER_W], [h, 0], [h * 0.45, FEATHER_W * 0.75], [-h * 0.5, FEATHER_W * 0.75], [-h, 3]]); // a blade, its tip pointed
   outline(g, fill, 1.8);
+  path(g, [[h * 0.62, -FEATHER_W * 0.75], [h, 0], [h * 0.62, FEATHER_W * 0.55]]); // inked at the tip
+  g.fillStyle = PAL.stoneDark;
+  g.fill();
 }
 const MARKS = {
   kite: (g) => { vane(g, PAL.kite); path(g, [[-20, -9], [20, 0], [-20, 9]]); g.fillStyle = PAL.kiteShade; g.fill(); }, // the kites' lit and shaded paper
@@ -157,6 +131,7 @@ export function paintQuill(g) { // a fallen feather's bare quill, a few barbs le
 const bake = centred(BIRD_SIZE);
 export const bodySprite = () => bake('birdBody', paintBody);
 export const headSprite = () => bake('birdHead', paintHead);
+export const calmHeadSprite = () => bake('birdCalmHead', (g) => paintHead(g, true)); // the gold reveal's face (course-bird-view.js)
 export const stretchSprite = (k, step) => bake(`birdStretch${k}-${step}`, (g) => paintStretch(g, k, step));
 export const tornSprite = (k) => bake(`birdTorn${k}`, (g) => paintTorn(g, k));
 export const tailSprite = () => bake('birdTail', paintTail);

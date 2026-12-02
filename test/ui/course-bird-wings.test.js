@@ -41,6 +41,7 @@ function span(paint, cx) {
     rotate: (a) => { const [c, s] = [Math.cos(a), Math.sin(a)]; m = [m[0] * c + m[2] * s, m[1] * c + m[3] * s, m[2] * c - m[0] * s, m[3] * c - m[1] * s, m[4], m[5]]; },
     drawImage: (img, dx, dy) => {
       const b = img.T.bounds;
+      if (!Number.isFinite(b.x0)) return; // the eyes' glow: a gradient, with no painted bounds, and over the head, not the wings
       for (const [x, y] of [[b.x0, b.y0], [b.x1, b.y0], [b.x0, b.y1], [b.x1, b.y1]]) reach = Math.max(reach, Math.abs(m[0] * (x + dx) + m[2] * (y + dy) + m[4] - cx));
     },
   };
