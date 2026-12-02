@@ -19,7 +19,7 @@ flight, formations, bosses, power-ups — plus one feature no shooter has: your 
 - Approved the 8 worlds and the level rules; asked to be surprised with something nobody has done.
 - Barrage runs okay on the Pi.
 - The round's score weighs how fast it went (faster scores higher), pays for every bomb still held
-  when none was fired and for every life still held; bombs and lives count up with no cap of 3; a
+  when none was fired (R75 later paid every bomb still held, fired or not) and for every life still held; bombs and lives count up with no cap of 3; a
   button zeroes every level's scores; a level cleared without a power-up earns a medal, and medals
   climb a ladder of ranks from the bottom up (R66).
 - Fly toward the aliens and drag the enemy's bullets that follow the ship into them, to hit them with
