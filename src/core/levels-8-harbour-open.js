@@ -17,6 +17,7 @@ export const STRETCH_1 = [
   air(1100, 'g', 'cross', LEFT, 'aimed'), air(1500, 'u', 'swoop', 700, 'aimed'), smudge(1500, 960), turret(1630, 1200), turret(1640, 300),
   stone(2700, 1240), train(2800, 960), // the first Kite Train, alone: no flight fills the screen once it is gone: the alone time is halved (the owner, 2026-11-29; aloneGaps in test/core/course-lively-hunt.js)
   crane(4100, QUAY_L, -1), air(4200, 'g', 'swoop', 1300, 'aimed'), // the first bell crane, alone
+  turret(4700, 1780), // between the crane and the dragon, outside both their lone gaps: eight kites down the crane fast (2026-12-02)
   dragon(5360, 960), // the first dragon, alone: it coils round the glider, loops slip off it, the gun plinks its body
   stone(5800, 700), air(5950, 'g', 'swoop', 1300, 'aimed'), turret(6560, 700), air(6600, 'g', 'swoop', 640, 'aimed'),
   stone(6900, 700), air(7000, 'g', 'swoop', 1000, 'aimed'), stone(7200, 1240), lantern(LANTERN_1, 'voice'), // the lantern's quiet stretch: a stone on the screen from its arrival

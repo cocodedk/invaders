@@ -6,7 +6,7 @@ import { powerOn } from './power-end.js';
 // the path reaches that far back. Each fires one base bolt on each of the glider's trigger pulls (ship-gun.js shoot reads kitesOf), with no ammo
 // and no rate of its own. The path is forgotten with the power, with the ship's death and with a respawn.
 
-export const KITE_N = 2; // kites
+export const KITE_N = 8; // kites (the owner, 2026-12-02: "the kite powerup must have 8 kites"; it was 2)
 export const KITE_LAG = 0.25; // s between the glider and the first kite, and between one kite and the next
 
 const LAG_TICKS = Math.round(KITE_LAG / TICK);

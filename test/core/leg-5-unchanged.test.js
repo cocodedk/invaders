@@ -29,8 +29,9 @@ import { stateHash } from '../../src/core/state-hash.js';
 // Re-taken again on purpose (2026-12-01, the four guns): world 22's drop list gained chain lightning, ricochet, the boomerang and the drones, each GUN_WEIGHT times, so every rng pick of a drop moved, and the flights catch and fire different guns (Legs 4 and 5 also each gained a crossing kite near their first lantern, for the pacing gate). Re-taken once more the same day: the boomerang and the thorns and motes trophies were cut, world 22's kills drop COURSE_DROP times as often and its hedges and Flocks drop a random pickup, so the drops and the runs moved; for the pacing gate Legs 3 and 4 gained crossing kites and Legs 1, 2, 5 and 6 turrets.
 // Re-taken once more (2026-12-01, the owner: "the lightning is not really different"): the chain lightning forks from anything it hits to up to four enemies, air craft and turrets, so the flights that catch it kill more and sooner (Leg 2's crossing kite came 50 px earlier for the pacing gate).
 // Re-taken once more (2026-12-01, the owner: "now the fire must become devastating"): the flame reaches twice as far and twice as wide, burns three times as hot and leaves what it touched burning AFTERBURN_SECS, so the flights that catch it kill more and sooner.
-const LEG_5_FINGERPRINT = {fold: -1649236319, end: '3600:55180:25b6d74fb1e9cc65', pickup: 7, power: 9, kill: 59, shipHit: 3, fire: 411};
-const LEG_5_CLEAR = {state: 'cleared', tick: 7391, score: 148470, hash: '7391:148470:d2f0433ac82524ac'};
+// Re-taken once more (2026-12-02, the owner: "the kite powerup must have 8 kites"): the Kite Train's trophy flies KITE_N 8 kites instead of 2, each firing with the glider, so the flights that catch it kill more and sooner; for the pacing gate Leg 5 gained a turret at 4700, between the first bell crane and the first dragon.
+const LEG_5_FINGERPRINT = {fold: -2063454277, end: '3600:28330:697b88f63206f6c1', pickup: 10, power: 8, kill: 35, shipHit: 2, fire: 423};
+const LEG_5_CLEAR = {state: 'cleared', tick: 7391, score: 148830, hash: '7391:148830:bc05c77db1b05677'};
 
 test('w22-5 plays out exactly as it did before Leg 6, flown by the autopilot', () => {
   assert.deepEqual(fingerprint('w22-5'), LEG_5_FINGERPRINT);
