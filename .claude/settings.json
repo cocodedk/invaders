@@ -1,0 +1,14 @@
+{
+  "skillOverrides": {
+    "dream": "on",
+    "rlh": "on",
+    "agent-box": "on",
+    "project-skill-trim": "off"
+  },
+  "enabledPlugins": {
+    "playwright@claude-plugins-official": true,
+    "chrome-devtools-mcp@claude-plugins-official": true,
+    "graph@graph-loop": true,
+    "superpowers@claude-plugins-official": true
+  }
+}
