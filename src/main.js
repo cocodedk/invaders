@@ -61,7 +61,9 @@ function frame(dt, t) {
     if (app.demo.d.done || lost) router.startTry();
   }
   flow.check(sc);
-  document.body.classList.toggle('playing', router.live());
+  const live = router.live();
+  if (live && !document.body.classList.contains('playing')) scrollTo(0, 0); // a level starts at the top, above the About text
+  document.body.classList.toggle('playing', live);
   return sc;
 }
 

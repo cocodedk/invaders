@@ -83,11 +83,13 @@ test('the purity check flags real uses and lets prose and identifiers through', 
 });
 
 // index.html may name its own public address in metadata the browser never fetches: name/property
-// <meta> tags, rel="canonical" and the JSON-LD block (as Barrage). src may name a page a click opens, as
+// <meta> tags, rel="canonical" and the JSON-LD block (as Barrage), and the About text's plain links (a
+// click opens them, nothing loads them). src may name a page a click opens, as
 // the address literal given to dom.js's link() (the credit, the privacy note). Any other external URL is a request.
 const INERT = [
   /<meta (?:name|property)="[^"]*" content="[^"]*">/g,
   /<link rel="canonical" href="[^"]*">/g,
+  /<a href="[^"]*">/g,
   /<script type="application\/ld\+json">[\s\S]*?<\/script>/g,
 ];
 const LINKS = /\blink\([^,()]*,\s*'[^']*'/g;
@@ -103,7 +105,7 @@ test('index.html and src contain no external URLs', () => {
 
 test('the URL check lets head metadata through and still flags anything the browser would fetch', () => {
   const inert = ['<meta property="og:image" content="https://x.dk/og.png">', '<link rel="canonical" href="https://x.dk/">',
-    '<script type="application/ld+json">{ "url": "https://x.dk/" }</script>'];
+    '<script type="application/ld+json">{ "url": "https://x.dk/" }</script>', '<a href="https://x.dk/">X</a>'];
   for (const html of inert) assert.deepEqual(externalUrls(html, true), [], html);
   const live = ['<script src="https://x.dk/a.js"></script>', '<link rel="stylesheet" href="https://x.dk/a.css">',
     '<link rel="icon" href="http://x.dk/f.svg">', '<meta http-equiv="refresh" content="0;url=https://x.dk/">',
@@ -114,4 +116,17 @@ test('the URL check lets head metadata through and still flags anything the brow
   for (const src of ["fetch('https://x.dk/')", "img.src = 'https://x.dk/a.png'", "link(fetch('https://x.dk/'))", "unlink(a, 'https://x.dk')"]) {
     assert.notDeepEqual(externalUrls(src, false), [], src);
   }
+});
+
+// The home page's text for visitors without JavaScript and for search engines (#about): 150 to 300 words, a link
+// to the maker, and the head a result needs (title, description, a canonical that names the page itself).
+test('index.html has a 150 to 300 word About text, a link to cocode.dk and a self-referencing canonical', () => {
+  const html = readFileSync(join(root, 'index.html'), 'utf8');
+  const about = html.match(/<section id="about">([\s\S]*?)<\/section>/)?.[1] ?? '';
+  const words = about.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+  assert.ok(words >= 150 && words <= 300, `${words} words`);
+  assert.ok(about.includes('<a href="https://cocode.dk/">cocode.dk</a>'));
+  assert.match(html, /<title>[^<]+<\/title>/);
+  assert.match(html, /<meta name="description" content="[^"]{50,}">/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/invaders\.cocode\.dk\/">/);
 });
