@@ -24,7 +24,7 @@ import across repos.
 | `src/ui/` | canvas drawing per world (sky, parallax, aliens, boss, bunkers), ship, bullets, HUD, screens, trailer/cinema player, input, audio, storage, quality scaler. | yes |
 | `src/main.js` | boot, fixed-step loop, screen routing. | yes |
 | `test/` | `node:test` mirroring `src/core` and `src/fx`. | no |
-| `index.html` | One full-window canvas that loads `src/main.js`. | — |
+| `index.html` | One full-window canvas that loads `src/main.js`, and under it the static About text (`#about`, `src/ui/css/about.css`) that search engines and visitors without JavaScript read. | — |
 
 ## Global constraints
 

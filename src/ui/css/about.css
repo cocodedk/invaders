@@ -1,0 +1,19 @@
+/* About: the static text under the game (#about in index.html). Visitors without JavaScript and search engines read it;
+   with the game running it sits below the first screen, out of reach while a level is played.
+   Sizes are in em from a fixed 18 px, not the game's rem, which shrinks with the window. */
+#about {
+  box-sizing: border-box; max-width: 42em; margin: 0 auto; padding: 3em 1.25em 4em;
+  font: 18px/1.65 var(--font); color: var(--ink-dim); user-select: text;
+}
+#about h2 {
+  margin: 0 0 0.6em; font: 900 2em var(--display); font-stretch: condensed; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--ink); text-shadow: 0 0.15em 0.7em rgba(0, 0, 0, 0.6);
+}
+#about h3 { margin: 1.8em 0 0.5em; font: 800 1em var(--font); letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
+#about p, #about ul { margin: 0 0 1em; }
+#about ul { padding-left: 1.2em; }
+#about li { margin-bottom: 0.4em; }
+#about a { color: var(--cyan); }
+#about a:hover, #about a:focus-visible { color: var(--gold); }
+/* While a level (or the first-visit demo) plays, the page does not scroll: the text stays below the window. */
+html:has(body.playing) { overflow: hidden; }
